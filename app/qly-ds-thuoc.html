@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Thuốc - MediFlow</title>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
+  
+  <!-- Design System -->
+  <link rel="stylesheet" href="../assets/css/design-system.css">
+  
+  <style>
+    /* ===== LAYOUT ===== */
+    .page-container {
+      padding: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    /* ===== PAGE HEADER ===== */
+    .page-header {
+      background: linear-gradient(135deg, var(--primary-navy), #243d5f);
+      border-radius: var(--radius-lg);
+      padding: 24px 32px;
+      color: white;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeInUp 0.5s ease;
+    }
+    
+    .page-header .title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .page-header .title i {
+      color: var(--secondary-teal-soft);
+    }
+    
+    .page-header .subtitle {
+      font-size: 14px;
+      opacity: 0.85;
+    }
+    
+    .btn-add {
+      background: linear-gradient(135deg, var(--primary-teal), var(--primary-teal-dark));
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all var(--transition-base);
+      box-shadow: 0 4px 14px rgba(26,188,156,.35);
+    }
+    
+    .btn-add:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26,188,156,.45);
+    }
+    
+    /* ===== STATS GRID ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .stat-box {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      animation: fadeInUp 0.5s ease backwards;
+    }
+    
+    .stat-box:nth-child(1) { animation-delay: 0.05s; }
+    .stat-box:nth-child(2) { animation-delay: 0.1s; }
+    .stat-box:nth-child(3) { animation-delay: 0.15s; }
+    .stat-box:nth-child(4) { animation-delay: 0.2s; }
+    
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    
+    .stat-icon.total {
+      background: linear-gradient(135deg, #eaf4fc, #d6eaf8);
+      color: var(--primary-blue);
+    }
+    
+    .stat-icon.low {
+      background: linear-gradient(135deg, #fef0e0, #fdebd0);
+      color: var(--status-orange);
+    }
+    
+    .stat-icon.out {
+      background: linear-gradient(135deg, #fdecea, #fadbd8);
+      color: var(--status-danger);
+    }
+    
+    .stat-icon.expired {
+      background: linear-gradient(135deg, #f0eafc, #e8daef);
+      color: var(--status-purple);
+    }
+    
+    .stat-info .value {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-navy);
+    }
+    
+    .stat-info .label {
+      font-size: 13px;
+      color: var(--neutral-text-light);
+    }
+    
+    /* ===== SEARCH & FILTERS ===== */
+    .filters-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      animation: fadeInUp 0.5s ease backwards;
+      animation-delay: 0.1s;
+    }
+    
+    .search-input-wrap {
+      flex: 1;
+      min-width: 280px;
+      position: relative;
+    }
+    
+    .search-input-wrap i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--neutral-text-light);
+    }
+    
+    .search-input-wrap input {
+      width: 100%;
+      padding: 12px 16px 12px 48px;
+      border: 1.5px solid var(--neutral-border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      transition: all var(--transition-fast);
+    }
+    
+    .search-input-wrap input:focus {
+      outline: none;
+      border-color: var(--primary-teal);
+      box-shadow: 0 0 0 3px rgba(26,188,156,.15);
+    }
+    
+    .filter-select {
+      padding: 12px 36px 12px 14px;
+      border: 1.5px solid var(--neutral-border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%232980b9' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--primary-teal);
+    }
+    
+    /* ===== TABLE CARD ===== */
+    .table-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      animation: fadeInUp 0.5s ease backwards;
+      animation-delay: 0.15s;
+    }
+    
+    .table-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--neutral-grey-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .table-header h3 {
+      font-size: 1.1rem;
+      font-family: var(--font-display);
+    }
+    
+    /* ===== TABLE ===== */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .data-table thead th {
+      background: var(--neutral-grey);
+      color: var(--primary-navy);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 14px 16px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    
+    .data-table tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--neutral-grey-dark);
+      font-size: 14px;
+    }
+    
+    .data-table tbody tr {
+      transition: background var(--transition-fast);
+    }
+    
+    .data-table tbody tr:hover {
+      background: rgba(26,188,156,.04);
+    }
+    
+    /* ===== MEDICINE INFO ===== */
+    .medicine-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .medicine-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #e8faf4, #d1f2eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-teal);
+      font-size: 16px;
+    }
+    
+    .medicine-info .name {
+      font-weight: 600;
+      color: var(--primary-navy);
+    }
+    
+    .medicine-info .code {
+      font-size: 12px;
+      color: var(--neutral-text-light);
+    }
+    
+    /* ===== STOCK BADGES ===== */
+    .stock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .stock-badge.in-stock {
+      background: rgba(39,174,96,.1);
+      color: var(--status-success);
+    }
+    
+    .stock-badge.low-stock {
+      background: rgba(243,156,18,.1);
+      color: #d68910;
+    }
+    
+    .stock-badge.out-of-stock {
+      background: rgba(231,76,60,.1);
+      color: var(--status-danger);
+    }
+    
+    /* ===== UNIT BADGES ===== */
+    .unit-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(52,152,219,.1);
+      color: var(--primary-blue);
+    }
+    
+    /* ===== ACTION BUTTONS ===== */
+    .action-buttons {
+      display: flex;
+      gap: 6px;
+    }
+    
+    .btn-action {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      transition: all var(--transition-fast);
+    }
+    
+    .btn-action.view {
+      background: rgba(52,152,219,.1);
+      color: var(--primary-blue);
+    }
+    
+    .btn-action.view:hover {
+      background: var(--primary-blue);
+      color: white;
+    }
+    
+    .btn-action.edit {
+      background: rgba(243,156,18,.1);
+      color: #d68910;
+    }
+    
+    .btn-action.edit:hover {
+      background: #d68910;
+      color: white;
+    }
+    
+    .btn-action.delete {
+      background: rgba(231,76,60,.1);
+      color: var(--status-danger);
+    }
+    
+    .btn-action.delete:hover {
+      background: var(--status-danger);
+      color: white;
+    }
+    
+    /* ===== PAGINATION ===== */
+    .table-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--neutral-grey-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .table-info {
+      font-size: 14px;
+      color: var(--neutral-text-light);
+    }
+    
+    .pagination {
+      display: flex;
+      gap: 4px;
+    }
+    
+    .page-btn {
+      min-width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--neutral-text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+    }
+    
+    .page-btn:hover {
+      background: var(--neutral-grey);
+    }
+    
+    .page-btn.active {
+      background: linear-gradient(135deg, var(--primary-teal), var(--primary-teal-dark));
+      color: white;
+    }
+    
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1200px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .filters-card {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="title">
+        <i class="fas fa-pills"></i>
+        Quản lý Thuốc
+      </h1>
+      <p class="subtitle">Nội Khoa - Hệ thống Quản lý Bệnh viện</p>
+    </div>
+    <button class="btn-add">
+      <i class="fas fa-plus"></i>
+      Thêm thuốc mới
+    </button>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-icon total">
+        <i class="fas fa-pills"></i>
+      </div>
+      <div class="stat-info">
+        <div class="value">248</div>
+        <div class="label">Tổng thuốc</div>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon low">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="stat-info">
+        <div class="value">12</div>
+        <div class="label">Sắp hết hàng</div>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon out">
+        <i class="fas fa-times-circle"></i>
+      </div>
+      <div class="stat-info">
+        <div class="value">3</div>
+        <div class="label">Hết hàng</div>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon expired">
+        <i class="fas fa-calendar-times"></i>
+      </div>
+      <div class="stat-info">
+        <div class="value">5</div>
+        <div class="label">Sắp hết hạn</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="filters-card">
+    <div class="search-input-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Tìm theo tên thuốc, mã thuốc...">
+    </div>
+    <select class="filter-select">
+      <option>Tất cả nhóm</option>
+      <option>Giảm đau</option>
+      <option>Kháng sinh</option>
+      <option>Vitamin</option>
+      <option>Tim mạch</option>
+    </select>
+    <select class="filter-select">
+      <option>Tất cả trạng thái</option>
+      <option>Còn hàng</option>
+      <option>Sắp hết</option>
+      <option>Hết hàng</option>
+    </select>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Danh sách thuốc</h3>
+      <span style="font-size: 14px; color: var(--neutral-text-light);">248 thuốc</span>
+    </div>
+    
+    <div style="overflow-x: auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th width="5%">STT</th>
+            <th>Thuốc</th>
+            <th>Nhóm</th>
+            <th>Đơn vị</th>
+            <th>Giá (VND)</th>
+            <th>Tồn kho</th>
+            <th>Trạng thái</th>
+            <th>Hạn sử dụng</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>
+              <div class="medicine-cell">
+                <div class="medicine-icon"><i class="fas fa-pills"></i></div>
+                <div class="medicine-info">
+                  <div class="name">Paracetamol 500mg</div>
+                  <div class="code">TH001</div>
+                </div>
+              </div>
+            </td>
+            <td>Giảm đau</td>
+            <td><span class="unit-badge">Viên</span></td>
+            <td>5,000</td>
+            <td>1,250</td>
+            <td><span class="stock-badge in-stock"><i class="fas fa-check-circle"></i> Còn hàng</span></td>
+            <td>12/2027</td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+                <button class="btn-action edit" title="Sửa"><i class="fas fa-edit"></i></button>
+                <button class="btn-action delete" title="Xóa"><i class="fas fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>
+              <div class="medicine-cell">
+                <div class="medicine-icon"><i class="fas fa-capsules"></i></div>
+                <div class="medicine-info">
+                  <div class="name">Amoxicillin 500mg</div>
+                  <div class="code">TH002</div>
+                </div>
+              </div>
+            </td>
+            <td>Kháng sinh</td>
+            <td><span class="unit-badge">Viên</span></td>
+            <td>12,000</td>
+            <td>45</td>
+            <td><span class="stock-badge low-stock"><i class="fas fa-exclamation-triangle"></i> Sắp hết</span></td>
+            <td>06/2026</td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+                <button class="btn-action edit" title="Sửa"><i class="fas fa-edit"></i></button>
+                <button class="btn-action delete" title="Xóa"><i class="fas fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>
+              <div class="medicine-cell">
+                <div class="medicine-icon"><i class="fas fa-pills"></i></div>
+                <div class="medicine-info">
+                  <div class="name">Vitamin B Complex</div>
+                  <div class="code">TH003</div>
+                </div>
+              </div>
+            </td>
+            <td>Vitamin</td>
+            <td><span class="unit-badge">Viên</span></td>
+            <td>8,500</td>
+            <td>0</td>
+            <td><span class="stock-badge out-of-stock"><i class="fas fa-times-circle"></i> Hết hàng</span></td>
+            <td>09/2027</td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+                <button class="btn-action edit" title="Sửa"><i class="fas fa-edit"></i></button>
+                <button class="btn-action delete" title="Xóa"><i class="fas fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>
+              <div class="medicine-cell">
+                <div class="medicine-icon"><i class="fas fa-heartbeat"></i></div>
+                <div class="medicine-info">
+                  <div class="name">Aspirin 100mg</div>
+                  <div class="code">TH004</div>
+                </div>
+              </div>
+            </td>
+            <td>Tim mạch</td>
+            <td><span class="unit-badge">Viên</span></td>
+            <td>3,500</td>
+            <td>890</td>
+            <td><span class="stock-badge in-stock"><i class="fas fa-check-circle"></i> Còn hàng</span></td>
+            <td>03/2027</td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+                <button class="btn-action edit" title="Sửa"><i class="fas fa-edit"></i></button>
+                <button class="btn-action delete" title="Xóa"><i class="fas fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>
+              <div class="medicine-cell">
+                <div class="medicine-icon"><i class="fas fa-pills"></i></div>
+                <div class="medicine-info">
+                  <div class="name">Panadol Extra</div>
+                  <div class="code">TH005</div>
+                </div>
+              </div>
+            </td>
+            <td>Giảm đau</td>
+            <td><span class="unit-badge">Viên</span></td>
+            <td>15,000</td>
+            <td>560</td>
+            <td><span class="stock-badge in-stock"><i class="fas fa-check-circle"></i> Còn hàng</span></td>
+            <td>11/2026</td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+                <button class="btn-action edit" title="Sửa"><i class="fas fa-edit"></i></button>
+                <button class="btn-action delete" title="Xóa"><i class="fas fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="table-footer">
+      <div class="table-info">
+        Hiển thị 1-5 của 248 thuốc
+      </div>
+      <div class="pagination">
+        <button class="page-btn"><i class="fas fa-chevron-left"></i></button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">...</button>
+        <button class="page-btn">50</button>
+        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

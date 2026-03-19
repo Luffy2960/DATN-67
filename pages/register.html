@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Đăng ký – MediFlow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="/assets/css/menu.css" /> <!-- Giữ nguyên navbar chung -->
+
+  <style>
+    /* ====== VARS (giữ giống trang đăng nhập) ====== */
+    :root {
+      --navy:      #1a2e4a;
+      --blue:      #2980b9;
+      --blue-light:#5dade2;
+      --teal:      #1abc9c;
+      --teal-soft: #a3e4d7;
+      --sky:       #d6eaf8;
+      --white:     #ffffff;
+      --grey:      #f2f6f9;
+      --text:      #2c3e50;
+      --text-light:#7f8c8d;
+      --shadow:    0 8px 32px rgba(26,46,74,.12);
+      --radius:    16px;
+      --red:       #e74c3c;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      background: var(--navy);
+      overflow: hidden;
+    }
+
+    /* LEFT PANEL — decorative (giữ nguyên từ đăng nhập) */
+    .left-panel {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(160deg, #1a2e4a 0%, #1e3a5f 50%, #2471a3 100%);
+    }
+
+    .left-panel .bg-circle {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,.04);
+    }
+    .left-panel .bg-circle:nth-child(1) { width:500px; height:500px; top:-160px; left:-140px; }
+    .left-panel .bg-circle:nth-child(2) { width:340px; height:340px; bottom:-100px; right:-80px; background:rgba(26,188,156,.06); }
+    .left-panel .bg-circle:nth-child(3) { width:180px; height:180px; top:55%; left:15%; background:rgba(93,173,226,.07); }
+    .left-panel .bg-circle:nth-child(4) { width:100px; height:100px; top:12%; right:18%; background:rgba(26,188,156,.05); }
+
+    .left-content {
+      position: relative; z-index: 1;
+      max-width: 440px; padding: 0 48px;
+      text-align: left;
+    }
+    .left-logo {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 40px;
+    }
+    .left-logo .logo-icon {
+      width: 50px; height: 50px;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .left-logo .logo-icon i { color: #fff; font-size: 22px; }
+    .left-logo span {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px; font-weight: 700; color: #fff;
+    }
+    .left-logo span em { font-style: normal; color: var(--teal-soft); }
+
+    .left-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 34px; font-weight: 700;
+      color: #fff; line-height: 1.25;
+      margin-bottom: 16px;
+    }
+    .left-content h2 em { font-style: normal; color: var(--teal-soft); }
+    .left-content p {
+      color: rgba(255,255,255,.6);
+      font-size: 15px; line-height: 1.7;
+    }
+
+    .feature-list { margin-top: 36px; display: flex; flex-direction: column; gap: 18px; }
+    .feature-item {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .feature-item .f-icon {
+      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--teal-soft); font-size: 18px;
+    }
+    .feature-item .f-text strong { color: #fff; font-size: 14px; display: block; }
+    .feature-item .f-text span  { color: rgba(255,255,255,.5); font-size: 13px; }
+
+    /* RIGHT PANEL — form */
+    .right-panel {
+      width: 900px; min-width: 380px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .right-panel .deco {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .right-panel .deco:nth-child(1) { width:240px; height:240px; top:-100px; right:-80px; background: linear-gradient(135deg,rgba(26,188,156,.08),rgba(41,128,185,.06)); }
+    .right-panel .deco:nth-child(2) { width:140px; height:140px; bottom:-50px; left:-40px; background: rgba(26,188,156,.05); }
+
+    .form-wrap {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 500px;
+      padding: 0 40px;
+    }
+
+    .mobile-logo { display: none; }
+
+    .form-title {
+      text-align: center; margin-bottom: 32px;
+    }
+    .form-title h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 700;
+      color: var(--navy);
+    }
+    .form-title p {
+      font-size: 14px; color: var(--text-light);
+      margin-top: 6px;
+    }
+
+    /* Tab switcher */
+    .tab-switcher {
+      display: flex;
+      background: var(--grey);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 28px;
+      gap: 4px;
+    }
+    .tab-btn {
+      flex: 1; padding: 10px 0;
+      border: none; background: transparent;
+      border-radius: 9px;
+      font-size: 13px; font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: .25s;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 2px 8px rgba(26,46,74,.1);
+    }
+    .tab-btn:hover:not(.active) { color: var(--text); }
+
+    /* Form panels */
+    .form-panel { display: none; animation: fadeSlide .35s ease; overflow-y: auto; max-height: 70vh; padding-bottom: 20px; }
+    .form-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Input group */
+    .input-group { margin-bottom: 18px; position: relative; }
+    .input-group label {
+      display: block; font-size: 13px;
+      font-weight: 600; color: var(--navy);
+      margin-bottom: 7px;
+    }
+
+    .input-row {
+      display: flex; align-items: center;
+      border: 1.8px solid #e2e8ee;
+      border-radius: 12px;
+      background: #fff;
+      transition: border-color .25s, box-shadow .25s;
+      overflow: hidden;
+      height: 50px;
+    }
+    .input-row:focus-within {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3.5px rgba(26,188,156,.15);
+    }
+
+    .phone-prefix {
+      display: flex; align-items: center; gap: 6px;
+      padding: 0 14px;
+      background: var(--grey);
+      border-right: 1.5px solid #e2e8ee;
+      height: 100%; flex-shrink: 0;
+      font-size: 14px; font-weight: 600;
+      color: var(--navy);
+    }
+    .phone-prefix .flag { font-size: 20px; }
+
+    .input-row input,
+    .input-row select {
+      flex: 1; border: none; outline: none;
+      font-size: 14.5px; color: var(--text);
+      font-family: inherit;
+      padding: 0 16px;
+      background: transparent;
+    }
+    .input-row input::placeholder { color: #b0bec5; }
+
+    .input-row .input-icon {
+      width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center;
+      color: #b0bec5; font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .pwd-toggle {
+      background: none; border: none;
+      color: #b0bec5; font-size: 16px;
+      cursor: pointer; padding: 0 14px;
+      transition: color .2s;
+    }
+    .pwd-toggle:hover { color: var(--teal); }
+
+    /* Buttons */
+    .btn-register {
+      width: 100%; height: 48px;
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      color: #fff; border: none;
+      border-radius: 12px;
+      font-size: 15.5px; font-weight: 600;
+      cursor: pointer; transition: .3s;
+      font-family: inherit;
+      margin-top: 12px;
+      box-shadow: 0 4px 16px rgba(26,188,156,.25);
+    }
+    .btn-register:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(26,188,156,.35);
+    }
+
+    /* Divider */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 22px 0;
+    }
+    .divider::before, .divider::after {
+      content:''; flex: 1; height: 1px;
+      background: #e2e8ee;
+    }
+    .divider span {
+      font-size: 13px; color: var(--text-light);
+      font-weight: 500; white-space: nowrap;
+    }
+
+    /* Social */
+    .social-row {
+      display: flex; gap: 10px; margin-top: 4px;
+    }
+    .social-btn {
+      flex: 1; height: 44px;
+      border: 1.8px solid #e2e8ee;
+      border-radius: 12px;
+      background: #fff;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 13px; font-weight: 600;
+      color: var(--text);
+      cursor: pointer; transition: .25s;
+      font-family: inherit;
+    }
+    .social-btn:hover {
+      border-color: var(--teal);
+      background: rgba(26,188,156,.04);
+    }
+    .social-btn .s-icon { font-size: 16px; }
+    .social-btn.google .s-icon  { color: #db4437; }
+    .social-btn.facebook .s-icon { color: #1877f2; }
+
+    /* Bottom link */
+    .bottom-link {
+      text-align: center; margin-top: 28px;
+      font-size: 14px; color: var(--text-light);
+    }
+    .bottom-link a {
+      color: var(--teal); font-weight: 600;
+      text-decoration: none; transition: color .2s;
+    }
+    .bottom-link a:hover { color: #16a085; }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      body { flex-direction: column; overflow: auto; }
+      .left-panel { display: none; }
+      .right-panel { width: 100%; min-width: unset; min-height: 100vh; padding: 48px 24px; }
+      .mobile-logo { display: flex; justify-content: center; margin-bottom: 28px; }
+      .mobile-logo .logo-icon {
+        width: 48px; height: 48px; border-radius: 14px;
+        background: linear-gradient(135deg, var(--blue), var(--teal));
+        display: flex; align-items: center; justify-content: center;
+      }
+      .mobile-logo .logo-icon i { color: #fff; font-size: 22px; }
+      .mobile-logo span {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px; font-weight: 700; color: var(--navy);
+        margin-left: 10px;
+      }
+      .mobile-logo span em { font-style: normal; color: var(--teal); }
+      .form-wrap { max-width: 100%; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <!-- Logo -->
+
+<a href="index.html" class="nav-logo">
+    <img src="../image/logo1.png" alt="MediFlow Logo" style="height: 40px; width: auto; object-fit: contain;">
+    <span>Medi<em>Flow</em></span>
+</a>
+
+  <!-- Menu links with dropdowns -->
+  <ul class="nav-links">
+
+    <!-- Trang chủ (no dropdown) -->
+    <li class="nav-item">
+      <a href="index.html">Trang chủ</a>
+    </li>
+    <li class="nav-item">
+      <a href="booking-form.html">Đặt lịch khám</a>
+    </li>
+    <!-- Dịch vụ dropdown -->
+    <li class="nav-item" id="menu-dichvu">
+      <a href="#" onclick="toggleMenu('menu-dichvu', event)">
+        Dịch vụ <i class="fas fa-chevron-down arrow"></i>
+      </a>
+      <div class="dropdown">
+        <!-- Khám bệnh -->
+        <a class="dd-link" href="services.html?category=kham-benh">
+          <div class="dd-icon blue"><i class="fas fa-stethoscope"></i></div>
+          <div class="dd-text"><strong>Khám bệnh</strong><span>Khám tổng quát và chuyên khoa</span></div>
+        </a>
+        <!-- Xét nghiệm -->
+        <a class="dd-link" href="services.html?category=xet-nghiem">
+          <div class="dd-icon teal"><i class="fas fa-vial"></i></div>
+          <div class="dd-text"><strong>Xét nghiệm</strong><span>Xét nghiệm máu, nước tiểu...</span></div>
+        </a>
+        <!-- Chẩn đoán hình ảnh -->
+        <a class="dd-link" href="services.html?category=chan-doan-hinh-anh">
+          <div class="dd-icon purple"><i class="fas fa-x-ray"></i></div>
+          <div class="dd-text"><strong>Chẩn đoán hình ảnh</strong><span>Siêu âm, X-quang, MRI...</span></div>
+        </a>
+        <!-- Thăm dò chức năng -->
+        <a class="dd-link" href="services.html?category=tham-do-chuc-nang">
+          <div class="dd-icon orange"><i class="fas fa-heartbeat"></i></div>
+          <div class="dd-text"><strong>Thăm dò chức năng</strong><span>ECG, đo chức năng hô hấp...</span></div>
+        </a>
+        <!-- Gói dịch vụ -->
+        <a class="dd-link" href="services.html?category=goi-dich-vu">
+          <div class="dd-icon green"><i class="fas fa-box-open"></i></div>
+          <div class="dd-text"><strong>Gói dịch vụ</strong><span>Gói khám sức khỏe tổng quát</span></div>
+        </a>
+
+        <div class="dd-divider"></div>
+
+        <!-- View All Services Button -->
+        <a class="dd-view-all" href="services.html">
+          <i class="fas fa-th-large"></i> Tất cả dịch vụ
+        </a>
+      </div>
+    </li>
+
+    <!-- Tư vấn ngay -->
+    <li class="nav-item">
+      <a href="#">Tư vấn ngay</a>
+    </li>
+
+    <!-- Thông tin dropdown -->
+    <li class="nav-item" id="menu-thongtin">
+      <a href="#" onclick="toggleMenu('menu-thongtin', event)">
+        Thông tin <i class="fas fa-chevron-down arrow"></i>
+      </a>
+      <div class="dropdown">
+        <a class="dd-link" href="#">
+          <div class="dd-icon teal"><i class="fas fa-building-hospital"></i></div>
+          <div class="dd-text"><strong>Về chúng tôi</strong><span>Câu chuyện MediFlow</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon blue"><i class="fas fa-envelope"></i></div>
+          <div class="dd-text"><strong>Liên hệ</strong><span>Gửi tin nhắn cho chúng tôi</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon purple"><i class="fas fa-question-circle"></i></div>
+          <div class="dd-text"><strong>Hỏi & Đáp</strong><span>Câu hỏi thường gặp</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon orange"><i class="fas fa-newspaper"></i></div>
+          <div class="dd-text"><strong>Tin tức sức khỏe</strong><span>Bài viết mới nhất</span></div>
+        </a>
+      </div>
+    </li>
+  </ul>
+
+<div class="nav-actions">
+  <button class="search-toggle" onclick="toggleSearch()" aria-label="Tìm kiếm">
+    <i class="fas fa-search"></i>
+  </button>
+  
+  <!-- Nút Đăng ký không còn gạch chân -->
+  <span id="authButtons">
+    <a href="login.html" class="btn-primary">Đăng nhập</a>
+  </span>
+</div>
+</nav>
+
+
+<!-- Search Panel (giữ nguyên) -->
+<div class="search-panel" id="searchPanel">...</div>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+  <div class="bg-circle"></div><div class="bg-circle"></div><div class="bg-circle"></div><div class="bg-circle"></div>
+
+  <div class="left-content">
+    <div class="left-logo">
+      <a href="#" class="nav-logo">
+    <img src="../image/logo1.png" alt="MediFlow Logo" style="height: 60px; width: auto; object-fit: contain;">
+</a>
+      <span>Medi<em>Flow</em></span>
+    </div>
+    <h2>Chăm sóc sức khỏe<br/><em>thông minh</em> cho bạn</h2>
+    <p>Đăng ký để đặt lịch khám nhanh chóng, theo dõi sức khỏe và nhận tư vấn từ bác sĩ hàng đầu.</p>
+
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="f-icon"><i class="fas fa-shield-alt"></i></div>
+        <div class="f-text"><strong>Bảo mật thông tin</strong><span>Dữ liệu y tế được mã hóa</span></div>
+      </div>
+      <div class="feature-item">
+        <div class="f-icon"><i class="fas fa-calendar-check"></i></div>
+        <div class="f-text"><strong>Đặt lịch 24/7</strong><span>Không chờ đợi tại quầy</span></div>
+      </div>
+      <div class="feature-item">
+        <div class="f-icon"><i class="fas fa-file-medical"></i></div>
+        <div class="f-text"><strong>Lưu trữ hồ sơ</strong><span>Xem kết quả xét nghiệm mọi lúc</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL — FORM ĐĂNG KÝ -->
+<div class="right-panel">
+  <div class="deco"></div>
+  <div class="deco"></div>
+
+  <div class="form-wrap">
+    <div class="mobile-logo">
+      <div class="logo-icon"><i class="fas fa-heartbeat"></i></div>
+      <span>Medi<em>Flow</em></span>
+    </div>
+
+    <div class="form-title">
+      <h1>Tạo tài khoản mới</h1>
+    </div>
+
+
+    <!-- PANEL 1: ĐĂNG KÝ BẰNG SỐ ĐIỆN THOẠI (ưu tiên) -->
+    <div class="form-panel active" id="panel-phone">
+      <form id="registerPhoneForm">
+        <div class="input-group">
+          <label>Tên đăng nhập <span style="color:var(--red);">*</span></label>
+          <div class="input-row">
+            <div class="input-icon"><i class="fas fa-user-circle"></i></div>
+            <input type="text" id="regUsername" placeholder="Nhập tên đăng nhập" required />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Họ và tên <span style="color:var(--red);">*</span></label>
+          <div class="input-row">
+            <div class="input-icon"><i class="fas fa-user"></i></div>
+            <input type="text" id="regFullName" placeholder="Nhập họ và tên" required />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Giới tính <span style="color:var(--red);">*</span></label>
+          <div class="input-row">
+            <div class="input-icon"><i class="fas fa-venus-mars"></i></div>
+            <select name="gender" required>
+              <option value="">Chọn giới tính</option>
+              <option value="1">Nam</option>
+              <option value="2">Nữ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Ngày sinh <span style="color:var(--red);">*</span></label>
+          <div class="input-row">
+            <div class="input-icon"><i class="fas fa-calendar-alt"></i></div>
+            <input type="date" id="regDateOfBirth" required />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Số điện thoại <span style="color:var(--red);">*</span></label>
+          <div class="input-row">
+            <div class="phone-prefix">
+              <span class="flag">🇻🇳</span> +84
+            </div>
+            <input type="tel" id="regPhone" placeholder="Nhập số điện thoại" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')" required />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Email <span style="color:var(--red);">*</span></label>
+          <div class="input-row">
+            <div class="input-icon"><i class="fas fa-envelope"></i></div>
+            <input type="email" id="regEmail" placeholder="Nhập email" required />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Địa chỉ</label>
+          <div class="input-row">
+            <div class="input-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <input type="text" id="regAddress" placeholder="Nhập địa chỉ (tùy chọn)" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Mật khẩu <span style="color:var(--red);">*</span></label>
+          <div class="input-row">
+            <div class="input-icon"><i class="fas fa-lock"></i></div>
+            <input type="password" id="regPassword" placeholder="Tạo mật khẩu" required minlength="6" />
+            <button type="button" class="pwd-toggle" onclick="togglePassword('regPassword', 'pwdIconPhone')">
+              <i class="fas fa-eye" id="pwdIconPhone"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Xác nhận mật khẩu <span style="color:var(--red);">*</span></label>
+          <div class="input-row">
+            <div class="input-icon"><i class="fas fa-lock"></i></div>
+            <input type="password" id="regConfirmPassword" placeholder="Nhập lại mật khẩu" required />
+          </div>
+        </div>
+
+        <button type="button" class="btn-register" onclick="handleRegister()">Đăng ký bằng SĐT</button>
+
+      <div id="registerError" style="color: #e74c3c; font-size: 13px; margin-top: 10px; display: none; text-align: center;"></div>
+      <div id="registerSuccess" style="color: #27ae60; font-size: 13px; margin-top: 10px; display: none; text-align: center;"></div>
+      </form>
+
+
+
+<!-- JavaScript -->
+<script src="../app/config.js"></script>
+<script>
+  function getApiBase() { return (typeof CLINIC_API_BASE_URL !== 'undefined' ? CLINIC_API_BASE_URL : 'http://localhost:6001/api'); }
+  function toggleMenu(id, e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.id !== id) item.classList.remove('open');
+  });
+  document.getElementById(id).classList.toggle('open');
+}
+
+document.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('open'));
+});
+
+// Search panel
+let searchOpen = false;
+function toggleSearch() {
+  searchOpen = !searchOpen;
+  document.getElementById('searchPanel').classList.toggle('open', searchOpen);
+  if (searchOpen) {
+    setTimeout(() => document.getElementById('searchInput').focus(), 200);
+  } else {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchResults').innerHTML = '';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && searchOpen) toggleSearch();
+});
+  // --- Tab switcher ---
+  function switchTab(type) {
+    // buttons
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    // panels
+    document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+
+    if (type === 'phone') {
+      document.querySelectorAll('.tab-btn')[0].classList.add('active');
+      document.getElementById('panel-phone').classList.add('active');
+    } else {
+      document.querySelectorAll('.tab-btn')[1].classList.add('active');
+      document.getElementById('panel-account').classList.add('active');
+    }
+  }
+
+  // Toggle password visibility
+  function togglePassword(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+  }
+
+  // Register API (dùng config chung)
+  const API_URL = getApiBase() + '/auth';
+
+  async function handleRegister() {
+    const username = document.getElementById('regUsername')?.value.trim();
+    const email = document.getElementById('regEmail')?.value.trim();
+    const password = document.getElementById('regPassword')?.value;
+    const confirmPassword = document.getElementById('regConfirmPassword')?.value;
+    const fullName = document.getElementById('regFullName')?.value.trim();
+    const phone = document.getElementById('regPhone')?.value.trim();
+    const address = document.getElementById('regAddress')?.value.trim();
+    const genderSelect = document.querySelector('select[name="gender"]')?.value;
+    const errorDiv = document.getElementById('registerError');
+    const successDiv = document.getElementById('registerSuccess');
+
+    // Validation - phone must be 10 digits
+    const phoneDigits = phone?.replace(/\D/g, '') || '';
+    if (phoneDigits.length !== 10) {
+      if (errorDiv) {
+        errorDiv.textContent = 'Số điện thoại phải có 10 chữ số';
+        errorDiv.style.display = 'block';
+      }
+      return;
+    }
+
+    // Validation - gender must be "Nam" or "Nữ"
+    let gender = genderSelect;
+    if (gender === 'other' || gender === '3') {
+      if (errorDiv) {
+        errorDiv.textContent = 'Giới tính không hợp lệ. Chỉ chấp nhận Nam hoặc Nữ';
+        errorDiv.style.display = 'block';
+      }
+      return;
+    }
+
+    // Normalize gender
+    if (gender === '1') gender = 'Nam';
+    else if (gender === '2') gender = 'Nữ';
+
+    // Validation
+    if (!username || !email || !password || !fullName || !phone) {
+      if (errorDiv) {
+        errorDiv.textContent = 'Vui lòng điền đầy đủ thông tin';
+        errorDiv.style.display = 'block';
+      }
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      if (errorDiv) {
+        errorDiv.textContent = 'Mật khẩu không khớp';
+        errorDiv.style.display = 'block';
+      }
+      return;
+    }
+
+    if (password.length < 6) {
+      if (errorDiv) {
+        errorDiv.textContent = 'Mật khẩu phải có ít nhất 6 ký tự';
+        errorDiv.style.display = 'block';
+      }
+      return;
+    }
+
+    if (errorDiv) errorDiv.style.display = 'none';
+    if (successDiv) successDiv.style.display = 'none';
+
+    try {
+      const response = await fetch(`${API_URL}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username,
+          email,
+          password,
+          fullName,
+          phone: phoneDigits,
+          gender: gender,
+          address: address || null,
+          role: 'Patient'
+        })
+      });
+
+      let data;
+      const contentType = response.headers.get('content-type') || '';
+      try {
+        if (contentType.includes('application/json')) {
+          data = await response.json();
+        } else {
+          const text = await response.text();
+          data = { success: false, message: response.ok ? null : ('Lỗi ' + response.status) };
+        }
+      } catch (parseErr) {
+        data = { success: false, message: 'Phản hồi từ server không hợp lệ.' };
+      }
+
+      if (data && (data.success || data.Success || data.message === 'Đăng ký thành công' || data.Message === 'Đăng ký thành công')) {
+        if (successDiv) {
+          successDiv.textContent = 'Đăng ký thành công! Đang chuyển đến trang đăng nhập...';
+          successDiv.style.display = 'block';
+        }
+        // Luôn chuyển đến trang đăng nhập - dùng đường dẫn cố định
+        setTimeout(function() {
+          // Từ pages/register.html -> pages/login.html
+          window.location.href = 'login.html';
+        }, 1500);
+      } else {
+        if (errorDiv) {
+          errorDiv.textContent = (data && (data.message || data.Message)) || 'Đăng ký thất bại';
+          errorDiv.style.display = 'block';
+        }
+      }
+    } catch (err) {
+      console.error('Register error:', err);
+      if (errorDiv) {
+        if (err.name === 'TypeError' && (err.message || '').toLowerCase().indexOf('fetch') !== -1) {
+          errorDiv.textContent = 'Không thể kết nối server. Hãy chạy backend (port 6001) và thử lại.';
+        } else {
+          errorDiv.textContent = 'Không thể kết nối server. Vui lòng thử lại!';
+        }
+        errorDiv.style.display = 'block';
+      }
+    }
+  }
+
+  // Remove old form submit handler and use our API
+  document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      handleRegister();
+    });
+  });
+
+  // Update auth buttons based on login status
+  (function() {
+    var authButtons = document.getElementById('authButtons');
+    if (!authButtons) return;
+    
+    // Simple check without loading auth.js
+    var token = localStorage.getItem('clinic_token');
+    var user = null;
+    try {
+      var raw = localStorage.getItem('clinic_user');
+      user = raw ? JSON.parse(raw) : null;
+    } catch(e) {}
+    
+    if (token && user) {
+      // Logged in - show logout button
+      authButtons.innerHTML = '<a href="#" onclick="logout(event)" class="btn-logout">Đăng xuất</a>';
+    } else {
+      // Not logged in - show login button
+      authButtons.innerHTML = '<a href="login.html" class="btn-primary">Đăng nhập</a>';
+    }
+  })();
+
+  function logout(e) {
+    if (e) e.preventDefault();
+    localStorage.removeItem('clinic_token');
+    localStorage.removeItem('clinic_user');
+    window.location.reload();
+  }
+</script>
+
+</body>
+</html>

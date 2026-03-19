@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thiết lập tài khoản Doctor - MediFlow</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { 
+      font-family: 'Segoe UI', Tahoma, sans-serif; 
+      background: linear-gradient(135deg, #1a2e4a, #2471a3); 
+      min-height: 100vh; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .logo-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #1abc9c, #16a085);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+    }
+    .logo-text {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1a2e4a;
+    }
+    .logo-text em {
+      color: #1abc9c;
+      font-style: normal;
+    }
+    h1 {
+      font-size: 20px;
+      color: #1a2e4a;
+      margin-bottom: 8px;
+    }
+    p {
+      color: #64748b;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .account-box {
+      background: #f8fafc;
+      border: 2px dashed #1abc9c;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .account-box h3 {
+      color: #1a2e4a;
+      font-size: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .account-info {
+      display: grid;
+      gap: 8px;
+    }
+    .account-info div {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .account-info span:first-child {
+      color: #64748b;
+    }
+    .account-info span:last-child {
+      color: #1a2e4a;
+      font-weight: 600;
+      font-family: monospace;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #1abc9c, #16a085);
+      color: white;
+      box-shadow: 0 4px 12px rgba(26,188,156,0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26,188,156,0.4);
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #1a2e4a;
+      margin-top: 12px;
+    }
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+    .success {
+      background: #dcfce7;
+      color: #166534;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .success.show {
+      display: block;
+    }
+    .note {
+      margin-top: 20px;
+      padding: 16px;
+      background: #fffbeb;
+      border-radius: 8px;
+      border-left: 4px solid #f59e0b;
+      font-size: 13px;
+      color: #92400e;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">
+      <i class="fas fa-user-md"></i>
+    </div>
+    <div class="logo-text">Medi<em>Flow</em></div>
+  </div>
+
+  <h1>Thiết lập tài khoản Bác sĩ</h1>
+  <p>Tạo tài khoản Doctor mẫu để đăng nhập vào hệ thống (không cần backend).</p>
+
+  <div class="success" id="successMsg">
+    <i class="fas fa-check-circle"></i> Tài khoản Doctor đã được tạo thành công!
+  </div>
+
+  <div class="account-box">
+    <h3><i class="fas fa-user-md"></i> Thông tin tài khoản</h3>
+    <div class="account-info">
+      <div>
+        <span>Tên đăng nhập:</span>
+        <span>doctor</span>
+      </div>
+      <div>
+        <span>Mật khẩu:</span>
+        <span>doctor123</span>
+      </div>
+      <div>
+        <span>Họ tên:</span>
+        <span>BS. Nguyễn Hoàng</span>
+      </div>
+      <div>
+        <span>Vai trò:</span>
+        <span>Doctor (Bác sĩ)</span>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="setupDoctorAccount()">
+    <i class="fas fa-plus-circle"></i> Tạo tài khoản Doctor
+  </button>
+
+  <button class="btn btn-secondary" onclick="testLogin()">
+    <i class="fas fa-sign-in-alt"></i> Đăng nhập ngay
+  </button>
+
+  <div class="note">
+    <i class="fas fa-info-circle"></i>
+    <strong>Lưu ý:</strong> Tài khoản này được lưu vào localStorage của trình duyệt. 
+    Khi đăng nhập, hệ thống sẽ tự động xác thực mà không cần backend.
+  </div>
+</div>
+
+<script>
+  // Thông tin tài khoản Doctor mẫu
+  const doctorAccount = {
+    username: "doctor",
+    password: "doctor123",
+    role: "doctor",
+    fullName: "BS. Nguyễn Hoàng",
+    email: "doctor@mediflow.vn",
+    phone: "0912 345 678",
+    specialty: "Nội khoa",
+    avatar: "NH",
+    userId: 1
+  };
+
+  // Lưu tài khoản vào localStorage để mock login
+  function setupDoctorAccount() {
+    // Lưu user info
+    localStorage.setItem('clinic_user', JSON.stringify(doctorAccount));
+    
+    // Tạo mock token
+    localStorage.setItem('clinic_token', 'mock-doctor-token-12345');
+    
+    // Hiển thị thông báo thành công
+    document.getElementById('successMsg').classList.add('show');
+    
+    // Reload sau 1 giây để áp dụng
+    setTimeout(() => {
+      location.reload();
+    }, 1500);
+  }
+
+  // Chuyển đến trang đăng nhập hoặc trang chủ
+  function testLogin() {
+    // Kiểm tra xem đã có tài khoản chưa
+    const user = localStorage.getItem('clinic_user');
+    if (!user) {
+      alert('Vui lòng tạo tài khoản Doctor trước!');
+      return;
+    }
+    
+    // Chuyển đến trang doctor-dashboard hoặc index.html
+    window.location.href = 'doctor-workspace.html';
+  }
+</script>
+
+</body>
+</html>

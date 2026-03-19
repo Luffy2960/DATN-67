@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tin tức sức khỏe - MediFlow</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../assets/css/menu.css"/>
+  
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:      #1a2e4a;
+      --blue:      #2980b9;
+      --teal:      #1abc9c;
+      --teal-soft: #a3e4d7;
+      --white:     #ffffff;
+      --grey:      #f2f6f9;
+      --text:      #2c3e50;
+      --text-light:#7f8c8d;
+      --shadow:    0 8px 32px rgba(26,46,74,.12);
+      --radius:    16px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: var(--grey);
+      line-height: 1.6;
+    }
+
+    .page-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #2c3e50 100%);
+      padding: 140px 40px 60px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+    }
+    .page-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      opacity: 0.5;
+    }
+    .page-hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .page-hero p { font-size: 18px; opacity: 0.85; position: relative; }
+    
+    .breadcrumb {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+      font-size: 14px;
+      position: relative;
+    }
+    .breadcrumb a { color: var(--teal-soft); text-decoration: none; transition: 0.2s; }
+    .breadcrumb a:hover { color: #fff; }
+    .breadcrumb span { color: rgba(255,255,255,0.6); }
+
+    .page-content { padding: 50px 40px 80px; max-width: 900px; margin: 0 auto; }
+    
+    .content-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 40px;
+    }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .news-item {
+      display: flex;
+      gap: 20px;
+      padding: 24px;
+      background: #f8fafc;
+      border-radius: 12px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .news-item:hover {
+      background: #f1f5f9;
+      transform: translateX(4px);
+    }
+
+    .news-image {
+      width: 180px;
+      height: 120px;
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .news-image i {
+      font-size: 40px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .news-content { flex: 1; }
+
+    .news-date {
+      font-size: 13px;
+      color: var(--teal);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .news-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .news-excerpt {
+      font-size: 14px;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    .news-category {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(26,188,156,0.1);
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .page-hero { padding: 120px 20px 40px; }
+      .page-hero h1 { font-size: 32px; }
+      .page-content { padding: 30px 20px 60px; }
+      .content-card { padding: 24px; }
+      .news-item { flex-direction: column; }
+      .news-image { width: 100%; height: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <img src="../image/logo1.png" alt="MediFlow Logo" style="height: 40px; width: auto; object-fit: contain;">
+    <span>Medi<em>Flow</em></span>
+  </a>
+  <ul class="nav-links">
+    <li class="nav-item"><a href="index.html">Trang chủ</a></li>
+    <li class="nav-item"><a href="dat-lich-kham.html">Đặt lịch khám</a></li>
+    <li class="nav-item" id="menu-dichvu">
+      <a href="#" onclick="toggleMenu('menu-dichvu', event)">Dịch vụ <i class="fas fa-chevron-down arrow"></i></a>
+      <div class="dropdown">
+        <a class="dd-link" href="services.html?category=kham-benh"><div class="dd-icon blue"><i class="fas fa-stethoscope"></i></div><div class="dd-text"><strong>Khám bệnh</strong><span>Khám tổng quát và chuyên khoa</span></div></a>
+        <a class="dd-link" href="services.html?category=xet-nghiem"><div class="dd-icon teal"><i class="fas fa-vial"></i></div><div class="dd-text"><strong>Xét nghiệm</strong><span>Xét nghiệm máu, nước tiểu...</span></div></a>
+        <a class="dd-link" href="services.html?category=chan-doan-hinh-anh"><div class="dd-icon purple"><i class="fas fa-x-ray"></i></div><div class="dd-text"><strong>Chẩn đoán hình ảnh</strong><span>Siêu âm, X-quang, MRI...</span></div></a>
+        <a class="dd-link" href="services.html?category=tham-do-chuc-nang"><div class="dd-icon orange"><i class="fas fa-heartbeat"></i></div><div class="dd-text"><strong>Thăm dò chức năng</strong><span>ECG, đo chức năng hô hấp...</span></div></a>
+        <a class="dd-link" href="services.html?category=goi-dich-vu"><div class="dd-icon green"><i class="fas fa-box-open"></i></div><div class="dd-text"><strong>Gói dịch vụ</strong><span>Gói khám sức khỏe tổng quát</span></div></a>
+        <div class="dd-divider"></div>
+        <a class="dd-view-all" href="services.html"><i class="fas fa-th-large"></i> Tất cả dịch vụ</a>
+      </div>
+    </li>
+    <li class="nav-item"><a href="#">Tư vấn ngay</a></li>
+    <li class="nav-item" id="menu-thongtin">
+      <a href="#" onclick="toggleMenu('menu-thongtin', event)">Thông tin <i class="fas fa-chevron-down arrow"></i></a>
+      <div class="dropdown">
+        <a class="dd-link" href="ve-chung-toi.html"><div class="dd-icon teal"><i class="fas fa-building-hospital"></i></div><div class="dd-text"><strong>Về chúng tôi</strong><span>Câu chuyện MediFlow</span></div></a>
+        <a class="dd-link" href="lien-he.html"><div class="dd-icon blue"><i class="fas fa-envelope"></i></div><div class="dd-text"><strong>Liên hệ</strong><span>Gửi tin nhắn cho chúng tôi</span></div></a>
+        <a class="dd-link" href="hoi-dap.html"><div class="dd-icon purple"><i class="fas fa-question-circle"></i></div><div class="dd-text"><strong>Hỏi & Đáp</strong><span>Câu hỏi thường gặp</span></div></a>
+        <a class="dd-link" href="tin-tuc.html"><div class="dd-icon orange"><i class="fas fa-newspaper"></i></div><div class="dd-text"><strong>Tin tức sức khỏe</strong><span>Bài viết mới nhất</span></div></a>
+      </div>
+    </li>
+  </ul>
+  <div class="nav-actions">
+    <div class="nav-actions-auth">
+      <div id="guestActions">
+        <a href="login.html" class="btn-primary">Đăng nhập</a>
+        <a href="register.html" class="btn-primary" style="background: linear-gradient(135deg, #3498db, #2980b9);">Đăng ký</a>
+      </div>
+      <!-- User Dropdown -->
+      <div id="userDropdown" class="user-dropdown" style="display: none;">
+        <div class="user-dropdown-trigger" onclick="toggleUserDropdown()">
+          <div class="user-avatar-small" id="navUserAvatar">U</div>
+          <span class="user-greeting">Xin chào, <strong id="navUserName">User</strong></span>
+          <i class="fas fa-chevron-down arrow"></i>
+        </div>
+        <div class="user-dropdown-menu">
+          <div class="user-card">
+            <div class="user-card-avatar" id="navUserAvatarLarge">U</div>
+            <div class="user-card-info">
+              <div class="user-card-name" id="navUserFullName">Người dùng</div>
+              <div class="user-card-email" id="navUserEmail">email@example.com</div>
+            </div>
+          </div>
+          <div class="user-dropdown-items">
+            <a href="profile.html" class="user-dropdown-item"><i class="fas fa-user-circle"></i> Thông tin cá nhân</a>
+            <div class="user-dropdown-divider"></div>
+            <button class="user-dropdown-item logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="page-hero">
+  <h1>Tin tức sức khỏe</h1>
+  <p>Cập nhật kiến thức y khoa và tin tức mới nhất</p>
+  <div class="breadcrumb">
+    <a href="index.html">Trang chủ</a>
+    <span>/</span>
+    <span>Tin tức</span>
+  </div>
+</header>
+
+<main class="page-content">
+  <div class="content-card">
+    <div class="news-list">
+      <!-- News Item 1 -->
+      <div class="news-item">
+        <div class="news-image"><i class="fas fa-heart"></i></div>
+        <div class="news-content">
+          <span class="news-category">Tim mạch</span>
+          <div class="news-date">08/03/2026</div>
+          <h3 class="news-title">5 Dấu hiệu cảnh báo bệnh tim mạch bạn không nên bỏ qua</h3>
+          <p class="news-excerpt">Tìm hiểu các triệu chứng và dấu hiệu sớm của bệnh tim mạch để phòng ngừa và điều trị kịp thời...</p>
+        </div>
+      </div>
+
+      <!-- News Item 2 -->
+      <div class="news-item">
+        <div class="news-image" style="background: linear-gradient(135deg, #3498db, #2980b9);"><i class="fas fa-apple-alt"></i></div>
+        <div class="news-content">
+          <span class="news-category">Dinh dưỡng</span>
+          <div class="news-date">05/03/2026</div>
+          <h3 class="news-title">Chế độ ăn uống lành mạnh cho người bệnh tiểu đường</h3>
+          <p class="news-excerpt">Hướng dẫn chi tiết về chế độ ăn phù hợp cho người mắc bệnh tiểu đường type 2...</p>
+        </div>
+      </div>
+
+      <!-- News Item 3 -->
+      <div class="news-item">
+        <div class="news-image" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);"><i class="fas fa-lungs"></i></div>
+        <div class="news-content">
+          <span class="news-category">Hô hấp</span>
+          <div class="news-date">02/03/2026</div>
+          <h3 class="news-title">Phòng ngừa và điều trị bệnh hô hấp mùa lạnh</h3>
+          <p class="news-excerpt">Những biện pháp hiệu quả để bảo vệ sức khỏe hệ hô hấp trong mùa đông...</p>
+        </div>
+      </div>
+
+      <!-- News Item 4 -->
+      <div class="news-item">
+        <div class="news-image" style="background: linear-gradient(135deg, #e67e22, #d35400);"><i class="fas fa-brain"></i></div>
+        <div class="news-content">
+          <span class="news-category">Sức khỏe tinh thần</span>
+          <div class="news-date">28/02/2026</div>
+          <h3 class="news-title">Cách quản lý stress hiệu quả trong cuộc sống hiện đại</h3>
+          <p class="news-excerpt">Khám phá các phương pháp giảm stress và cải thiện sức khỏe tinh thần...</p>
+        </div>
+      </div>
+
+      <!-- News Item 5 -->
+      <div class="news-item">
+        <div class="news-image" style="background: linear-gradient(135deg, #27ae60, #16a085);"><i class="fas fa-user-md"></i></div>
+        <div class="news-content">
+          <span class="news-category">Tin tức MediFlow</span>
+          <div class="news-date">25/02/2026</div>
+          <h3 class="news-title">MediFlow ra mắt dịch vụ khám bệnh từ xa Telehealth</h3>
+          <p class="news-excerpt">Đặt lịch khám và tư vấn bác sĩ trực tuyến ngay tại nhà với công nghệ Telehealth mới...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  function toggleMenu(id, e) {
+    e.preventDefault();
+    e.stopPropagation();
+    document.querySelectorAll('.nav-item').forEach(item => {
+      if (item.id !== id) item.classList.remove('open');
+    });
+    document.getElementById(id).classList.toggle('open');
+  }
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('open'));
+  });
+</script>
+<script src="../app/config.js"></script>
+<script src="../app/auth.js"></script>
+<script>
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof applyNavbarAuth === 'function') applyNavbarAuth();
+    });
+  } else if (typeof applyNavbarAuth === 'function') {
+    applyNavbarAuth();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediFlow – Đồng hành cùng sức khỏe của bạn</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    /* ============ RESET & VARS ============ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:      #1a2e4a;
+      --blue:      #2980b9;
+      --blue-light:#5dade2;
+      --teal:      #1abc9c;
+      --teal-soft: #a3e4d7;
+      --sky:       #d6eaf8;
+      --white:     #ffffff;
+      --grey:      #f2f6f9;
+      --text:      #2c3e50;
+      --text-light:#7f8c8d;
+      --shadow:    0 8px 32px rgba(26,46,74,.12);
+      --radius:    16px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: var(--white);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       NAVBAR + DROPDOWN + SEARCH  (updated)
+       ============================================================ */
+    .navbar {
+      position: fixed; top: 0; width: 100%; z-index: 1000;
+      background: rgba(26,46,74,.96);
+      backdrop-filter: blur(14px);
+      padding: 0 40px;
+      height: 70px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 24px rgba(0,0,0,.2);
+    }
+
+    /* --- logo --- */
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .nav-logo .logo-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo .logo-icon i { color: #fff; font-size: 20px; }
+    .nav-logo span {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700; color: #fff;
+    }
+    .nav-logo span em { font-style: normal; color: var(--teal-soft); }
+
+    /* --- nav links row --- */
+    .nav-links {
+      display: flex; align-items: center; gap: 4px;
+      list-style: none; margin: 0 auto;
+    }
+
+    /* --- each top-level item --- */
+    .nav-item { position: relative; }
+
+    .nav-item > a {
+      color: rgba(255,255,255,.82);
+      text-decoration: none;
+      font-size: 14px; font-weight: 500;
+      padding: 8px 16px; border-radius: 8px;
+      display: flex; align-items: center; gap: 6px;
+      transition: background .25s, color .25s;
+      white-space: nowrap;
+    }
+    .nav-item > a:hover,
+    .nav-item.open > a {
+      background: rgba(255,255,255,.1);
+      color: #fff;
+    }
+
+    /* arrow icon */
+    .nav-item > a .arrow {
+      font-size: 9px;
+      transition: transform .3s;
+      opacity: .7;
+    }
+    .nav-item.open > a .arrow { transform: rotate(180deg); opacity: 1; }
+
+    /* ---------- MEGA / DROPDOWN PANEL ---------- */ 
+    .dropdown {
+      position: absolute;
+      top: calc(100% + 12px);
+      left: 50%; transform: translateX(-50%);
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(26,46,74,.18);
+      border: 1px solid rgba(26,46,74,.07);
+      min-width: 260px;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-50%) translateY(10px);
+      transition: opacity .28s, transform .28s, visibility .28s;
+      pointer-events: none;
+    }
+    .nav-item.open .dropdown {
+      opacity: 1; visibility: visible;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    /* little arrow connector pointing up */
+    .dropdown::before {
+      content: '';
+      position: absolute;
+      top: -7px; left: 50%; transform: translateX(-50%);
+      width: 14px; height: 14px;
+      background: #fff;
+      border-left: 1px solid rgba(26,46,74,.07);
+      border-top:  1px solid rgba(26,46,74,.07);
+      border-radius: 3px 0 0 0;
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    /* --- dropdown category header --- */
+    .dd-header {
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 1.2px;
+      color: var(--text-light);
+      padding: 0 4px 8px;
+      margin-top: 14px;
+    }
+    .dd-header:first-child { margin-top: 0; }
+
+    /* --- dropdown divider --- */
+    .dd-divider {
+      height: 1px; background: #eef1f4;
+      margin: 10px 0;
+    }
+
+    /* --- each link in dropdown --- */
+    .dd-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 9px 12px; border-radius: 10px;
+      text-decoration: none;
+      transition: background .2s;
+      cursor: pointer;
+    }
+    .dd-link:hover { background: var(--grey); }
+
+    .dd-link .dd-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .dd-link .dd-icon.blue   { background: #eaf4fc; color: var(--blue); }
+    .dd-link .dd-icon.teal   { background: #e8faf4; color: var(--teal); }
+    .dd-link .dd-icon.purple { background: #f0eafc; color: #8e44ad; }
+    .dd-link .dd-icon.orange { background: #fef0e0; color: #e67e22; }
+    .dd-link .dd-icon.red    { background: #fdecea; color: #e74c3c; }
+    .dd-link .dd-icon.green  { background: #e9f7ef; color: #27ae60; }
+
+    .dd-link .dd-text strong {
+      display: block; font-size: 13.5px;
+      font-weight: 600; color: var(--navy);
+    }
+    .dd-link .dd-text span {
+      font-size: 11.5px; color: var(--text-light);
+    }
+
+    /* badge inside dropdown */
+    .dd-badge {
+      font-size: 9.5px; font-weight: 700;
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      color: #fff; padding: 2px 7px; border-radius: 20px;
+      margin-left: auto; white-space: nowrap;
+    }
+
+    /* ---- SEARCH TOGGLE + SEARCH PANEL ---- */
+    .search-toggle {
+      background: none; border: none;
+      color: rgba(255,255,255,.75);
+      font-size: 17px; cursor: pointer;
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px;
+      transition: background .25s, color .25s;
+      flex-shrink: 0;
+    }
+    .search-toggle:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+    /* full-width search bar that slides down */
+    .search-panel {
+      position: fixed;
+      top: 70px; left: 0; width: 100%;
+      background: rgba(26,46,74,.97);
+      backdrop-filter: blur(16px);
+      padding: 18px 40px;
+      z-index: 999;
+      transform: translateY(-120%);
+      opacity: 0;
+      transition: transform .35s cubic-bezier(.4,0,.2,1), opacity .3s;
+      box-shadow: 0 8px 32px rgba(0,0,0,.25);
+    }
+    .search-panel.open {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .search-inner {
+      max-width: 680px; margin: 0 auto;
+      position: relative;
+    }
+    .search-input-wrap {
+      display: flex; align-items: center;
+      background: rgba(255,255,255,.1);
+      border: 1.5px solid rgba(255,255,255,.2);
+      border-radius: 14px;
+      padding: 0 18px; height: 52px;
+      transition: border-color .25s, background .25s;
+    }
+    .search-input-wrap:focus-within {
+      border-color: var(--teal-soft);
+      background: rgba(255,255,255,.14);
+    }
+    .search-input-wrap i {
+      color: rgba(255,255,255,.45); font-size: 16px; margin-right: 12px;
+    }
+    .search-input-wrap input {
+      flex: 1; background: none; border: none; outline: none;
+      color: #fff; font-size: 16px; font-family: inherit;
+    }
+    .search-input-wrap input::placeholder { color: rgba(255,255,255,.45); }
+
+    .search-close {
+      position: absolute; top: 50%; right: 0;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: rgba(255,255,255,.6); font-size: 18px;
+      cursor: pointer; width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px; transition: .2s;
+    }
+    .search-close:hover { color: #fff; background: rgba(255,255,255,.1); }
+
+    /* search results */
+    .search-results {
+      margin-top: 12px;
+      max-height: 260px; overflow-y: auto;
+      border-radius: 12px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+    .search-results:empty { display: none; }
+
+    .search-result-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      cursor: pointer; transition: background .2s;
+      text-decoration: none;
+    }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: rgba(255,255,255,.1); }
+
+    .search-result-item .sr-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+      background: rgba(255,255,255,.12); color: var(--teal-soft);
+    }
+    .search-result-item .sr-text strong {
+      display: block; color: #fff; font-size: 14px;
+    }
+    .search-result-item .sr-text span {
+      font-size: 12px; color: rgba(255,255,255,.5);
+    }
+
+    .search-empty {
+      padding: 32px 16px; text-align: center;
+      color: rgba(255,255,255,.4); font-size: 14px;
+    }
+    .search-empty i { font-size: 28px; display: block; margin-bottom: 8px; opacity: .5; }
+
+    /* --- nav actions (login / register) --- */
+    .nav-actions { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+    .nav-actions .btn-primary {
+  text-decoration: none !important; /* bỏ gạch chân */
+  display: inline-block;           /* giữ kiểu button */
+  color: #fff;                     /* chắc chắn chữ trắng */
+}
+
+.nav-actions .btn-primary:hover {
+  text-decoration: none !important; /* vẫn không gạch chân khi hover */
+}
+    .btn-outline {
+      border: 1.5px solid rgba(255,255,255,.5);
+      color: #fff; background: transparent;
+      padding: 8px 20px; border-radius: 24px;
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: .3s;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,.12); border-color: #fff; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      color: #fff; border: none;
+      padding: 9px 22px; border-radius: 24px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: .3s;
+      box-shadow: 0 4px 14px rgba(26,188,156,.35);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,188,156,.45); }
+
+    /* =============================================
+       USER DROPDOWN (after login)
+       ============================================= */
+    .user-dropdown { position: relative; }
+    .user-dropdown-trigger {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 14px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .user-dropdown-trigger:hover { background: rgba(255,255,255,0.18); }
+    .user-avatar-small {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 14px; font-weight: 600;
+    }
+    .user-greeting { color: #fff; font-size: 14px; font-weight: 500; }
+    .user-greeting strong { color: var(--teal-soft); font-weight: 600; }
+    .user-dropdown-trigger .arrow {
+      font-size: 10px; color: rgba(255,255,255,0.7); transition: transform 0.3s;
+    }
+    .user-dropdown.open .user-dropdown-trigger .arrow { transform: rotate(180deg); }
+    .user-dropdown-menu {
+      position: absolute; top: calc(100% + 12px); right: 0;
+      width: 280px;
+      background: #fff; border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(26,46,74,0.18);
+      border: 1px solid rgba(26,46,74,0.08);
+      opacity: 0; visibility: hidden; transform: translateY(10px);
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1050; overflow: hidden;
+    }
+    .user-dropdown.open .user-dropdown-menu {
+      opacity: 1; visibility: visible; transform: translateY(0);
+    }
+    .user-card {
+      background: linear-gradient(135deg, var(--navy) 0%, #2c3e50 100%);
+      padding: 20px; color: #fff;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .user-card-avatar {
+      width: 50px; height: 50px;
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 600;
+      flex-shrink: 0; border: 3px solid rgba(255,255,255,0.3);
+    }
+    .user-card-info { flex: 1; min-width: 0; }
+    .user-card-name {
+      font-size: 15px; font-weight: 600; color: #fff;
+      margin-bottom: 2px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .user-card-email {
+      font-size: 12px; color: rgba(255,255,255,0.7);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .user-dropdown-items { padding: 10px 0; }
+    .user-dropdown-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 20px; color: var(--text);
+      text-decoration: none; font-size: 14px; font-weight: 500;
+      transition: all 0.2s; cursor: pointer; border: none; background: transparent;
+      width: 100%; text-align: left;
+    }
+    .user-dropdown-item:hover { background: #f8fafc; color: var(--teal); }
+    .user-dropdown-item i { width: 18px; text-align: center; color: var(--text-light); }
+    .user-dropdown-item:hover i { color: var(--teal); }
+    .user-dropdown-divider { height: 1px; background: #e2e8f0; margin: 6px 0; }
+    .user-dropdown-item.logout { color: #e74c3c; }
+    .user-dropdown-item.logout:hover { background: #fef2f2; color: #e74c3c; }
+    .user-dropdown-item.logout i { color: #e74c3c; }
+
+    /* ============ HERO ============ */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--navy) 0%, #1e3a5f 45%, #2471a3 100%);
+      display: flex; align-items: center;
+      padding: 100px 72px 60px;
+      position: relative; overflow: hidden;
+    }
+    .hero .circle {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,.04);
+    }
+    .hero .circle-1 { width:380px; height:380px; top:-100px; right:-80px; }
+    .hero .circle-2 { width:220px; height:220px; bottom:-60px; left:10%; background:rgba(26,188,156,.07); }
+    .hero .circle-3 { width:140px; height:140px; top:30%; left:8%; background:rgba(93,173,226,.06); }
+
+    .hero-content { position: relative; z-index: 2; flex: 1; max-width: 580px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(26,188,156,.15);
+      border: 1px solid rgba(26,188,156,.3);
+      padding: 6px 16px; border-radius: 30px;
+      font-size: 13px; color: var(--teal-soft);
+      margin-bottom: 24px;
+    }
+    .hero-badge i { font-size: 11px; }
+
+    .hero-content h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px; line-height: 1.15;
+      color: #fff; font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .hero-content h1 em { font-style: normal; color: var(--teal-soft); }
+
+    .hero-content p {
+      color: rgba(255,255,255,.7);
+      font-size: 16px; max-width: 460px;
+      margin-bottom: 36px; font-weight: 300;
+    }
+
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn-hero-primary {
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      color: #fff; border: none;
+      padding: 14px 34px; border-radius: 32px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: .3s;
+      box-shadow: 0 6px 24px rgba(26,188,156,.4);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(26,188,156,.5); }
+
+    .btn-hero-secondary {
+      background: rgba(255,255,255,.1);
+      border: 1.5px solid rgba(255,255,255,.3);
+      color: #fff;
+      padding: 13px 30px; border-radius: 32px;
+      font-size: 15px; font-weight: 500;
+      cursor: pointer; transition: .3s;
+      backdrop-filter: blur(4px);
+    }
+    .btn-hero-secondary:hover { background: rgba(255,255,255,.18); }
+
+    .hero-visual {
+      position: relative; z-index: 2;
+      flex: 1; display: flex; justify-content: center; align-items: center;
+      padding-left: 40px;
+    }
+    .hero-card-wrap { position: relative; width: 380px; height: 380px; }
+    .hero-card-bg {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, rgba(93,173,226,.25), rgba(26,188,156,.15));
+    }
+    .hero-card-main {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 240px; height: 240px; border-radius: 50%;
+      background: linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+      border: 2px solid rgba(255,255,255,.15);
+      backdrop-filter: blur(8px);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+    }
+    .hero-card-main .icon-wrap {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 24px rgba(26,188,156,.4);
+    }
+    .hero-card-main .icon-wrap i { color: #fff; font-size: 30px; }
+    .hero-card-main span { color: #fff; font-size: 15px; font-weight: 600; }
+    .hero-card-main small { color: rgba(255,255,255,.55); font-size: 12px; }
+
+    .float-pill {
+      position: absolute;
+      background: rgba(255,255,255,.13);
+      border: 1px solid rgba(255,255,255,.2);
+      backdrop-filter: blur(8px);
+      border-radius: 40px;
+      padding: 10px 18px;
+      display: flex; align-items: center; gap: 10px;
+      color: #fff;
+    }
+    .float-pill .pill-icon {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .float-pill .pill-icon i { font-size: 16px; color: #fff; }
+    .float-pill .pill-text { font-size: 13px; }
+    .float-pill .pill-text strong { display: block; font-weight: 600; font-size: 14px; }
+    .float-pill .pill-text span { font-size: 11px; color: rgba(255,255,255,.6); }
+
+    .pill-1 { top: 20px; left: 30px; }
+    .pill-1 .pill-icon { background: rgba(41,128,185,.4); }
+    .pill-2 { bottom: 30px; right: 10px; }
+    .pill-2 .pill-icon { background: rgba(26,188,156,.4); }
+    .pill-3 { bottom: 100px; left: 0; }
+    .pill-3 .pill-icon { background: rgba(231,76,60,.35); }
+
+    @keyframes floatUp   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    @keyframes floatDown { 0%,100%{transform:translateY(0)} 50%{transform:translateY(10px)}  }
+    .pill-1 { animation: floatUp 4s ease-in-out infinite; }
+    .pill-2 { animation: floatDown 5s ease-in-out infinite; }
+    .pill-3 { animation: floatUp 6s ease-in-out infinite; }
+
+    /* ============ STATS BAR ============ */
+    .stats-bar {
+      background: var(--white);
+      box-shadow: 0 -4px 30px rgba(26,46,74,.08);
+      padding: 0 72px;
+      display: flex; justify-content: center; gap: 64px;
+    }
+    .stat-item { padding: 28px 0; text-align: center; }
+    .stat-item .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px; font-weight: 700; color: var(--navy);
+    }
+    .stat-item .stat-num span { color: var(--teal); }
+    .stat-item .stat-label { font-size: 13px; color: var(--text-light); margin-top: 4px; font-weight: 500; }
+
+    /* ============ SERVICES ============ */
+    .section { padding: 100px 72px; }
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--teal); font-weight: 600;
+      text-transform: uppercase; letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+    .section-tag::before {
+      content:''; width: 28px; height: 2.5px;
+      background: var(--teal); border-radius: 2px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 38px; font-weight: 700;
+      color: var(--navy); margin-bottom: 16px; line-height: 1.25;
+    }
+    .section-sub {
+      color: var(--text-light); font-size: 15px;
+      max-width: 520px; margin-bottom: 52px;
+    }
+
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+    .service-card {
+      background: var(--white);
+      border: 1.5px solid #e8eff5;
+      border-radius: var(--radius);
+      padding: 36px 30px;
+      transition: .35s; position: relative; overflow: hidden;
+    }
+    .service-card::before {
+      content:''; position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .4s;
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card:hover { border-color: transparent; box-shadow: var(--shadow); transform: translateY(-4px); }
+
+    .service-icon {
+      width: 60px; height: 60px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 22px; font-size: 24px;
+    }
+    .service-icon.blue   { background: #eaf4fc; color: var(--blue); }
+    .service-icon.teal   { background: #e8faf4; color: var(--teal); }
+    .service-icon.purple { background: #f0eafc; color: #8e44ad; }
+
+    .service-card h3 { font-size: 18px; font-weight: 600; color: var(--navy); margin-bottom: 10px; }
+    .service-card p  { font-size: 14px; color: var(--text-light); line-height: 1.7; }
+    .service-card .card-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 18px; color: var(--blue);
+      font-size: 13px; font-weight: 600;
+      text-decoration: none; transition: gap .3s;
+    }
+    .service-card .card-link:hover { gap: 10px; }
+
+    /* ============ HOW IT WORKS ============ */
+    .steps-row {
+      display: flex; gap: 0; justify-content: center; position: relative;
+    }
+    .steps-row::before {
+      content:''; position: absolute;
+      top: 38px; left: 50%; transform: translateX(-50%);
+      width: 62%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue-light), var(--teal), var(--blue-light), transparent);
+    }
+    .step-item { flex: 1; max-width: 220px; text-align: center; position: relative; z-index: 1; }
+    .step-num {
+      width: 76px; height: 76px; border-radius: 50%;
+      margin: 0 auto 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 700;
+      background: var(--white);
+      box-shadow: 0 4px 16px rgba(26,46,74,.12);
+      border: 3px solid var(--sky);
+      color: var(--navy); position: relative;
+    }
+    .step-num::after {
+      content:''; position: absolute; inset: -5px; border-radius: 50%;
+      border: 2px dashed var(--blue-light); opacity: .5;
+    }
+    .step-item h4 { font-size: 15px; color: var(--navy); margin-bottom: 6px; }
+    .step-item p  { font-size: 13px; color: var(--text-light); }
+
+    /* ============ PACKAGES ============ */
+    .packages { background: var(--grey); }
+    .packages-wrap { max-width: 900px; margin: 0 auto; }
+    .packages-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .pkg-card {
+      background: var(--white); border-radius: 22px;
+      padding: 42px 36px; text-align: center;
+      box-shadow: var(--shadow);
+      position: relative; overflow: hidden; transition: .35s;
+    }
+    .pkg-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(26,46,74,.15); }
+    .pkg-card.featured::before {
+      content:'Phổ biến';
+      position: absolute; top: 18px; right: -28px;
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      color: #fff; font-size: 11px; font-weight: 700;
+      padding: 4px 38px; transform: rotate(35deg); letter-spacing: .8px;
+    }
+    .pkg-icon {
+      width: 70px; height: 70px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px; font-size: 28px;
+    }
+    .pkg-icon.blue  { background: linear-gradient(135deg,#d6eaf8,#aed6f1); color: var(--blue); }
+    .pkg-icon.teal  { background: linear-gradient(135deg,#d5f5ec,#a3e4d7); color: var(--teal); }
+    .pkg-card h3  { font-size: 20px; color: var(--navy); margin-bottom: 8px; }
+    .pkg-card .pkg-desc { font-size: 13px; color: var(--text-light); margin-bottom: 18px; }
+    .pkg-price { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: var(--navy); }
+    .pkg-price span { font-size: 15px; font-weight: 400; color: var(--text-light); font-family: 'DM Sans',sans-serif; }
+    .pkg-features { list-style: none; margin: 24px 0 30px; text-align: left; }
+    .pkg-features li {
+      padding: 9px 0; border-bottom: 1px solid #f0f3f5;
+      font-size: 14px; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .pkg-features li:last-child { border: none; }
+    .pkg-features li i { color: var(--teal); font-size: 13px; }
+    .btn-pkg {
+      width: 100%; padding: 13px 0; border-radius: 28px;
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: .3s;
+      border: 2px solid var(--navy); color: var(--navy); background: transparent;
+    }
+    .btn-pkg:hover { background: var(--navy); color: #fff; }
+    .pkg-card.featured .btn-pkg {
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 6px 20px rgba(26,188,156,.35);
+    }
+    .pkg-card.featured .btn-pkg:hover { box-shadow: 0 8px 28px rgba(26,188,156,.5); }
+
+    /* ============ CTA BANNER ============ */
+    .cta-banner {
+      margin: 0 72px 100px; border-radius: 28px;
+      background: linear-gradient(135deg, var(--navy) 0%, #2471a3 60%, var(--teal) 100%);
+      padding: 72px 80px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .cta-banner .cta-circle { position: absolute; border-radius: 50%; background: rgba(255,255,255,.06); }
+    .cta-banner .cta-c1 { width:260px; height:260px; top:-80px; right:-60px; }
+    .cta-banner .cta-c2 { width:160px; height:160px; bottom:-50px; left:15%; background:rgba(255,255,255,.04); }
+    .cta-text { position: relative; z-index: 1; }
+    .cta-text h2 { font-family: 'Playfair Display', serif; font-size: 34px; color: #fff; margin-bottom: 12px; }
+    .cta-text p { color: rgba(255,255,255,.7); font-size: 15px; max-width: 440px; }
+    .cta-actions { position: relative; z-index: 1; display: flex; gap: 14px; }
+    .btn-cta-white {
+      background: #fff; color: var(--navy); border: none;
+      padding: 15px 32px; border-radius: 32px;
+      font-size: 15px; font-weight: 600; cursor: pointer; transition: .3s;
+      box-shadow: 0 6px 24px rgba(0,0,0,.15);
+    }
+    .btn-cta-white:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(0,0,0,.2); }
+    .btn-cta-ghost {
+      background: transparent; border: 2px solid rgba(255,255,255,.5);
+      color: #fff; padding: 14px 28px; border-radius: 32px;
+      font-size: 15px; font-weight: 500; cursor: pointer; transition: .3s;
+    }
+    .btn-cta-ghost:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+
+    /* ============ TESTIMONIALS ============ */
+    .testimonials { background: var(--grey); }
+    .testimonial-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .testimonial-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 30px; box-shadow: 0 2px 16px rgba(26,46,74,.06); transition: .3s;
+    }
+    .testimonial-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+    .stars { color: #f39c12; font-size: 14px; margin-bottom: 14px; letter-spacing: 2px; }
+    .testimonial-card p { font-size: 14px; color: var(--text); line-height: 1.75; font-style: italic; margin-bottom: 20px; }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .author-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: #fff;
+    }
+    .author-avatar.a1 { background: linear-gradient(135deg,#3498db,#2980b9); }
+    .author-avatar.a2 { background: linear-gradient(135deg,#e67e22,#d35400); }
+    .author-avatar.a3 { background: linear-gradient(135deg,#9b59b6,#8e44ad); }
+    .testimonial-author .author-info strong { font-size: 14px; color: var(--navy); }
+    .testimonial-author .author-info span  { font-size: 12px; color: var(--text-light); }
+
+    /* ============ FOOTER ============ */
+    .footer { background: var(--navy); padding: 72px 72px 32px; color: rgba(255,255,255,.7); }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 48px;
+      padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .footer h4 { color: #fff; font-size: 15px; margin-bottom: 18px; }
+    .footer p, .footer li { font-size: 13px; line-height: 2; }
+    .footer ul { list-style: none; }
+    .footer ul li a { color: rgba(255,255,255,.6); text-decoration: none; transition: .25s; }
+    .footer ul li a:hover { color: var(--teal-soft); }
+    .footer-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .footer-logo .fl-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .footer-logo .fl-icon i { color: #fff; font-size: 16px; }
+    .footer-logo span { font-family: 'Playfair Display',serif; font-size: 18px; font-weight: 700; color: #fff; }
+    .footer-logo span em { font-style: normal; color: var(--teal-soft); }
+    .footer-contact p { margin-bottom: 6px; }
+    .footer-contact i { color: var(--teal-soft); margin-right: 8px; width: 15px; text-align: center; }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 28px; font-size: 13px; }
+    .social-icons { display: flex; gap: 14px; }
+    .social-icons a {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.2);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,.6); text-decoration: none; transition: .3s;
+    }
+    .social-icons a:hover { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+    /* ============ FLOATING CHAT ============ */
+    .chat-fab {
+      position: fixed; bottom: 28px; right: 28px;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      box-shadow: 0 6px 24px rgba(26,188,156,.45);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 999; transition: .3s;
+    }
+    .chat-fab:hover { transform: scale(1.08); }
+    .chat-fab i { color: #fff; font-size: 24px; }
+    .chat-fab .badge {
+      position: absolute; top: 2px; right: 2px;
+      width: 18px; height: 18px; background: #e74c3c;
+      border-radius: 50%; border: 2px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: #fff; font-weight: 700;
+    }
+
+    /* ============ SCROLL REVEAL ============ */
+    .reveal { opacity: 0; transform: translateY(28px); transition: .7s cubic-bezier(.22,1,.36,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 900px) {
+      .hero { flex-direction: column; padding: 110px 40px 60px; text-align: center; }
+      .hero-content { max-width: 100%; }
+      .hero-content p { max-width: 100%; }
+      .hero-btns { justify-content: center; }
+      .hero-visual { padding: 40px 0 0; }
+      .services-grid { grid-template-columns: 1fr 1fr; }
+      .packages-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+      .section { padding: 70px 40px; }
+      .testimonial-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
+      .cta-banner { flex-direction: column; gap: 28px; margin: 0 40px 70px; padding: 50px 36px; text-align: center; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .stats-bar { flex-wrap: wrap; gap: 0; justify-content: center; padding: 0 40px; }
+      .stat-item { flex: 1 1 40%; }
+      .nav-links { gap: 2px; }
+      .nav-item > a { padding: 7px 11px; font-size: 13px; }
+    }
+    @media (max-width: 580px) {
+      .navbar { padding: 0 16px; }
+      .nav-links { display: none; }
+      .hero { padding: 100px 24px 50px; }
+      .hero-content h1 { font-size: 34px; }
+      .section { padding: 56px 24px; }
+      .section-title { font-size: 28px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .steps-row { flex-direction: column; align-items: center; gap: 32px; }
+      .steps-row::before { display: none; }
+      .cta-banner { margin: 0 24px 56px; padding: 40px 24px; }
+      .cta-actions { flex-direction: column; align-items: center; }
+      .footer { padding: 56px 24px 28px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+      .search-panel { padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <!-- Logo -->
+
+<a href="#" class="nav-logo">
+    <img src="../image/logo1.png" alt="MediFlow Logo" style="height: 40px; width: auto; object-fit: contain;">
+    <span>Medi<em>Flow</em></span>
+</a>
+
+  <!-- Menu links with dropdowns -->
+  <ul class="nav-links">
+
+    <!-- Trang chủ (no dropdown) -->
+    <li class="nav-item">
+      <a href="#">Trang chủ</a>
+    </li>
+    <li class="nav-item">
+      <a href="dat-lich-kham.html">Đặt lịch khám</a>
+    </li>
+    <li class="nav-item">
+      <a href="../app/my-appointments.html">Lịch hẹn của tôi</a>
+    </li>
+    <!-- Dịch vụ dropdown -->
+    <li class="nav-item" id="menu-dichvu">
+      <a href="#" onclick="toggleMenu('menu-dichvu', event)">
+        Dịch vụ <i class="fas fa-chevron-down arrow"></i>
+      </a>
+      <div class="dropdown">
+        <!-- Khám bệnh -->
+        <a class="dd-link" href="services.html?category=kham-benh">
+          <div class="dd-icon blue"><i class="fas fa-stethoscope"></i></div>
+          <div class="dd-text"><strong>Khám bệnh</strong><span>Khám tổng quát và chuyên khoa</span></div>
+        </a>
+        <!-- Xét nghiệm -->
+        <a class="dd-link" href="services.html?category=xet-nghiem">
+          <div class="dd-icon teal"><i class="fas fa-vial"></i></div>
+          <div class="dd-text"><strong>Xét nghiệm</strong><span>Xét nghiệm máu, nước tiểu...</span></div>
+        </a>
+        <!-- Chẩn đoán hình ảnh -->
+        <a class="dd-link" href="services.html?category=chan-doan-hinh-anh">
+          <div class="dd-icon purple"><i class="fas fa-x-ray"></i></div>
+          <div class="dd-text"><strong>Chẩn đoán hình ảnh</strong><span>Siêu âm, X-quang, MRI...</span></div>
+        </a>
+        <!-- Thăm dò chức năng -->
+        <a class="dd-link" href="services.html?category=tham-do-chuc-nang">
+          <div class="dd-icon orange"><i class="fas fa-heartbeat"></i></div>
+          <div class="dd-text"><strong>Thăm dò chức năng</strong><span>ECG, đo chức năng hô hấp...</span></div>
+        </a>
+        <!-- Gói dịch vụ -->
+        <a class="dd-link" href="services.html?category=goi-dich-vu">
+          <div class="dd-icon green"><i class="fas fa-box-open"></i></div>
+          <div class="dd-text"><strong>Gói dịch vụ</strong><span>Gói khám sức khỏe tổng quát</span></div>
+        </a>
+
+        <div class="dd-divider"></div>
+
+        <!-- View All Services Button -->
+        <a class="dd-view-all" href="services.html">
+          <i class="fas fa-th-large"></i> Tất cả dịch vụ
+        </a>
+      </div>
+    </li>
+
+    <!-- Tư vấn ngay -->
+    <li class="nav-item">
+      <a href="#">Tư vấn ngay</a>
+    </li>
+
+    <!-- Thông tin dropdown -->
+    <li class="nav-item" id="menu-thongtin">
+      <a href="#" onclick="toggleMenu('menu-thongtin', event)">
+        Thông tin <i class="fas fa-chevron-down arrow"></i>
+      </a>
+      <div class="dropdown">
+        <a class="dd-link" href="#">
+          <div class="dd-icon teal"><i class="fas fa-building-hospital"></i></div>
+          <div class="dd-text"><strong>Về chúng tôi</strong><span>Câu chuyện MediFlow</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon blue"><i class="fas fa-envelope"></i></div>
+          <div class="dd-text"><strong>Liên hệ</strong><span>Gửi tin nhắn cho chúng tôi</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon purple"><i class="fas fa-question-circle"></i></div>
+          <div class="dd-text"><strong>Hỏi & Đáp</strong><span>Câu hỏi thường gặp</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon orange"><i class="fas fa-newspaper"></i></div>
+          <div class="dd-text"><strong>Tin tức sức khỏe</strong><span>Bài viết mới nhất</span></div>
+        </a>
+      </div>
+    </li>
+  </ul>
+
+  <!-- Search toggle + actions -->
+<div class="nav-actions">
+    <button class="search-toggle" onclick="toggleSearch()" aria-label="Tìm kiếm">
+      <i class="fas fa-search"></i>
+    </button>
+    <!-- Chưa đăng nhập -->
+    <div id="guestActions">
+      <a href="login.html" class="btn-primary">Đăng nhập</a>
+      <a href="register.html" class="btn-primary" style="background: linear-gradient(135deg, #3498db, #2980b9);">Đăng ký</a>
+    </div>
+    <!-- User Dropdown (sau khi dang nhap) -->
+    <div id="userDropdown" class="user-dropdown" style="display: none;">
+      <div class="user-dropdown-trigger" onclick="toggleUserDropdown()">
+        <div class="user-avatar-small" id="navUserAvatar">U</div>
+        <span class="user-greeting">Xin chào, <strong id="navUserName">User</strong></span>
+        <i class="fas fa-chevron-down arrow"></i>
+      </div>
+      <div class="user-dropdown-menu">
+        <!-- User Card -->
+        <div class="user-card">
+          <div class="user-card-avatar" id="navUserAvatarLarge">U</div>
+          <div class="user-card-info">
+            <div class="user-card-name" id="navUserFullName">Người dùng</div>
+            <div class="user-card-email" id="navUserEmail">email@example.com</div>
+          </div>
+        </div>
+        <!-- Menu Items -->
+        <div class="user-dropdown-items">
+          <a href="app/my-appointments.html" class="user-dropdown-item">
+            <i class="fas fa-calendar-check"></i> Lịch hẹn của tôi
+          </a>
+          <a href="profile.html" class="user-dropdown-item">
+            <i class="fas fa-user-circle"></i> Thông tin cá nhân
+          </a>
+          <div class="user-dropdown-divider"></div>
+          <button class="user-dropdown-item logout" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Đăng xuất
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- ===== SEARCH PANEL ===== -->
+<div class="search-panel" id="searchPanel">
+  <div class="search-inner">
+    <div class="search-input-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Tìm kiếm dịch vụ, bác sĩ, chuyên khoa…" autocomplete="off" oninput="handleSearch(this.value)"/>
+      <button class="search-close" onclick="toggleSearch()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="circle circle-1"></div>
+  <div class="circle circle-2"></div>
+  <div class="circle circle-3"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><i class="fas fa-shield-alt"></i> Nền tảng y tế tin cậy số 1</div>
+    <h1>Đồng hành cùng <em>sức khỏe</em> của bạn</h1>
+    <p>Đặt lịch khám nhanh chóng – không chờ đợi. Theo dõi sức khỏe lâu dài với các chuyên gia y tế hàng đầu.</p>
+    <div class="hero-btns">
+      <button class="btn-hero-primary" onclick="location.href='dat-lich-kham.html'"><i class="fas fa-calendar-check"></i> Đặt lịch khám</button>
+      <a href="../app/my-appointments.html" class="btn-hero-secondary">Lịch hẹn của tôi</a>
+      <button class="btn-hero-secondary">Tìm hiểu dịch vụ</button>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card-wrap">
+      <div class="hero-card-bg"></div>
+      <div class="hero-card-main">
+        <div class="icon-wrap"><i class="fas fa-stethoscope"></i></div>
+        <span>Khám Nội khoa</span>
+        <small>Toàn diện & Chuyên sâu</small>
+      </div>
+      <div class="float-pill pill-1">
+        <div class="pill-icon"><i class="fas fa-user-md"></i></div>
+        <div class="pill-text"><strong>150+ Bác sĩ</strong><span>Chuyên gia hàng đầu</span></div>
+      </div>
+      <div class="float-pill pill-2">
+        <div class="pill-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="pill-text"><strong>98% Hài lòng</strong><span>Đánh giá của bệnh nhân</span></div>
+      </div>
+      <div class="float-pill pill-3">
+        <div class="pill-icon"><i class="fas fa-clock"></i></div>
+        <div class="pill-text"><strong>24/7</strong><span>Hỗ trợ liên tục</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">12<span>K+</span></div><div class="stat-label">Bệnh nhân tin tưởng</div></div>
+  <div class="stat-item"><div class="stat-num">150<span>+</span></div><div class="stat-label">Bác sĩ chuyên gia</div></div>
+  <div class="stat-item"><div class="stat-num">98<span>%</span></div><div class="stat-label">Tỉ lệ hài lòng</div></div>
+  <div class="stat-item"><div class="stat-num">24<span>/7</span></div><div class="stat-label">Hỗ trợ không ngừng</div></div>
+</div>
+
+<!-- ===== SERVICES ===== -->
+<section class="section">
+  <div class="reveal">
+    <div class="section-tag">Dịch vụ của chúng tôi</div>
+    <h2 class="section-title">Chăm sóc sức khỏe<br/>toàn diện cho bạn</h2>
+    <p class="section-sub">Chúng tôi cung cấp các dịch vụ khám chữa bệnh hiện đại, nhanh chóng và đáng tin cậy.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon blue"><i class="fas fa-stethoscope"></i></div>
+      <h3>Khám Nội khoa chuyên sâu</h3>
+      <p>Kiểm tra toàn bộ hệ thống cơ quan nội tạng với các phương thiết bị y tế tiên tiến nhất.</p>
+      <a href="#" class="card-link">Xem chi tiết <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.1s">
+      <div class="service-icon teal"><i class="fas fa-heartbeat"></i></div>
+      <h3>Theo dõi sức khỏe lâu dài</h3>
+      <p>Lập kế hoạch chăm sóc sức khỏe dài hạn, theo dõi lịch sử bệnh án và nhắc lịch khám định kỳ.</p>
+      <a href="#" class="card-link">Xem chi tiết <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="service-card reveal" style="transition-delay:.2s">
+      <div class="service-icon purple"><i class="fas fa-brain"></i></div>
+      <h3>Tư vấn sức khỏe online</h3>
+      <p>Gặp bác sĩ trực tuyến bất kỳ lúc nào, mọi nơi. Nhận tư vấn chuyên nghiệp ngay tại nhà.</p>
+      <a href="#" class="card-link">Xem chi tiết <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="section" style="background:var(--grey); padding-top:80px;">
+  <div class="reveal" style="text-align:center; margin-bottom: 0;">
+    <div class="section-tag" style="justify-content:center;">Quy trình</div>
+    <h2 class="section-title">Chỉ 4 bước đơn giản</h2>
+    <p class="section-sub" style="max-width:100%; margin-bottom:52px; text-align:center;">Từ đăng ký đến khám, chúng tôi làm cho mọi thứ trở nên dễ dàng.</p>
+  </div>
+  <div class="steps-row reveal">
+    <div class="step-item"><div class="step-num">1</div><h4>Tạo tài khoản</h4><p>Đăng ký nhanh chóng với email hoặc số điện thoại của bạn.</p></div>
+    <div class="step-item"><div class="step-num">2</div><h4>Chọn dịch vụ</h4><p>Chọn gói khám và bác sĩ phù hợp với nhu cầu của bạn.</p></div>
+    <div class="step-item"><div class="step-num">3</div><h4>Đặt lịch khám</h4><p>Chọn ngày giờ, xác nhận và nhận thông báo lịch khám.</p></div>
+    <div class="step-item"><div class="step-num">4</div><h4>Khám & Theo dõi</h4><p>Đến khám theo lịch và theo dõi kết quả trực trên ứng dụng.</p></div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<div class="cta-banner reveal">
+  <div class="cta-circle cta-c1"></div>
+  <div class="cta-circle cta-c2"></div>
+  <div class="cta-text">
+    <h2>Bắt đầu chăm sóc sức khỏe<br/>của bạn ngay hôm nay?</h2>
+    <p>Hàng nghìn bệnh nhân đã tin tưởng MediFlow. Hãy là một trong số họ.</p>
+  </div>
+  <div class="cta-actions">
+    <button class="btn-cta-white">Đặt lịch khám ngay</button>
+    <button class="btn-cta-ghost">Liên hệ chúng tôi</button>
+  </div>
+</div>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section class="section testimonials">
+  <div class="reveal" style="text-align:center;">
+    <div class="section-tag" style="justify-content:center;">Đánh giá</div>
+    <h2 class="section-title">Bệnh nhân nói gì về MediFlow</h2>
+    <p class="section-sub" style="max-width:100%; text-align:center;">Nghe cảm nhận thực từ các bệnh nhân đã sử dụng dịch vụ.</p>
+  </div>
+  <div class="testimonial-grid">
+    <div class="testimonial-card reveal">
+      <div class="stars">★★★★★</div>
+      <p>"Dịch vụ đặt lịch rất tiện lợi, không cần chờ đợi lâu. Bác sĩ rất chuyên nghiệp và nhiệt tình."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar a1">N</div>
+        <div class="author-info"><strong>Nguyễn Minh Tú</strong><span>Bệnh nhân</span></div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal" style="transition-delay:.1s">
+      <div class="stars">★★★★★</div>
+      <p>"Tôi đã sử dụng gói khám tổng quát và rất hài lòng với kết quả. Giao diện dễ sử dụng và hiện đại."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar a2">L</div>
+        <div class="author-info"><strong>Lê Thị Hoa</strong><span>Bệnh nhân</span></div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal" style="transition-delay:.2s">
+      <div class="stars">★★★★☆</div>
+      <p>"Hệ thống theo dõi sức khỏe rất hữu ích. Tôi có thể xem lịch sử khám bất kỳ lúc nào."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar a3">T</div>
+        <div class="author-info"><strong>Trần Văn Đức</strong><span>Bệnh nhân</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+<a href="#" class="nav-logo">
+    <img src="../image/logo1.png" alt="MediFlow Logo" style="height: 40px; width: auto; object-fit: contain;">
+    <span>Medi<em>Flow</em></span>
+</a>
+      <p>MediFlow là nền tảng y tế số hỗ trợ đặt lịch khám, theo dõi sức khỏe và tư vấn trực tuyến hàng đầu Việt Nam.</p>
+    </div>
+    <div>
+      <h4>Dịch vụ</h4>
+      <ul>
+        <li><a href="#">Khám Nội khoa</a></li>
+        <li><a href="#">Khám tổng quát</a></li>
+        <li><a href="#">Tư vấn online</a></li>
+        <li><a href="#">Theo dõi sức khỏe</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Trang web</h4>
+      <ul>
+        <li><a href="#">Trang chủ</a></li>
+        <li><a href="#">Giá dịch vụ</a></li>
+        <li><a href="#">Về chúng tôi</a></li>
+        <li><a href="#">Điều khoản</a></li>
+      </ul>
+    </div>
+    <div class="footer-contact">
+      <h4>Liên hệ</h4>
+      <p><i class="fas fa-phone"></i> 0938 946 067</p>
+      <p><i class="fas fa-envelope"></i> email@gmail.com</p>
+      <p><i class="fas fa-map-marker-alt"></i> 123 Đường Nguyễn Huệ, TP.HCM</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 MediFlow. Bảo lưu toàn bộ quyền.</span>
+    <div class="social-icons">
+      <a href="#"><i class="fab fa-facebook-f"></i></a>
+      <a href="#"><i class="fab fa-twitter"></i></a>
+      <a href="#"><i class="fab fa-instagram"></i></a>
+      <a href="#"><i class="fab fa-youtube"></i></a>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== FLOATING CHAT ===== -->
+<div class="chat-fab">
+  <i class="fas fa-comment-dots"></i>
+  <div class="badge">1</div>
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// --------------------------------------------------------
+// DROPDOWN MENU LOGIC
+// --------------------------------------------------------
+function toggleMenu(id, e) {
+  e.preventDefault();
+  e.stopPropagation();
+
+  // Close all other menus
+  document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.id !== id) item.classList.remove('open');
+  });
+
+  // Toggle current
+  document.getElementById(id).classList.toggle('open');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('open'));
+});
+
+// --------------------------------------------------------
+// SEARCH PANEL LOGIC
+// --------------------------------------------------------
+
+// Data bank — tất cả mục có thể tìm kiếm
+const searchData = [
+  // Khám bệnh
+  { icon: 'fa-stethoscope', cat: 'Khám bệnh', title: 'Khám Nội tổng quát', desc: '150.000 VND' },
+  { icon: 'fa-heart', cat: 'Khám bệnh', title: 'Khám Nội tim mạch', desc: '250.000 VND' },
+  { icon: 'fa-stomach', cat: 'Khám bệnh', title: 'Khám Nội tiêu hóa', desc: '200.000 VND' },
+  { icon: 'fa-dna', cat: 'Khám bệnh', title: 'Khám Nội tiết', desc: '200.000 VND' },
+  { icon: 'fa-lungs', cat: 'Khám bệnh', title: 'Khám Nội hô hấp', desc: '200.000 VND' },
+  { icon: 'fa-brain', cat: 'Khám bệnh', title: 'Khám Nội thần kinh', desc: '250.000 VND' },
+
+  // Xét nghiệm
+  { icon: 'fa-vial', cat: 'Xét nghiệm', title: 'Tổng phân tích tế bào máu', desc: '100.000 VND' },
+  { icon: 'fa-tint', cat: 'Xét nghiệm', title: 'Đường huyết lúc đói (Glucose)', desc: '50.000 VND' },
+  { icon: 'fa-tint', cat: 'Xét nghiệm', title: 'Bộ mỡ máu', desc: '200.000 VND' },
+  { icon: 'fa-vial', cat: 'Xét nghiệm', title: 'Kiểm tra chức năng gan', desc: '120.000 VND' },
+  { icon: 'fa-vial', cat: 'Xét nghiệm', title: 'Kiểm tra chức năng thận', desc: '120.000 VND' },
+
+  // Chẩn đoán hình ảnh
+  { icon: 'fa-wave-square', cat: 'Chẩn đoán hình ảnh', title: 'Siêu âm ổ bụng tổng quát', desc: '200.000 VND' },
+  { icon: 'fa-wave-square', cat: 'Chẩn đoán hình ảnh', title: 'Siêu âm tuyến giáp', desc: '150.000 VND' },
+  { icon: 'fa-heartbeat', cat: 'Chẩn đoán hình ảnh', title: 'Siêu âm tim Doppler màu', desc: '350.000 VND' },
+  { icon: 'fa-x-ray', cat: 'Chẩn đoán hình ảnh', title: 'Chụp X-quang tim phổi thẳng', desc: '120.000 VND' },
+
+  // Thăm dò chức năng
+  { icon: 'fa-heartbeat', cat: 'Thăm dò chức năng', title: 'Điện tâm đồ (ECG)', desc: '100.000 VND' },
+  { icon: 'fa-wind', cat: 'Thăm dò chức năng', title: 'Đo chức năng hô hấp', desc: '150.000 VND' },
+
+  // Gói dịch vụ
+  { icon: 'fa-box-open', cat: 'Gói dịch vụ', title: 'Gói khám sức khỏe định kỳ cơ bản', desc: '1.200.000 VND' },
+  { icon: 'fa-box-open', cat: 'Gói dịch vụ', title: 'Gói tầm soát đái tháo đường', desc: '850.000 VND' },
+
+  // Thông tin
+  { icon: 'fa-building-hospital', cat: 'Thông tin', title: 'Về chúng tôi', desc: 'Câu chuyện MediFlow' },
+  { icon: 'fa-envelope', cat: 'Thông tin', title: 'Liên hệ', desc: 'Gửi tin nhắn cho chúng tôi' },
+  { icon: 'fa-question-circle', cat: 'Thông tin', title: 'Hỏi & Đáp', desc: 'Câu hỏi thường gặp' },
+  { icon: 'fa-newspaper', cat: 'Thông tin', title: 'Tin tức sức khỏe', desc: 'Bài viết mới nhất' },
+
+  // Chức năng
+  { icon: 'fa-calendar-check', cat: 'Chức năng', title: 'Đặt lịch khám', desc: 'Chọn ngày giờ khám' },
+  { icon: 'fa-file-medical', cat: 'Chức năng', title: 'Lịch sử khám', desc: 'Xem các lần khám trước' },
+  { icon: 'fa-user-circle', cat: 'Tài khoản', title: 'Hồ sơ của tôi', desc: 'Quản lý thông tin cá nhân' },
+  { icon: 'fa-cog', cat: 'Tài khoản', title: 'Cài đặt', desc: 'Đổi mật khẩu, thông báo' },
+];
+
+let searchOpen = false;
+
+function toggleSearch() {
+  searchOpen = !searchOpen;
+  document.getElementById('searchPanel').classList.toggle('open', searchOpen);
+  if (searchOpen) {
+    setTimeout(() => document.getElementById('searchInput').focus(), 200);
+  } else {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchResults').innerHTML = '';
+  }
+}
+
+// Close search on Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && searchOpen) toggleSearch();
+});
+
+function handleSearch(value) {
+  const resultsEl = document.getElementById('searchResults');
+  const q = value.trim().toLowerCase();
+
+  if (!q) { resultsEl.innerHTML = ''; return; }
+
+  const matches = searchData.filter(item =>
+    item.title.toLowerCase().includes(q) ||
+    item.desc.toLowerCase().includes(q) ||
+    item.cat.toLowerCase().includes(q)
+  );
+
+  if (matches.length === 0) {
+    resultsEl.innerHTML = `<div class="search-empty"><i class="fas fa-search"></i>Không tìm thấy kết quả cho "<strong>${value}</strong>"</div>`;
+    return;
+  }
+
+  // Group by category
+  const grouped = {};
+  matches.forEach(item => {
+    if (!grouped[item.cat]) grouped[item.cat] = [];
+    grouped[item.cat].push(item);
+  });
+
+  let html = '';
+  Object.keys(grouped).forEach(cat => {
+    html += `<div style="padding: 8px 14px 2px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,.35);">${cat}</div>`;
+    grouped[cat].forEach(item => {
+      html += `
+        <a class="search-result-item" href="#">
+          <div class="sr-icon"><i class="fas ${item.icon}"></i></div>
+          <div class="sr-text">
+            <strong>${highlightMatch(item.title, q)}</strong>
+            <span>${item.desc}</span>
+          </div>
+        </a>`;
+    });
+  });
+
+  resultsEl.innerHTML = html;
+}
+
+// Highlight matched text
+function highlightMatch(text, query) {
+  const idx = text.toLowerCase().indexOf(query);
+  if (idx === -1) return text;
+  return text.slice(0, idx) +
+    `<mark style="background:rgba(26,188,156,.3); color:#fff; border-radius:3px; padding:0 2px;">${text.slice(idx, idx + query.length)}</mark>` +
+    text.slice(idx + query.length);
+}
+
+// --------------------------------------------------------
+// SCROLL REVEAL
+// --------------------------------------------------------
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.15 });
+reveals.forEach(el => observer.observe(el));
+
+// --------------------------------------------------------
+// NAVBAR: Đăng nhập / Đăng ký vs Xin chào + Đăng xuất
+// --------------------------------------------------------
+function toggleUserDropdown() {
+  const dd = document.getElementById('userDropdown');
+  if (dd) dd.classList.toggle('open');
+}
+function logout() {
+  if (typeof window.clinicLogout === 'function') window.clinicLogout();
+}
+function applyNavbarAuth() {
+  const guestEl = document.getElementById('guestActions');
+  const userEl = document.getElementById('userDropdown');
+  if (!guestEl || !userEl) return;
+  const loggedIn = typeof window.isLoggedIn === 'function' && window.isLoggedIn();
+  if (loggedIn) {
+    guestEl.style.display = 'none';
+    userEl.style.display = '';
+    const user = typeof window.getCurrentUser === 'function' ? window.getCurrentUser() : null;
+    const name = user ? (user.fullName || user.FullName || user.name || user.Name || user.username || 'User') : 'User';
+    const email = user ? (user.email || user.Email || user.username || '') : '';
+    const parts = (name || '').trim().split(/\s+/);
+    const initials = parts.length >= 2 ? (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase() : (name ? name.charAt(0).toUpperCase() : 'U');
+    const navName = document.getElementById('navUserName');
+    const navAvatar = document.getElementById('navUserAvatar');
+    const navAvatarLarge = document.getElementById('navUserAvatarLarge');
+    const navFullName = document.getElementById('navUserFullName');
+    const navEmail = document.getElementById('navUserEmail');
+    if (navName) navName.textContent = name;
+    if (navAvatar) navAvatar.textContent = initials;
+    if (navAvatarLarge) navAvatarLarge.textContent = initials;
+    if (navFullName) navFullName.textContent = name;
+    if (navEmail) navEmail.textContent = email;
+  } else {
+    guestEl.style.display = '';
+    userEl.style.display = 'none';
+  }
+}
+document.addEventListener('DOMContentLoaded', applyNavbarAuth);
+// Đóng dropdown khi click ra ngoài
+document.addEventListener('click', function(e) {
+  const dd = document.getElementById('userDropdown');
+  if (dd && !dd.contains(e.target)) dd.classList.remove('open');
+});
+</script>
+<script src="../app/config.js"></script>
+<script src="../app/auth.js"></script>
+<script>
+  // Áp dụng navbar sau khi auth.js đã load (user có thể vừa đăng nhập)
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof applyNavbarAuth === 'function') applyNavbarAuth();
+    });
+  } else if (typeof applyNavbarAuth === 'function') {
+    applyNavbarAuth();
+  }
+</script>
+</body>
+</html>

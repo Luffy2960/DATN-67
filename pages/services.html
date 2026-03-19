@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dịch vụ - MediFlow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="../assets/css/menu.css"/>
+  <style>
+    /* ============ RESET & VARS ============ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:      #1a2e4a;
+      --blue:      #2980b9;
+      --blue-light:#5dade2;
+      --teal:      #1abc9c;
+      --teal-soft: #a3e4d7;
+      --sky:       #d6eaf8;
+      --white:     #ffffff;
+      --grey:      #f2f6f9;
+      --text:      #2c3e50;
+      --text-light:#7f8c8d;
+      --shadow:    0 8px 32px rgba(26,46,74,.12);
+      --radius:    16px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: var(--grey);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ============ PAGE HEADER ============ */
+    .page-header {
+      background: linear-gradient(135deg, var(--navy) 0%, #2c3e50 100%);
+      padding: 140px 40px 60px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      opacity: 0.5;
+    }
+
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .page-header p {
+      font-size: 18px;
+      opacity: 0.85;
+      position: relative;
+    }
+
+    .breadcrumb {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .breadcrumb a {
+      color: var(--teal-soft);
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .breadcrumb a:hover {
+      color: #fff;
+    }
+
+    .breadcrumb span {
+      color: rgba(255,255,255,0.6);
+    }
+
+    /* ============ FILTER SECTION ============ */
+    .filter-section {
+      background: #fff;
+      padding: 24px 40px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 70px;
+      z-index: 100;
+    }
+
+    .filter-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .filter-label {
+      font-weight: 600;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 10px 20px;
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      border-radius: 25px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-decoration: none;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .results-count {
+      color: var(--text-light);
+      font-size: 14px;
+    }
+
+    /* ============ SERVICES GRID ============ */
+    .services-section {
+      padding: 50px 40px 80px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .service-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      transition: all 0.3s ease;
+      border: 1px solid #eef1f4;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(26,46,74,0.12);
+      border-color: var(--teal-soft);
+    }
+
+    .service-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .service-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .service-icon.blue { background: #eaf4fc; color: var(--blue); }
+    .service-icon.teal { background: #e8faf4; color: var(--teal); }
+    .service-icon.purple { background: #f0eafc; color: #8e44ad; }
+    .service-icon.orange { background: #fef0e0; color: #e67e22; }
+    .service-icon.green { background: #e9f7ef; color: #27ae60; }
+
+    .service-code {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-light);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+
+    .service-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .service-category {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .service-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid #eef1f4;
+    }
+
+    .service-price {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    .service-price span {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-light);
+    }
+
+    .service-action {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-decoration: none;
+    }
+
+    .service-action:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(26,188,156,0.35);
+    }
+
+    /* ============ EMPTY STATE ============ */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-light);
+    }
+
+    .empty-state i {
+      font-size: 64px;
+      color: #d1d5db;
+      margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+      font-size: 20px;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 768px) {
+      .page-header { padding: 120px 20px 40px; }
+      .page-header h1 { font-size: 32px; }
+      .filter-section { padding: 16px 20px; }
+      .filter-container { flex-direction: column; align-items: flex-start; }
+      .services-section { padding: 30px 20px 60px; }
+      .services-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <img src="../image/logo1.png" alt="MediFlow Logo" style="height: 40px; width: auto; object-fit: contain;">
+    <span>Medi<em>Flow</em></span>
+  </a>
+
+  <ul class="nav-links">
+    <li class="nav-item">
+      <a href="index.html">Trang chủ</a>
+    </li>
+    <li class="nav-item">
+      <a href="dat-lich-kham.html">Đặt lịch khám</a>
+    </li>
+    <!-- Dịch vụ dropdown -->
+    <li class="nav-item" id="menu-dichvu">
+      <a href="#" onclick="toggleMenu('menu-dichvu', event)">
+        Dịch vụ <i class="fas fa-chevron-down arrow"></i>
+      </a>
+      <div class="dropdown">
+        <!-- Khám bệnh -->
+        <a class="dd-link" href="services.html?category=kham-benh">
+          <div class="dd-icon blue"><i class="fas fa-stethoscope"></i></div>
+          <div class="dd-text"><strong>Khám bệnh</strong><span>Khám tổng quát và chuyên khoa</span></div>
+        </a>
+        <!-- Xét nghiệm -->
+        <a class="dd-link" href="services.html?category=xet-nghiem">
+          <div class="dd-icon teal"><i class="fas fa-vial"></i></div>
+          <div class="dd-text"><strong>Xét nghiệm</strong><span>Xét nghiệm máu, nước tiểu...</span></div>
+        </a>
+        <!-- Chẩn đoán hình ảnh -->
+        <a class="dd-link" href="services.html?category=chan-doan-hinh-anh">
+          <div class="dd-icon purple"><i class="fas fa-x-ray"></i></div>
+          <div class="dd-text"><strong>Chẩn đoán hình ảnh</strong><span>Siêu âm, X-quang, MRI...</span></div>
+        </a>
+        <!-- Thăm dò chức năng -->
+        <a class="dd-link" href="services.html?category=tham-do-chuc-nang">
+          <div class="dd-icon orange"><i class="fas fa-heartbeat"></i></div>
+          <div class="dd-text"><strong>Thăm dò chức năng</strong><span>ECG, đo chức năng hô hấp...</span></div>
+        </a>
+        <!-- Gói dịch vụ -->
+        <a class="dd-link" href="services.html?category=goi-dich-vu">
+          <div class="dd-icon green"><i class="fas fa-box-open"></i></div>
+          <div class="dd-text"><strong>Gói dịch vụ</strong><span>Gói khám sức khỏe tổng quát</span></div>
+        </a>
+
+        <div class="dd-divider"></div>
+
+        <!-- View All Services Button -->
+        <a class="dd-view-all" href="services.html">
+          <i class="fas fa-th-large"></i> Tất cả dịch vụ
+        </a>
+      </div>
+    </li>
+
+    <!-- Tư vấn ngay -->
+    <li class="nav-item">
+      <a href="#">Tư vấn ngay</a>
+    </li>
+
+    <!-- Thông tin dropdown -->
+    <li class="nav-item" id="menu-thongtin">
+      <a href="#" onclick="toggleMenu('menu-thongtin', event)">
+        Thông tin <i class="fas fa-chevron-down arrow"></i>
+      </a>
+      <div class="dropdown">
+        <a class="dd-link" href="#">
+          <div class="dd-icon teal"><i class="fas fa-building-hospital"></i></div>
+          <div class="dd-text"><strong>Về chúng tôi</strong><span>Câu chuyện MediFlow</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon blue"><i class="fas fa-envelope"></i></div>
+          <div class="dd-text"><strong>Liên hệ</strong><span>Gửi tin nhắn cho chúng tôi</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon purple"><i class="fas fa-question-circle"></i></div>
+          <div class="dd-text"><strong>Hỏi & Đáp</strong><span>Câu hỏi thường gặp</span></div>
+        </a>
+      </div>
+    </li>
+  </ul>
+
+  <div class="nav-actions">
+    <div class="nav-actions-auth">
+      <div id="guestActions">
+        <a href="login.html" class="btn-primary">Đăng nhập</a>
+        <a href="register.html" class="btn-primary" style="background: linear-gradient(135deg, #3498db, #2980b9);">Đăng ký</a>
+      </div>
+      <!-- User Dropdown (sau khi dang nhap) -->
+      <div id="userDropdown" class="user-dropdown" style="display: none;">
+        <div class="user-dropdown-trigger" onclick="toggleUserDropdown()">
+          <div class="user-avatar-small" id="navUserAvatar">U</div>
+          <span class="user-greeting">Xin chào, <strong id="navUserName">User</strong></span>
+          <i class="fas fa-chevron-down arrow"></i>
+        </div>
+        <div class="user-dropdown-menu">
+          <div class="user-card">
+            <div class="user-card-avatar" id="navUserAvatarLarge">U</div>
+            <div class="user-card-info">
+              <div class="user-card-name" id="navUserFullName">Người dùng</div>
+              <div class="user-card-email" id="navUserEmail">email@example.com</div>
+            </div>
+          </div>
+          <div class="user-dropdown-items">
+            <a href="profile.html" class="user-dropdown-item">
+              <i class="fas fa-user-circle"></i> Thông tin cá nhân
+            </a>
+            <div class="user-dropdown-divider"></div>
+            <button class="user-dropdown-item logout" onclick="logout()">
+              <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== PAGE HEADER ===== -->
+<header class="page-header">
+  <h1>Dịch vụ y tế</h1>
+  <p>Khám phá các dịch vụ chăm sóc sức khỏe chất lượng cao của chúng tôi</p>
+  <div class="breadcrumb">
+    <a href="index.html">Trang chủ</a>
+    <span>/</span>
+    <span id="currentCategory">Tất cả dịch vụ</span>
+  </div>
+</header>
+
+<!-- ===== FILTER SECTION ===== -->
+<section class="filter-section">
+  <div class="filter-container">
+    <div class="filter-label">
+      <i class="fas fa-filter"></i> Lọc theo danh mục:
+    </div>
+    <div class="filter-buttons">
+      <a href="services.html" class="filter-btn active" data-category="all">Tất cả</a>
+      <a href="services.html?category=kham-benh" class="filter-btn" data-category="kham-benh">Khám bệnh</a>
+      <a href="services.html?category=xet-nghiem" class="filter-btn" data-category="xet-nghiem">Xét nghiệm</a>
+      <a href="services.html?category=chan-doan-hinh-anh" class="filter-btn" data-category="chan-doan-hinh-anh">Chẩn đoán hình ảnh</a>
+      <a href="services.html?category=tham-do-chuc-nang" class="filter-btn" data-category="tham-do-chuc-nang">Thăm dò chức năng</a>
+      <a href="services.html?category=goi-dich-vu" class="filter-btn" data-category="goi-dich-vu">Gói dịch vụ</a>
+    </div>
+    <div class="results-count" id="resultsCount"></div>
+  </div>
+</section>
+
+<!-- ===== SERVICES GRID ===== -->
+<section class="services-section">
+  <div class="services-grid" id="servicesGrid">
+    <!-- Services will be rendered here by JavaScript -->
+  </div>
+</section>
+
+<script>
+  // ========================================
+  // SERVICE DATA (from clinic database)
+  // ========================================
+  const servicesData = [
+    // Khám bệnh
+    { code: 'K001', name: 'Khám Nội tổng quát', category: 'kham-benh', categoryName: 'Khám bệnh', price: 150000, icon: 'fa-stethoscope', color: 'blue' },
+    { code: 'K002', name: 'Khám Nội tim mạch', category: 'kham-benh', categoryName: 'Khám bệnh', price: 250000, icon: 'fa-heart', color: 'red' },
+    { code: 'K003', name: 'Khám Nội tiêu hóa', category: 'kham-benh', categoryName: 'Khám bệnh', price: 200000, icon: 'fa-stomach', color: 'orange' },
+    { code: 'K004', name: 'Khám Nội tiết (Tiểu đường, Tuyến giáp)', category: 'kham-benh', categoryName: 'Khám bệnh', price: 200000, icon: 'fa-dna', color: 'purple' },
+    { code: 'K005', name: 'Khám Nội hô hấp', category: 'kham-benh', categoryName: 'Khám bệnh', price: 200000, icon: 'fa-lungs', color: 'teal' },
+    { code: 'K006', name: 'Khám Nội thần kinh', category: 'kham-benh', categoryName: 'Khám bệnh', price: 250000, icon: 'fa-brain', color: 'purple' },
+
+    // Xét nghiệm
+    { code: 'XN01', name: 'Tổng phân tích tế bào máu', category: 'xet-nghiem', categoryName: 'Xét nghiệm', price: 100000, icon: 'fa-vial', color: 'teal' },
+    { code: 'XN02', name: 'Đường huyết lúc đói (Glucose)', category: 'xet-nghiem', categoryName: 'Xét nghiệm', price: 50000, icon: 'fa-tint', color: 'orange' },
+    { code: 'XN03', name: 'Bộ mỡ máu (Cholesterol, Triglyceride)', category: 'xet-nghiem', categoryName: 'Xét nghiệm', price: 200000, icon: 'fa-tint', color: 'red' },
+    { code: 'XN04', name: 'Kiểm tra chức năng gan (AST, ALT)', category: 'xet-nghiem', categoryName: 'Xét nghiệm', price: 120000, icon: 'fa-vial', color: 'teal' },
+    { code: 'XN05', name: 'Kiểm tra chức năng thận (Ure, Creatinin)', category: 'xet-nghiem', categoryName: 'Xét nghiệm', price: 120000, icon: 'fa-vial', color: 'blue' },
+
+    // Chẩn đoán hình ảnh
+    { code: 'CD01', name: 'Siêu âm ổ bụng tổng quát', category: 'chan-doan-hinh-anh', categoryName: 'Chẩn đoán hình ảnh', price: 200000, icon: 'fa-wave-square', color: 'purple' },
+    { code: 'CD02', name: 'Siêu âm tuyến giáp', category: 'chan-doan-hinh-anh', categoryName: 'Chẩn đoán hình ảnh', price: 150000, icon: 'fa-wave-square', color: 'blue' },
+    { code: 'CD03', name: 'Siêu âm tim Doppler màu', category: 'chan-doan-hinh-anh', categoryName: 'Chẩn đoán hình ảnh', price: 350000, icon: 'fa-heartbeat', color: 'red' },
+    { code: 'CD04', name: 'Chụp X-quang tim phổi thẳng', category: 'chan-doan-hinh-anh', categoryName: 'Chẩn đoán hình ảnh', price: 120000, icon: 'fa-x-ray', color: 'teal' },
+
+    // Thăm dò chức năng
+    { code: 'TD01', name: 'Điện tâm đồ (ECG)', category: 'tham-do-chuc-nang', categoryName: 'Thăm dò chức năng', price: 100000, icon: 'fa-heartbeat', color: 'orange' },
+    { code: 'TD02', name: 'Đo chức năng hô hấp (Hô hấp ký)', category: 'tham-do-chuc-nang', categoryName: 'Thăm dò chức năng', price: 150000, icon: 'fa-wind', color: 'blue' },
+
+    // Gói dịch vụ
+    { code: 'G001', name: 'Gói khám sức khỏe định kỳ cơ bản', category: 'goi-dich-vu', categoryName: 'Gói dịch vụ', price: 1200000, icon: 'fa-box-open', color: 'green' },
+    { code: 'G002', name: 'Gói tầm soát đái tháo đường & biến chứng', category: 'goi-dich-vu', categoryName: 'Gói dịch vụ', price: 850000, icon: 'fa-box-open', color: 'teal' }
+  ];
+
+  // ========================================
+  // CATEGORY MAPPING
+  // ========================================
+  const categoryNames = {
+    'all': 'Tất cả dịch vụ',
+    'kham-benh': 'Khám bệnh',
+    'xet-nghiem': 'Xét nghiệm',
+    'chan-doan-hinh-anh': 'Chẩn đoán hình ảnh',
+    'tham-do-chuc-nang': 'Thăm dò chức năng',
+    'goi-dich-vu': 'Gói dịch vụ'
+  };
+
+  // ========================================
+  // GET CATEGORY FROM URL
+  // ========================================
+  function getCategoryFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('category') || 'all';
+  }
+
+  // ========================================
+  // FORMAT PRICE TO VND
+  // ========================================
+  function formatPrice(price) {
+    return price.toLocaleString('vi-VN') + ' VND';
+  }
+
+  // ========================================
+  // RENDER SERVICES
+  // ========================================
+  function renderServices() {
+    const category = getCategoryFromURL();
+    const filteredServices = category === 'all' 
+      ? servicesData 
+      : servicesData.filter(s => s.category === category);
+
+    const grid = document.getElementById('servicesGrid');
+    const resultsCount = document.getElementById('resultsCount');
+    const currentCategoryEl = document.getElementById('currentCategory');
+
+    // Update results count
+    resultsCount.textContent = `Hiển thị ${filteredServices.length} dịch vụ`;
+
+    // Update breadcrumb
+    currentCategoryEl.textContent = categoryNames[category] || 'Tất cả dịch vụ';
+
+    // Update active filter button
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.dataset.category === category) {
+        btn.classList.add('active');
+      }
+    });
+
+    // Render cards
+    if (filteredServices.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <i class="fas fa-search"></i>
+          <h3>Không tìm thấy dịch vụ</h3>
+          <p>Hiện chưa có dịch vụ trong danh mục này.</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = filteredServices.map(service => `
+      <div class="service-card">
+        <div class="service-card-header">
+          <div class="service-icon ${service.color}">
+            <i class="fas ${service.icon}"></i>
+          </div>
+          <span class="service-code">${service.code}</span>
+        </div>
+        <h3 class="service-name">${service.name}</h3>
+        <div class="service-category">
+          <i class="fas fa-folder"></i> ${service.categoryName}
+        </div>
+        <div class="service-footer">
+          <div class="service-price">
+            ${formatPrice(service.price)} <span>/ lần</span>
+          </div>
+          <a href="dat-lich-kham.html?service=${service.code}" class="service-action">
+            Đặt lịch
+          </a>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ========================================
+  // TOGGLE MENU (from menu.css)
+  // ========================================
+  function toggleMenu(id, e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      if (item.id !== id) item.classList.remove('open');
+    });
+
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('open'));
+  });
+
+  // ========================================
+  // INIT
+  // ========================================
+  document.addEventListener('DOMContentLoaded', renderServices);
+</script>
+
+<!-- Đồng bộ trạng thái đăng nhập với các trang khác (Đăng nhập/Đăng ký ↔ Xin chào + Đăng xuất) -->
+<script src="../app/config.js"></script>
+<script src="../app/auth.js"></script>
+<script>
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof applyNavbarAuth === 'function') applyNavbarAuth();
+    });
+  } else if (typeof applyNavbarAuth === 'function') {
+    applyNavbarAuth();
+  }
+</script>
+
+</body>
+</html>

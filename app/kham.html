@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khám Bệnh - Nội Khoa</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal-dk:  #0f4c45;
+  --teal:     #1a7a6e;
+  --teal-md:  #2a9d8f;
+  --teal-lt:  #4dbfb3;
+  --teal-bg:  #edf8f7;
+  --teal-bdr: #b2e4e0;
+  --amber:    #f59e0b;
+  --amber-bg: #fffbeb;
+  --amber-bdr:#fde68a;
+  --red:      #ef4444;
+  --red-bg:   #fef2f2;
+  --green:    #16a34a;
+  --green-bg: #f0fdf4;
+  --blue:     #2563eb;
+  --blue-bg:  #eff6ff;
+  --gray-50:  #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-900: #0f172a;
+  --white:    #ffffff;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.13);
+  --r: 8px;
+  --r-sm: 5px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Nunito',sans-serif;background:var(--gray-100);color:var(--gray-900);font-size:13px;line-height:1.5;display:flex;flex-direction:column;height:100vh}
+#app{display:flex;flex-direction:column;flex:1;overflow:hidden;min-height:0}
+#screen-select{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+#screen-exam{flex:1;overflow:hidden;display:none;flex-direction:column;min-height:0}
+/* ── LAYOUT ── */
+.exam-wrap{display:flex;gap:10px;padding:10px;flex:1;overflow:hidden;min-height:0}
+.col-left{width:272px;min-width:272px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overflow-x:hidden}
+.col-right{flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden;min-height:0}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:var(--r);border:1px solid var(--gray-200);box-shadow:var(--shadow-xs);overflow:hidden}
+.card-hd{padding:9px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--gray-200);background:var(--gray-50)}
+.card-hd-title{font-size:11.5px;font-weight:800;color:var(--teal-dk);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.card-bd{padding:11px 13px}
+
+/* ── PATIENT INFO ── */
+.pt-card{background:linear-gradient(135deg,var(--teal-dk) 0%,var(--teal) 60%,var(--teal-md) 100%);border-radius:var(--r);padding:13px;color:#fff;box-shadow:var(--shadow-md)}
+.pt-name{font-size:15px;font-weight:800;margin-bottom:3px}
+.pt-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.pt-tag{background:rgba(255,255,255,.16);border-radius:4px;padding:2px 7px;font-size:10.5px;font-weight:600}
+.pt-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pt-cell{background:rgba(255,255,255,.11);border-radius:6px;padding:6px 8px}
+.pt-cell-lbl{font-size:9px;opacity:.65;text-transform:uppercase;letter-spacing:.4px}
+.pt-cell-val{font-size:12px;font-weight:700}
+.allergy{background:rgba(239,68,68,.25);border:1px solid rgba(239,68,68,.4);border-radius:5px;padding:5px 9px;font-size:11px;margin-top:8px;display:flex;align-items:center;gap:5px}
+
+/* ── GOI KHAM ── */
+.gk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.gk-prog-wrap{background:var(--gray-200);border-radius:10px;height:4px;flex:1;margin:0 10px;overflow:hidden}
+.gk-prog-fill{height:100%;background:linear-gradient(90deg,var(--teal-md),var(--teal-lt));border-radius:10px;transition:width .4s}
+.gk-count{font-size:10.5px;color:var(--gray-500);white-space:nowrap}
+.gk-item{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:6px;border:1px solid var(--gray-200);margin-bottom:4px;transition:border-color .15s}
+.gk-item:hover{border-color:var(--teal-lt)}
+.gk-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-right:7px}
+.gk-dot.done{background:var(--green)}
+.gk-dot.active{background:var(--amber);animation:pulse 1.5s infinite}
+.gk-dot.wait{background:var(--gray-300)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.gk-info{flex:1}
+.gk-name{font-size:12px;font-weight:600;line-height:1.2}
+.gk-type{font-size:10px;color:var(--gray-400)}
+.gk-status{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+.gk-status.done{background:var(--green-bg);color:var(--green)}
+.gk-status.active{background:var(--amber-bg);color:#b45309}
+.gk-status.wait{background:var(--gray-100);color:var(--gray-400)}
+.btn-xemkq{font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;border:1px solid var(--teal-bdr);color:var(--teal);background:var(--teal-bg);cursor:pointer;transition:all .15s}
+.btn-xemkq:hover{background:var(--teal-md);color:#fff}
+
+/* ── STEP TABS ── */
+.step-nav{display:flex;gap:0;background:var(--white);border-radius:var(--r);border:1px solid var(--gray-200);overflow:hidden;flex-shrink:0;box-shadow:var(--shadow-xs)}
+.step-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;cursor:pointer;border-right:1px solid var(--gray-200);transition:background .15s;position:relative}
+.step-btn:last-child{border-right:none}
+.step-btn:hover{background:var(--teal-bg)}
+.step-btn.active{background:var(--teal-dk);color:#fff}
+.step-btn.done::after{content:'✓';position:absolute;top:3px;right:4px;font-size:8px;color:var(--green);font-weight:800}
+.step-num{font-size:9px;font-weight:800;letter-spacing:.3px;opacity:.6}
+.step-btn.active .step-num{opacity:.7;color:#fff}
+.step-icon{font-size:15px}
+.step-lbl{font-size:9.5px;font-weight:700;text-align:center;line-height:1.2;color:var(--gray-600)}
+.step-btn.active .step-lbl{color:#fff}
+
+/* ── STEP CONTENT ── */
+.steps-body{flex:1;overflow-y:auto;background:var(--white);border-radius:var(--r);border:1px solid var(--gray-200);box-shadow:var(--shadow-xs);min-height:0}
+
+/* ── PATIENT SELECT SCREEN ── */
+.select-wrap{flex:1;display:flex;flex-direction:column;padding:12px;gap:10px;overflow:hidden;min-height:0}
+.select-header{flex-shrink:0}
+.select-title{font-size:16px;font-weight:800;color:var(--teal-dk);display:flex;align-items:center;gap:8px}
+.select-sub{font-size:12px;color:var(--gray-500);margin-top:2px}
+.select-toolbar{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.search-box{flex:1;position:relative}
+.search-box input{width:100%;padding:8px 10px 8px 34px;border:1px solid var(--gray-200);border-radius:var(--r-sm);font-size:12.5px;font-family:'Nunito',sans-serif;outline:none;transition:border-color .15s;background:#fff}
+.search-box input:focus{border-color:var(--teal-md);box-shadow:0 0 0 3px rgba(42,157,143,.1)}
+.search-box::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none}
+.filter-tabs{display:flex;background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-sm);overflow:hidden;flex-shrink:0}
+.ftab{padding:7px 14px;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--gray-500);border-right:1px solid var(--gray-200);transition:all .15s;white-space:nowrap}
+.ftab:last-child{border-right:none}
+.ftab:hover{background:var(--teal-bg);color:var(--teal)}
+.ftab.active{background:var(--teal-dk);color:#fff}
+.ftab-count{background:rgba(255,255,255,.25);border-radius:10px;padding:1px 5px;font-size:10px;margin-left:4px}
+.ftab:not(.active) .ftab-count{background:var(--gray-200);color:var(--gray-600)}
+.queue-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;overflow-y:auto;flex:1;min-height:0;padding-bottom:4px}
+.pt-queue-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--r);padding:12px;cursor:pointer;transition:all .18s;position:relative;display:flex;flex-direction:column;gap:6px}
+.pt-queue-card:hover{border-color:var(--teal-md);box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.pt-queue-card.urgent{border-left:4px solid var(--red)}
+.pt-queue-card.waiting{border-left:4px solid var(--gray-300)}
+.pt-queue-card.ready{border-left:4px solid var(--green)}
+.pt-queue-card.inprogress{border-left:4px solid var(--amber);background:var(--amber-bg)}
+.pq-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pq-num{background:var(--teal-dk);color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.pq-name{font-size:13px;font-weight:800;color:var(--gray-900);flex:1}
+.pq-status{font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.pq-status.cho{background:var(--gray-100);color:var(--gray-500)}
+.pq-status.sangsang{background:var(--green-bg);color:var(--green)}
+.pq-status.dangkham{background:var(--amber-bg);color:#b45309}
+.pq-status.urgent{background:var(--red-bg);color:var(--red)}
+.pq-meta{display:flex;gap:6px;flex-wrap:wrap}
+.pq-tag{font-size:10.5px;color:var(--gray-500);background:var(--gray-100);padding:2px 7px;border-radius:4px;display:flex;align-items:center;gap:3px}
+.pq-wait{font-size:11px;font-weight:700;color:var(--amber);display:flex;align-items:center;gap:4px}
+.pq-gio{font-size:10.5px;color:var(--gray-400)}
+.pq-pkg{font-size:11px;font-weight:600;color:var(--teal);background:var(--teal-bg);border:1px solid var(--teal-bdr);border-radius:4px;padding:2px 7px}
+.pq-allergy{font-size:10.5px;color:var(--red);background:var(--red-bg);border-radius:4px;padding:2px 7px;display:flex;align-items:center;gap:3px}
+.btn-select-pt{width:100%;padding:7px;background:var(--teal-dk);color:#fff;border:none;border-radius:var(--r-sm);font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .15s;margin-top:2px}
+.btn-select-pt:hover{background:var(--teal);box-shadow:0 3px 10px rgba(15,76,69,.25)}
+.stats-row{display:flex;gap:8px;flex-shrink:0}
+.stat-box{flex:1;background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-sm);padding:8px 12px;text-align:center}
+.stat-val{font-size:20px;font-weight:800;color:var(--teal-dk);font-family:'JetBrains Mono',monospace}
+.stat-lbl{font-size:10px;color:var(--gray-500);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.stat-box.warn .stat-val{color:var(--red)}
+.stat-box.ok .stat-val{color:var(--green)}
+.step-content{display:none;padding:14px}
+.step-content.active{display:block}
+.step-title{font-size:13.5px;font-weight:800;color:var(--teal-dk);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.step-title span{background:var(--teal-dk);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+
+/* ── TEMPLATE PICKER ── */
+.template-bar{background:linear-gradient(135deg,var(--amber-bg),#fff7ed);border:1px solid var(--amber-bdr);border-radius:var(--r-sm);padding:9px 11px;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.template-lbl{font-size:11px;font-weight:800;color:#92400e;white-space:nowrap}
+.template-chips{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+.tmpl-chip{padding:4px 10px;background:#fff;border:1px solid var(--amber-bdr);border-radius:20px;font-size:11px;font-weight:700;color:#92400e;cursor:pointer;transition:all .15s;white-space:nowrap}
+.tmpl-chip:hover{background:var(--amber);color:#fff;border-color:var(--amber)}
+.tmpl-chip.active{background:var(--amber);color:#fff;border-color:var(--amber)}
+
+/* ── FORM ── */
+.frow{display:flex;gap:9px;margin-bottom:9px}
+.fgrp{flex:1}
+label.flbl{display:block;font-size:10.5px;font-weight:800;color:var(--gray-600);margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+.finp,.fsel,.ftxt{width:100%;padding:7px 9px;border:1px solid var(--gray-200);border-radius:var(--r-sm);font-size:12.5px;font-family:'Nunito',sans-serif;color:var(--gray-900);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.finp:focus,.fsel:focus,.ftxt:focus{border-color:var(--teal-md);box-shadow:0 0 0 3px rgba(42,157,143,.1)}
+.ftxt{resize:vertical;min-height:68px}
+.fsel{cursor:pointer}
+
+/* ── CHECKBOXES ── */
+.chk-grid{display:flex;flex-wrap:wrap;gap:5px;padding:8px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--r-sm)}
+.chk-item{display:flex;align-items:center;gap:4px;font-size:12px;padding:3px 7px;background:#fff;border-radius:4px;border:1px solid var(--gray-200);cursor:pointer;transition:border-color .12s}
+.chk-item:hover{border-color:var(--teal-lt)}
+.chk-item input{accent-color:var(--teal-md)}
+
+/* ── VITALS ── */
+.vitals-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.vital-box{text-align:center;padding:8px 5px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:7px;transition:border-color .15s}
+.vital-box:focus-within{border-color:var(--teal-md);background:var(--teal-bg)}
+.vital-inp{width:100%;border:none;background:none;text-align:center;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:600;color:var(--teal);outline:none}
+.vital-inp.warn{color:var(--red)}
+.vital-inp.caution{color:var(--amber)}
+.vital-unit{font-size:9px;color:var(--gray-400);margin-top:0}
+.vital-name{font-size:10px;color:var(--gray-600);font-weight:600;margin-top:1px}
+
+/* ── ORGAN GRID ── */
+.organ-g{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.organ-box{border:1px solid var(--gray-200);border-radius:7px;padding:8px 10px;cursor:pointer;transition:all .15s}
+.organ-box:hover{border-color:var(--teal-lt);background:var(--teal-bg)}
+.organ-box.ok{border-color:#86efac;background:var(--green-bg)}
+.organ-box.bad{border-color:#fca5a5;background:var(--red-bg)}
+.organ-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.organ-nm{font-size:12px;font-weight:700}
+.organ-badge{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:10px}
+.organ-badge.ok{background:#dcfce7;color:#166534}
+.organ-badge.bad{background:#fee2e2;color:#991b1b}
+.organ-note{font-size:10.5px;color:var(--gray-500)}
+
+/* ── ICD TAGS ── */
+.icd-wrap{min-height:36px;border:1px solid var(--gray-200);border-radius:var(--r-sm);padding:4px 6px;background:#fff;display:flex;flex-wrap:wrap;gap:3px;align-items:flex-start;transition:border-color .15s}
+.icd-wrap:focus-within{border-color:var(--teal-md)}
+.icd-tag{display:inline-flex;align-items:center;gap:4px;background:var(--teal-bg);border:1px solid var(--teal-bdr);border-radius:4px;padding:3px 7px;font-size:11.5px;color:var(--teal-dk)}
+.icd-code{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;color:var(--teal)}
+.icd-rm{cursor:pointer;color:var(--gray-400);font-size:14px;line-height:1}
+.icd-rm:hover{color:var(--red)}
+
+/* ── DRUG LIST ── */
+.drug-list{display:flex;flex-direction:column;gap:5px}
+.drug-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--gray-200);border-radius:7px;background:#fff;transition:border-color .15s}
+.drug-row:hover{border-color:var(--teal-bdr)}
+.drug-idx{background:var(--teal-dk);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.drug-info{flex:1}
+.drug-nm{font-size:12.5px;font-weight:700}
+.drug-det{font-size:11px;color:var(--gray-500)}
+.drug-warn{font-size:10.5px;color:var(--red);margin-top:1px}
+.drug-rm{color:var(--gray-300);cursor:pointer;font-size:17px;line-height:1;transition:color .12s}
+.drug-rm:hover{color:var(--red)}
+.btn-add-drug{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border:2px dashed var(--gray-200);border-radius:7px;background:var(--gray-50);color:var(--gray-400);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;margin-top:6px}
+.btn-add-drug:hover{border-color:var(--teal-md);color:var(--teal);background:var(--teal-bg)}
+
+/* ── RESULT ── */
+.res-item{border:1px solid var(--gray-200);border-radius:7px;padding:8px 10px;margin-bottom:5px}
+.res-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.res-nm{font-size:12px;font-weight:600}
+.res-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700}
+.res-val.ok{color:var(--green)}
+.res-val.hi{color:var(--red)}
+.res-val.lo{color:var(--amber)}
+.res-ref{font-size:10.5px;color:var(--gray-400)}
+.res-pending{padding:10px;background:var(--amber-bg);border:1px solid var(--amber-bdr);border-radius:7px;font-size:12px;color:#92400e;margin-bottom:5px}
+
+/* ── PHÁT SINH ── */
+.ps-trigger{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:linear-gradient(135deg,#fff7ed,#fffbeb);border:1px solid var(--amber-bdr);border-radius:var(--r);cursor:pointer;transition:box-shadow .15s;flex-shrink:0}
+.ps-trigger:hover{box-shadow:var(--shadow-md)}
+.ps-trigger-left{display:flex;align-items:center;gap:9px}
+.ps-trigger-lbl{font-size:12.5px;font-weight:800;color:#92400e}
+.ps-trigger-sub{font-size:10.5px;color:#b45309}
+.ps-badge{background:var(--red);color:#fff;border-radius:20px;padding:2px 9px;font-size:10.5px;font-weight:800}
+.ps-badge.none{background:var(--gray-300)}
+.ps-panel{background:#fff;border:1px solid var(--amber-bdr);border-top:none;border-radius:0 0 var(--r) var(--r);display:none}
+.ps-panel.open{display:block}
+.ps-tabs{display:flex;background:#fffbeb;border-bottom:1px solid var(--amber-bdr)}
+.ps-tab{flex:1;text-align:center;padding:8px 4px;font-size:11px;font-weight:700;color:#b45309;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.ps-tab.active{background:#fff;color:#92400e;border-bottom-color:var(--amber)}
+.ps-body{padding:11px 13px}
+.ps-tc{display:none}
+.ps-tc.active{display:block}
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
+.svc-item{border:1px solid var(--gray-200);border-radius:7px;padding:7px 9px;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:7px}
+.svc-item:hover{border-color:var(--teal-lt);background:var(--teal-bg)}
+.svc-item.sel{border-color:var(--teal-md);background:var(--teal-bg)}
+.svc-item input{accent-color:var(--teal-md);margin-top:2px;flex-shrink:0}
+.svc-nm{font-size:11.5px;font-weight:600}
+.svc-price{font-size:10.5px;color:var(--red);font-weight:700}
+.consent-box{background:var(--amber-bg);border:1px solid var(--amber-bdr);border-radius:7px;padding:10px 12px;margin-top:9px}
+.consent-title{font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px}
+.consent-amt{font-size:15px;font-weight:800;color:var(--red)}
+.ps-sum-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--gray-200);font-size:12px}
+.ps-sum-row:last-child{border:none}
+
+/* ── ACTION BAR ── */
+.act-bar{background:#fff;border-radius:var(--r);border:1px solid var(--gray-200);padding:9px 13px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:var(--shadow-xs)}
+.act-bar-l{display:flex;align-items:center;gap:7px}
+.act-bar-r{display:flex;align-items:center;gap:7px}
+
+/* ── BTNS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:var(--r-sm);font-size:12px;font-weight:700;cursor:pointer;border:none;font-family:'Nunito',sans-serif;transition:all .15s}
+.btn-primary{background:var(--teal-dk);color:#fff}
+.btn-primary:hover{background:var(--teal);box-shadow:0 3px 10px rgba(15,76,69,.3)}
+.btn-secondary{background:#fff;color:var(--teal);border:1px solid var(--teal-bdr)}
+.btn-secondary:hover{background:var(--teal-bg)}
+.btn-ghost{background:var(--gray-100);color:var(--gray-600);border:1px solid var(--gray-200)}
+.btn-ghost:hover{background:var(--gray-200)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-warn{background:var(--amber);color:#fff}
+.btn-success{background:var(--green);color:#fff}
+.btn-success:hover{background:#15803d}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-prev{background:var(--gray-100);color:var(--gray-600);border:1px solid var(--gray-200)}
+.btn-prev:hover{background:var(--gray-200)}
+.btn-next{background:var(--teal-dk);color:#fff}
+.btn-next:hover{background:var(--teal)}
+
+/* ── STEP INDICATOR ── */
+.step-indicator{display:flex;align-items:center;gap:0;font-size:11px;font-weight:700;color:var(--gray-400)}
+.si-step{display:flex;align-items:center;gap:4px}
+.si-num{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;border:2px solid var(--gray-300);color:var(--gray-300)}
+.si-num.done{background:var(--green);border-color:var(--green);color:#fff}
+.si-num.active{background:var(--teal-dk);border-color:var(--teal-dk);color:#fff}
+.si-line{width:14px;height:2px;background:var(--gray-200)}
+.si-line.done{background:var(--green)}
+.si-lbl{display:none}
+
+/* ── MODAL ── */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.moverlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:12px;box-shadow:var(--shadow-lg);width:500px;max-height:80vh;overflow-y:auto;transform:translateY(-16px);transition:transform .2s}
+.moverlay.open .modal{transform:translateY(0)}
+.m-hd{padding:13px 16px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1}
+.m-title{font-size:13.5px;font-weight:800;color:var(--teal-dk)}
+.m-close{cursor:pointer;color:var(--gray-300);font-size:20px;line-height:1;transition:color .12s}
+.m-close:hover{color:var(--red)}
+.m-bd{padding:14px 16px}
+.m-ft{padding:10px 16px;border-top:1px solid var(--gray-200);display:flex;justify-content:flex-end;gap:7px}
+
+/* ── HISTORY ── */
+.hist-item{border-left:3px solid var(--teal-bdr);padding:5px 10px;margin-bottom:7px;background:var(--gray-50);border-radius:0 6px 6px 0}
+.hist-date{font-size:10px;color:var(--gray-400)}
+.hist-diag{font-size:12px;font-weight:700}
+.hist-note{font-size:11px;color:var(--gray-500)}
+
+/* ── STATUS AUTO-SAVE ── */
+.autosave{font-size:11px;color:var(--gray-400);display:flex;align-items:center;gap:4px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--teal-lt)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ── SEPARATOR ── */
+.sep{height:1px;background:var(--gray-200);margin:10px 0}
+.sec-lbl{font-size:10.5px;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+
+/* ── ANIM ── */
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.step-content.active{animation:fadein .18s ease}
+.drug-row{animation:fadein .15s ease}
+
+/* ── TIMER ── */
+.timer{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;background:var(--teal-dk);color:#fff;padding:4px 10px;border-radius:5px}
+
+/* ── WAIT BADGE ── */
+.wait-info{background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:7px;padding:9px 11px;font-size:12px;color:var(--blue);margin-bottom:8px}
+
+/* ── TOAST NOTIFICATIONS ── */
+#toast-container{position:fixed;top:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.15);border-left:4px solid var(--teal-md);padding:11px 14px;min-width:300px;max-width:360px;pointer-events:all;animation:toastIn .3s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:flex-start;gap:10px}
+.toast.out{animation:toastOut .25s ease forwards}
+.toast.green{border-left-color:var(--green)}
+.toast.amber{border-left-color:var(--amber)}
+.toast.red{border-left-color:var(--red)}
+.toast.blue{border-left-color:var(--blue)}
+.toast-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.toast-body{flex:1}
+.toast-title{font-size:12.5px;font-weight:800;color:var(--gray-900);margin-bottom:2px}
+.toast-sub{font-size:11px;color:var(--gray-500)}
+.toast-close{cursor:pointer;color:var(--gray-300);font-size:16px;line-height:1;flex-shrink:0;margin-top:1px}
+.toast-close:hover{color:var(--gray-600)}
+@keyframes toastIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(30px);max-height:0;padding:0;margin:0}}
+
+/* ── NOTIFICATION BELL ── */
+.notif-btn{position:relative;background:#fff;border:1px solid var(--gray-200);border-radius:7px;padding:5px 9px;cursor:pointer;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--gray-600);transition:all .15s}
+.notif-btn:hover{border-color:var(--teal-bdr);background:var(--teal-bg);color:var(--teal)}
+.notif-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #fff;animation:pulse 1.5s infinite}
+.notif-count{background:var(--red);color:#fff;border-radius:10px;padding:1px 5px;font-size:10px;font-weight:800}
+
+/* ── NOTIF DROPDOWN ── */
+.notif-wrap{position:relative}
+.notif-dropdown{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--gray-200);border-radius:10px;box-shadow:var(--shadow-lg);width:340px;z-index:500;display:none;overflow:hidden}
+.notif-dropdown.open{display:block;animation:fadein .15s ease}
+.notif-dh{padding:10px 13px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;background:var(--gray-50)}
+.notif-dh-title{font-size:12px;font-weight:800;color:var(--gray-700)}
+.notif-clear{font-size:10.5px;color:var(--teal);cursor:pointer;font-weight:700}
+.notif-clear:hover{text-decoration:underline}
+.notif-list{max-height:320px;overflow-y:auto}
+.notif-item{padding:10px 13px;border-bottom:1px solid var(--gray-100);display:flex;gap:9px;align-items:flex-start;transition:background .12s;cursor:pointer}
+.notif-item:hover{background:var(--gray-50)}
+.notif-item.unread{background:#f0fdf4}
+.notif-item.unread-amber{background:#fffbeb}
+.notif-item.unread-blue{background:var(--blue-bg)}
+.notif-item-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.notif-item-body{flex:1}
+.notif-item-title{font-size:12px;font-weight:700;color:var(--gray-900);margin-bottom:1px}
+.notif-item-sub{font-size:10.5px;color:var(--gray-500)}
+.notif-item-time{font-size:10px;color:var(--gray-400);margin-top:3px}
+.notif-unread-dot{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:5px}
+.notif-empty{padding:24px;text-align:center;color:var(--gray-400);font-size:12px}
+
+/* ── SEND PS BTN ── */
+.btn-send-ps{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;border:none;border-radius:7px;padding:8px 16px;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Nunito',sans-serif;transition:all .2s;box-shadow:0 2px 8px rgba(217,119,6,.3)}
+.btn-send-ps:hover{background:linear-gradient(135deg,#b45309,#d97706);box-shadow:0 4px 14px rgba(217,119,6,.4);transform:translateY(-1px)}
+.btn-send-ps:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-send-ps.sent{background:linear-gradient(135deg,var(--green),#15803d);box-shadow:0 2px 8px rgba(22,163,74,.3)}
+
+/* ── PS STATUS TRACK ── */
+.ps-sent-status{background:var(--green-bg);border:1px solid #86efac;border-radius:7px;padding:9px 12px;margin-top:8px;display:none}
+.ps-sent-status.show{display:block;animation:fadein .2s ease}
+.ps-track-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid #dcfce7}
+.ps-track-row:last-child{border:none}
+.ps-track-name{display:flex;align-items:center;gap:6px}
+.ps-track-badge{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:3px}
+.ps-track-badge.wait-pay{background:#fef9c3;color:#854d0e}
+.ps-track-badge.paid{background:#dbeafe;color:#1e40af}
+.ps-track-badge.doing{background:#fce7f3;color:#9d174d;animation:pulse 1.5s infinite}
+.ps-track-badge.done{background:#dcfce7;color:#166534}
+
+/* ── GK STATUS UPDATES ── */
+.gk-status.pay{background:#fef9c3;color:#854d0e}
+.gk-status.doing{background:#fce7f3;color:#9d174d}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ TOPBAR (shared) ══ -->
+<div class="topbar-strip" style="background:#fff;border-bottom:1px solid var(--gray-200);padding:6px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-xs)">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div style="background:var(--teal-dk);color:#fff;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🏥</div>
+    <div>
+      <div style="font-size:13px;font-weight:800;color:var(--teal-dk)" id="topbarTitle">Khoa Nội · Phòng 101</div>
+      <div style="font-size:10.5px;color:var(--gray-400)" id="topbarSub">BS. Trần Thị Bích</div>
+    </div>
+    <div style="width:1px;height:28px;background:var(--gray-200);margin:0 4px"></div>
+    <div style="font-size:11px;color:var(--gray-500)" id="clockDisplay"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button id="btnBackToList" onclick="backToList()" style="display:none" class="btn btn-ghost btn-sm">◀ Danh sách</button>
+    <div class="notif-wrap">
+      <div class="notif-btn" onclick="toggleNotif()" id="notifBtn">🔔<span class="notif-count" id="notifCount">3</span><div class="notif-dot" id="notifDot"></div></div>
+      <div class="notif-dropdown" id="notifDropdown">
+        <div class="notif-dh"><span class="notif-dh-title">🔔 Thông báo</span><span class="notif-clear" onclick="clearAllNotif()">Đánh dấu đã đọc</span></div>
+        <div class="notif-list" id="notifList"></div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--gray-400)" id="autosave2">✅ Đã lưu tự động</div>
+  </div>
+</div>
+
+<!-- ══ SCREEN 1: CHỌN BỆNH NHÂN ══ -->
+<div id="screen-select">
+  <div class="select-wrap">
+
+    <div class="select-header">
+      <div class="select-title">🩺 Danh sách chờ khám hôm nay</div>
+      <div class="select-sub">04/03/2026 · Nhấn vào bệnh nhân để bắt đầu khám</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-val">12</div><div class="stat-lbl">Tổng lượt</div></div>
+      <div class="stat-box warn"><div class="stat-val">8</div><div class="stat-lbl">Chờ khám</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--amber)">2</div><div class="stat-lbl">Đang khám</div></div>
+      <div class="stat-box ok"><div class="stat-val">2</div><div class="stat-lbl">Đã xong</div></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="select-toolbar">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Tìm tên, mã BN, số điện thoại..." oninput="filterQueue()">
+      </div>
+      <div class="filter-tabs" id="filterTabs">
+        <div class="ftab active" onclick="setFilter('all',this)">Tất cả <span class="ftab-count">12</span></div>
+        <div class="ftab" onclick="setFilter('waiting',this)">Chờ khám <span class="ftab-count">8</span></div>
+        <div class="ftab" onclick="setFilter('ready',this)">Sẵn sàng <span class="ftab-count">2</span></div>
+        <div class="ftab" onclick="setFilter('done',this)">Đã xong <span class="ftab-count">2</span></div>
+      </div>
+    </div>
+
+    <!-- Queue Grid -->
+    <div class="queue-grid" id="queueGrid"></div>
+
+  </div>
+</div>
+
+<!-- ══ SCREEN 2: KHÁM BỆNH ══ -->
+<div id="screen-exam">
+<div class="exam-wrap">
+  <div class="col-left">
+
+    <!-- Patient Card -->
+    <div class="pt-card">
+      <div class="pt-name">👤 Nguyễn Văn A</div>
+      <div class="pt-row">
+        <span class="pt-tag">BN: #2026-0341</span>
+        <span class="pt-tag">Nam · 45 tuổi</span>
+        <span class="pt-tag">Phòng 101</span>
+      </div>
+      <div class="pt-grid">
+        <div class="pt-cell"><div class="pt-cell-lbl">Ngày sinh</div><div class="pt-cell-val">12/06/1980</div></div>
+        <div class="pt-cell"><div class="pt-cell-lbl">Điện thoại</div><div class="pt-cell-val">0901 234 567</div></div>
+        <div class="pt-cell"><div class="pt-cell-lbl">Giờ khám</div><div class="pt-cell-val">08:30</div></div>
+        <div class="pt-cell"><div class="pt-cell-lbl">Bác sĩ</div><div class="pt-cell-val">BS. Trần Thị Bích</div></div>
+      </div>
+      <div class="allergy">⚠️ <strong>Dị ứng:</strong> Penicillin, Aspirin</div>
+    </div>
+
+    <!-- Gói khám -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-hd-title">📦 Gói khám</div>
+        <span style="font-size:10.5px;font-weight:700;background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-bdr);border-radius:4px;padding:2px 7px">Nội Tổng Quát</span>
+      </div>
+      <div class="card-bd" style="padding-bottom:8px">
+        <div class="gk-head">
+          <span style="font-size:10px;font-weight:700;color:var(--teal)">2/7</span>
+          <div class="gk-prog-wrap"><div class="gk-prog-fill" style="width:29%"></div></div>
+          <span class="gk-count">Hoàn thành</span>
+        </div>
+        <!-- item 1 -->
+        <div class="gk-item">
+          <div class="gk-dot done"></div>
+          <div class="gk-info"><div class="gk-name">Khám lâm sàng nội khoa</div><div class="gk-type">Khám bệnh · BS. Trần Thị Bích</div></div>
+          <span class="gk-status done">✓ Xong</span>
+        </div>
+        <!-- item 2 -->
+        <div class="gk-item">
+          <div class="gk-dot done"></div>
+          <div class="gk-info"><div class="gk-name">Tổng phân tích máu CBC</div><div class="gk-type">XN · KTV: Nguyễn Thị Hoa</div></div>
+          <button class="btn-xemkq" onclick="openModal('m-cbc')">Xem KQ</button>
+        </div>
+        <!-- item 3 -->
+        <div class="gk-item">
+          <div class="gk-dot active"></div>
+          <div class="gk-info"><div class="gk-name">Sinh hóa máu 10 chỉ số</div><div class="gk-type">XN · KTV: Nguyễn Thị Hoa</div></div>
+          <span class="gk-status active">⏳ Đang làm</span>
+        </div>
+        <!-- item 4 -->
+        <div class="gk-item">
+          <div class="gk-dot wait"></div>
+          <div class="gk-info"><div class="gk-name">Nước tiểu tổng phân tích</div><div class="gk-type">XN · Chưa thực hiện</div></div>
+          <span class="gk-status wait">Chờ</span>
+        </div>
+        <!-- item 5 -->
+        <div class="gk-item">
+          <div class="gk-dot wait"></div>
+          <div class="gk-info"><div class="gk-name">Điện tim ECG 12 chuyển đạo</div><div class="gk-type">CĐHA · Chưa thực hiện</div></div>
+          <span class="gk-status wait">Chờ</span>
+        </div>
+        <!-- item 6 -->
+        <div class="gk-item">
+          <div class="gk-dot wait"></div>
+          <div class="gk-info"><div class="gk-name">X-quang ngực thẳng</div><div class="gk-type">CĐHA · Chưa thực hiện</div></div>
+          <span class="gk-status wait">Chờ</span>
+        </div>
+        <!-- item 7 -->
+        <div class="gk-item">
+          <div class="gk-dot wait"></div>
+          <div class="gk-info"><div class="gk-name">Siêu âm ổ bụng tổng quát</div><div class="gk-type">CĐHA · Chưa thực hiện</div></div>
+          <span class="gk-status wait">Chờ</span>
+        </div>
+        <div style="font-size:10px;color:var(--gray-400);margin-top:7px;padding-top:6px;border-top:1px solid var(--gray-200)">
+          ℹ️ Trạng thái được cập nhật <strong>tự động</strong> bởi KTV/điều dưỡng. Bác sĩ chỉ cần <strong>xem kết quả</strong>.
+        </div>
+      </div>
+    </div>
+
+    <!-- Tiền sử -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-hd-title">📁 Tiền sử</div>
+        <button class="btn btn-secondary btn-sm" onclick="openModal('m-hist')">Xem thêm</button>
+      </div>
+      <div class="card-bd">
+        <div class="hist-item">
+          <div class="hist-date">15/01/2026</div>
+          <div class="hist-diag">Tăng huyết áp độ II (I10)</div>
+          <div class="hist-note">Amlodipine 5mg + Lisinopril 10mg</div>
+        </div>
+        <div class="hist-item">
+          <div class="hist-date">03/11/2025</div>
+          <div class="hist-diag">Viêm dạ dày mãn (K29.5)</div>
+          <div class="hist-note">Omeprazole 20mg × 2</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end col-left -->
+
+  <!-- ═══ RIGHT COLUMN ═══ -->
+  <div class="col-right">
+
+    <!-- Step Nav -->
+    <div class="step-nav">
+      <div class="step-btn active done" onclick="goStep(1)" id="sbtn1">
+        <div class="step-num">BƯỚC 1</div>
+        <div class="step-icon">📊</div>
+        <div class="step-lbl">Sinh hiệu</div>
+      </div>
+      <div class="step-btn" onclick="goStep(2)" id="sbtn2">
+        <div class="step-num">BƯỚC 2</div>
+        <div class="step-icon">🗒</div>
+        <div class="step-lbl">Lý do & Bệnh sử</div>
+      </div>
+      <div class="step-btn" onclick="goStep(3)" id="sbtn3">
+        <div class="step-num">BƯỚC 3</div>
+        <div class="step-icon">🔍</div>
+        <div class="step-lbl">Khám thực thể</div>
+      </div>
+      <div class="step-btn" onclick="goStep(4)" id="sbtn4">
+        <div class="step-num">BƯỚC 4</div>
+        <div class="step-icon">🎯</div>
+        <div class="step-lbl">Chẩn đoán</div>
+      </div>
+      <div class="step-btn" onclick="goStep(5)" id="sbtn5">
+        <div class="step-num">BƯỚC 5</div>
+        <div class="step-icon">📈</div>
+        <div class="step-lbl">Kết quả CLS</div>
+      </div>
+      <div class="step-btn" onclick="goStep(6)" id="sbtn6">
+        <div class="step-num">BƯỚC 6</div>
+        <div class="step-icon">💊</div>
+        <div class="step-lbl">Đơn thuốc</div>
+      </div>
+      <div class="step-btn" onclick="goStep(7)" id="sbtn7">
+        <div class="step-num">BƯỚC 7</div>
+        <div class="step-icon">📝</div>
+        <div class="step-lbl">Kết luận</div>
+      </div>
+    </div>
+
+    <!-- Steps Body -->
+    <div class="steps-body">
+
+      <!-- ── STEP 1: SINH HIỆU ── -->
+      <div class="step-content active" id="sc1">
+        <div class="step-title"><span>1</span> Nhập chỉ số sinh hiệu</div>
+        <div class="vitals-g" style="margin-bottom:9px">
+          <div class="vital-box">
+            <input class="vital-inp warn" id="v-ha" value="158/95" />
+            <div class="vital-unit">mmHg</div>
+            <div class="vital-name">Huyết áp ⚠️</div>
+          </div>
+          <div class="vital-box">
+            <input class="vital-inp" id="v-mach" value="82" />
+            <div class="vital-unit">lần/phút</div>
+            <div class="vital-name">Mạch</div>
+          </div>
+          <div class="vital-box">
+            <input class="vital-inp" id="v-nhiet" value="37.2" />
+            <div class="vital-unit">°C</div>
+            <div class="vital-name">Nhiệt độ</div>
+          </div>
+          <div class="vital-box">
+            <input class="vital-inp" id="v-nhiptho" value="18" />
+            <div class="vital-unit">lần/phút</div>
+            <div class="vital-name">Nhịp thở</div>
+          </div>
+          <div class="vital-box">
+            <input class="vital-inp" id="v-spo2" value="98" />
+            <div class="vital-unit">%</div>
+            <div class="vital-name">SpO₂</div>
+          </div>
+          <div class="vital-box">
+            <input class="vital-inp caution" id="v-bmi" value="27.4" readonly />
+            <div class="vital-unit">kg/m²</div>
+            <div class="vital-name">BMI (tự tính)</div>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fgrp">
+            <label class="flbl">Chiều cao (cm)</label>
+            <input class="finp" id="v-cc" value="168" oninput="calcBMI()">
+          </div>
+          <div class="fgrp">
+            <label class="flbl">Cân nặng (kg)</label>
+            <input class="finp" id="v-cn" value="77" oninput="calcBMI()">
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: LÝ DO & BỆNH SỬ ── -->
+      <div class="step-content" id="sc2">
+        <div class="step-title"><span>2</span> Lý do khám & Bệnh sử</div>
+        <!-- TEMPLATE -->
+        <div class="template-bar">
+          <div class="template-lbl">⚡ Template nhanh:</div>
+          <div class="template-chips">
+            <div class="tmpl-chip" onclick="applyTemplate('tha')">Tăng huyết áp</div>
+            <div class="tmpl-chip" onclick="applyTemplate('dtd')">Đái tháo đường</div>
+            <div class="tmpl-chip" onclick="applyTemplate('vdd')">Viêm dạ dày</div>
+            <div class="tmpl-chip" onclick="applyTemplate('copd')">COPD</div>
+            <div class="tmpl-chip" onclick="applyTemplate('gout')">Gout</div>
+            <div class="tmpl-chip" onclick="applyTemplate('roi')">Rối loạn lipid</div>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fgrp">
+            <label class="flbl">Lý do khám chính</label>
+            <input class="finp" id="lydo" value="Đau đầu, chóng mặt, huyết áp cao tái khám">
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fgrp">
+            <label class="flbl">Bệnh sử (diễn tiến)</label>
+            <textarea class="ftxt" id="benhsu" style="min-height:80px">BN nam 45 tuổi, THA 2 năm, đang dùng Amlodipine 5mg. Trong 3 ngày gần đây xuất hiện đau đầu vùng chẩm, chóng mặt khi thay đổi tư thế. Đo HA tại nhà 150-160/90-95 mmHg. Không sốt, không khó thở, không đau ngực.</textarea>
+          </div>
+        </div>
+        <label class="flbl" style="margin-bottom:5px">Triệu chứng hiện tại</label>
+        <div class="chk-grid" id="trieuchung">
+          <label class="chk-item"><input type="checkbox" checked> Đau đầu</label>
+          <label class="chk-item"><input type="checkbox" checked> Chóng mặt</label>
+          <label class="chk-item"><input type="checkbox"> Buồn nôn</label>
+          <label class="chk-item"><input type="checkbox"> Đau ngực</label>
+          <label class="chk-item"><input type="checkbox"> Khó thở</label>
+          <label class="chk-item"><input type="checkbox"> Phù chi</label>
+          <label class="chk-item"><input type="checkbox"> Mệt mỏi</label>
+          <label class="chk-item"><input type="checkbox"> Sốt</label>
+          <label class="chk-item"><input type="checkbox"> Hồi hộp</label>
+          <label class="chk-item"><input type="checkbox"> Tê tay chân</label>
+        </div>
+        <div class="frow" style="margin-top:9px;margin-bottom:0">
+          <div class="fgrp">
+            <label class="flbl">Triệu chứng âm tính quan trọng</label>
+            <input class="finp" id="amtinh" value="Không sốt, không khó thở, không đau ngực, không nôn">
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: KHÁM THỰC THỂ ── -->
+      <div class="step-content" id="sc3">
+        <div class="step-title"><span>3</span> Khám thực thể</div>
+        <div class="sec-lbl">Đánh giá từng hệ cơ quan — click để chuyển trạng thái</div>
+        <div class="organ-g">
+          <div class="organ-box ok" onclick="toggleOrgan(this)">
+            <div class="organ-hd"><span class="organ-nm">❤️ Tim mạch</span><span class="organ-badge ok">Bình thường</span></div>
+            <div class="organ-note">Nhịp đều, T1 T2 rõ, không tiếng thổi</div>
+          </div>
+          <div class="organ-box ok" onclick="toggleOrgan(this)">
+            <div class="organ-hd"><span class="organ-nm">🫁 Hô hấp</span><span class="organ-badge ok">Bình thường</span></div>
+            <div class="organ-note">Rì rào bình thường, không ran</div>
+          </div>
+          <div class="organ-box bad" onclick="toggleOrgan(this)">
+            <div class="organ-hd"><span class="organ-nm">🫃 Tiêu hóa</span><span class="organ-badge bad">Bất thường</span></div>
+            <div class="organ-note">Ấn đau nhẹ thượng vị</div>
+          </div>
+          <div class="organ-box ok" onclick="toggleOrgan(this)">
+            <div class="organ-hd"><span class="organ-nm">🧠 Thần kinh</span><span class="organ-badge ok">Bình thường</span></div>
+            <div class="organ-note">Tỉnh táo, không yếu liệt</div>
+          </div>
+          <div class="organ-box ok" onclick="toggleOrgan(this)">
+            <div class="organ-hd"><span class="organ-nm">🦴 Cơ xương khớp</span><span class="organ-badge ok">Bình thường</span></div>
+            <div class="organ-note">Không sưng đau khớp</div>
+          </div>
+          <div class="organ-box ok" onclick="toggleOrgan(this)">
+            <div class="organ-hd"><span class="organ-nm">🫘 Tiết niệu</span><span class="organ-badge ok">Bình thường</span></div>
+            <div class="organ-note">Chạm thận (-), không đau hố thận</div>
+          </div>
+        </div>
+        <div class="sep"></div>
+        <label class="flbl">Ghi chú khám thực thể tổng hợp</label>
+        <textarea class="ftxt" id="khamsumary">BN tỉnh táo, tiếp xúc tốt. Da niêm hồng. Không phù. Khám tim phổi bình thường. Bụng mềm, ấn đau nhẹ thượng vị, không điểm đau khu trú. Không gan lách to.</textarea>
+      </div>
+
+      <!-- ── STEP 4: CHẨN ĐOÁN ── -->
+      <div class="step-content" id="sc4">
+        <div class="step-title"><span>4</span> Chẩn đoán</div>
+        <div class="template-bar">
+          <div class="template-lbl">⚡ Template:</div>
+          <div class="template-chips">
+            <div class="tmpl-chip" onclick="applyTemplate('tha')">THA</div>
+            <div class="tmpl-chip" onclick="applyTemplate('dtd')">ĐTĐ</div>
+            <div class="tmpl-chip" onclick="applyTemplate('vdd')">Viêm dạ dày</div>
+            <div class="tmpl-chip" onclick="applyTemplate('copd')">COPD</div>
+            <div class="tmpl-chip" onclick="applyTemplate('gout')">Gout</div>
+            <div class="tmpl-chip" onclick="applyTemplate('roi')">Rối loạn lipid</div>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fgrp">
+            <label class="flbl">Chẩn đoán sơ bộ</label>
+            <input class="finp" id="cdsobo" value="Tăng huyết áp chưa kiểm soát tốt">
+          </div>
+        </div>
+        <div style="margin-bottom:9px">
+          <label class="flbl" style="margin-bottom:4px">Chẩn đoán xác định — Mã ICD-10</label>
+          <div class="icd-wrap" id="icdTags">
+            <span class="icd-tag"><span class="icd-code">I10</span>&nbsp;Tăng huyết áp nguyên phát<span class="icd-rm" onclick="rmTag(this)">×</span></span>
+            <span class="icd-tag"><span class="icd-code">K29.5</span>&nbsp;Viêm dạ dày mãn<span class="icd-rm" onclick="rmTag(this)">×</span></span>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:5px">
+            <input class="finp" id="icdIn" placeholder="Nhập mã hoặc tên bệnh (vd: I10, Tăng huyết áp...)" style="flex:1" onkeydown="if(event.key==='Enter')addTag()">
+            <button class="btn btn-secondary btn-sm" onclick="addTag()">+ Thêm</button>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fgrp">
+            <label class="flbl">Chẩn đoán phân biệt</label>
+            <input class="finp" id="cdpb" value="THA thứ phát, Hẹp động mạch thận">
+          </div>
+        </div>
+        <div class="frow" style="margin-bottom:0">
+          <div class="fgrp">
+            <label class="flbl">Mức độ</label>
+            <select class="fsel"><option>Nhẹ</option><option selected>Trung bình</option><option>Nặng</option></select>
+          </div>
+          <div class="fgrp">
+            <label class="flbl">Hướng xử trí</label>
+            <select class="fsel"><option selected>Ngoại trú</option><option>Nhập viện</option><option>Chuyển khoa</option></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 5: KẾT QUẢ CLS ── -->
+      <div class="step-content" id="sc5">
+        <div class="step-title"><span>5</span> Kết quả cận lâm sàng</div>
+        <div class="wait-info">ℹ️ Trạng thái kết quả được KTV/điều dưỡng cập nhật. Bác sĩ xem và nhận xét tại đây.</div>
+        <div class="sec-lbl">✅ Đã có kết quả</div>
+        <div class="res-item">
+          <div class="res-hd"><span class="res-nm">Tổng phân tích máu CBC</span><button class="btn-xemkq" onclick="openModal('m-cbc')">Xem chi tiết</button></div>
+          <div class="res-ref">WBC 7.8 · RBC 5.1 · HGB 14.2 · PLT 245 — Tất cả trong giới hạn bình thường</div>
+        </div>
+        <div class="sep"></div>
+        <div class="sec-lbl">⏳ Đang chờ kết quả</div>
+        <div class="res-pending">🔄 <strong>Sinh hóa máu 10 chỉ số</strong> — KTV đang thực hiện · Dự kiến 10:00</div>
+        <div class="res-pending">🔄 <strong>Nước tiểu tổng phân tích</strong> — Chưa lấy mẫu · Dự kiến 10:30</div>
+        <div class="res-pending">🔄 <strong>Điện tim ECG</strong> · <strong>X-quang ngực</strong> · <strong>Siêu âm bụng</strong> — Chưa thực hiện</div>
+        <div class="sep"></div>
+        <label class="flbl">Nhận xét kết quả CLS</label>
+        <textarea class="ftxt" id="nxcls">CBC trong giới hạn bình thường. Đang chờ sinh hóa máu và nước tiểu trước khi kết luận cuối cùng.</textarea>
+      </div>
+
+      <!-- ── STEP 6: ĐƠN THUỐC ── -->
+      <div class="step-content" id="sc6">
+        <div class="step-title"><span>6</span> Kê đơn thuốc</div>
+        <div class="template-bar">
+          <div class="template-lbl">⚡ Template:</div>
+          <div class="template-chips">
+            <div class="tmpl-chip" onclick="applyTemplate('tha')">THA</div>
+            <div class="tmpl-chip" onclick="applyTemplate('dtd')">ĐTĐ</div>
+            <div class="tmpl-chip" onclick="applyTemplate('vdd')">Viêm dạ dày</div>
+            <div class="tmpl-chip" onclick="applyTemplate('copd')">COPD</div>
+            <div class="tmpl-chip" onclick="applyTemplate('gout')">Gout</div>
+          </div>
+        </div>
+        <div class="drug-list" id="drugList">
+          <div class="drug-row">
+            <div class="drug-idx">1</div>
+            <div class="drug-info">
+              <div class="drug-nm">Amlodipine 10mg</div>
+              <div class="drug-det">1 viên/ngày · Sáng · Uống · 30 ngày</div>
+              <div class="drug-warn">⚠️ Tăng liều từ 5mg → 10mg</div>
+            </div>
+            <span class="drug-rm" onclick="rmDrug(this)">×</span>
+          </div>
+          <div class="drug-row">
+            <div class="drug-idx">2</div>
+            <div class="drug-info">
+              <div class="drug-nm">Lisinopril 10mg</div>
+              <div class="drug-det">1 viên/ngày · Sáng · Uống · 30 ngày</div>
+            </div>
+            <span class="drug-rm" onclick="rmDrug(this)">×</span>
+          </div>
+          <div class="drug-row">
+            <div class="drug-idx">3</div>
+            <div class="drug-info">
+              <div class="drug-nm">Omeprazole 20mg</div>
+              <div class="drug-det">1 viên × 2 lần/ngày · Trước ăn 30p · Uống · 14 ngày</div>
+            </div>
+            <span class="drug-rm" onclick="rmDrug(this)">×</span>
+          </div>
+        </div>
+        <button class="btn-add-drug" onclick="openModal('m-drug')">➕ Thêm thuốc</button>
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:11.5px;color:var(--green)">✅ Không phát hiện tương tác thuốc nghiêm trọng</span>
+          <button class="btn btn-ghost btn-sm">🖨 In đơn thuốc</button>
+        </div>
+      </div>
+
+      <!-- ── STEP 7: KẾT LUẬN ── -->
+      <div class="step-content" id="sc7">
+        <div class="step-title"><span>7</span> Kết luận & Dặn dò</div>
+        <div class="template-bar">
+          <div class="template-lbl">⚡ Template lời dặn:</div>
+          <div class="template-chips">
+            <div class="tmpl-chip" onclick="applyTemplate('tha')">THA</div>
+            <div class="tmpl-chip" onclick="applyTemplate('dtd')">ĐTĐ</div>
+            <div class="tmpl-chip" onclick="applyTemplate('vdd')">Viêm dạ dày</div>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fgrp">
+            <label class="flbl">Kết luận khám</label>
+            <textarea class="ftxt" id="ketluan">BN nam 45 tuổi, THA nguyên phát chưa kiểm soát tốt trên nền viêm dạ dày mãn. Đã điều chỉnh thuốc HA tăng liều, thêm thuốc bảo vệ dạ dày. Cần theo dõi HA tại nhà 2 lần/ngày và tái khám sau 4 tuần.</textarea>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="fgrp">
+            <label class="flbl">Lời dặn bệnh nhân</label>
+            <textarea class="ftxt" id="loidăn" style="min-height:100px">• Uống thuốc đều đặn, đúng giờ, không tự ngưng thuốc
+• Đo huyết áp tại nhà sáng và tối, ghi chép vào sổ
+• Hạn chế muối (< 5g/ngày), hạn chế mỡ động vật
+• Không hút thuốc lá, hạn chế rượu bia
+• Tập thể dục nhẹ 30 phút/ngày (đi bộ)
+• Tái khám ngay nếu HA > 180/110 hoặc đau ngực, khó thở</textarea>
+          </div>
+        </div>
+        <div class="frow" style="margin-bottom:0">
+          <div class="fgrp">
+            <label class="flbl">Ngày tái khám</label>
+            <input class="finp" type="date" value="2026-04-04">
+          </div>
+          <div class="fgrp">
+            <label class="flbl">Chuyên khoa</label>
+            <select class="fsel"><option selected>Nội Khoa</option><option>Tim Mạch</option><option>Nội Tiết</option></select>
+          </div>
+          <div class="fgrp">
+            <label class="flbl">Trạng thái</label>
+            <select class="fsel"><option selected>Ngoại trú</option><option>Nhập viện</option><option>Chuyển khoa</option></select>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end steps-body -->
+
+    <!-- PHÁT SINH -->
+    <div>
+      <div class="ps-trigger" onclick="togglePS()">
+        <div class="ps-trigger-left">
+          <span style="font-size:20px">➕</span>
+          <div>
+            <div class="ps-trigger-lbl">Dịch vụ phát sinh ngoài gói</div>
+            <div class="ps-trigger-sub">Xét nghiệm · CĐHA · Thủ thuật · Chuyên khoa</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px">
+          <span class="ps-badge" id="psBadge">3 đã chỉ định</span>
+          <span id="psArr" style="font-size:16px;color:#b45309;transition:transform .2s">▼</span>
+        </div>
+      </div>
+      <div class="ps-panel" id="psPanel">
+        <div class="ps-tabs">
+          <div class="ps-tab active" onclick="psTab(this,'ps1')">🧪 Xét nghiệm</div>
+          <div class="ps-tab" onclick="psTab(this,'ps2')">📸 CĐHA</div>
+          <div class="ps-tab" onclick="psTab(this,'ps3')">💉 Thủ thuật</div>
+          <div class="ps-tab" onclick="psTab(this,'ps4')">🏥 Chuyên khoa</div>
+          <div class="ps-tab" onclick="psTab(this,'ps5')">📋 Tổng hợp</div>
+        </div>
+        <div class="ps-body">
+          <!-- XN -->
+          <div class="ps-tc active" id="ps1">
+            <div class="svc-grid">
+              <label class="svc-item sel"><input type="checkbox" checked onchange="updPS()"><div><div class="svc-nm">HbA1c</div><div class="svc-price">85,000đ</div></div></label>
+              <label class="svc-item sel"><input type="checkbox" checked onchange="updPS()"><div><div class="svc-nm">Lipid profile (mỡ máu)</div><div class="svc-price">120,000đ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Creatinine, Ure máu</div><div class="svc-price">75,000đ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Điện giải đồ</div><div class="svc-price">90,000đ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">TSH, FT4</div><div class="svc-price">180,000đ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">CRP</div><div class="svc-price">65,000đ</div></div></label>
+            </div>
+            <label class="flbl">Lý do chỉ định thêm</label>
+            <input class="finp" value="Tầm soát biến chứng THA, rối loạn lipid, đái tháo đường">
+          </div>
+          <!-- CDHA -->
+          <div class="ps-tc" id="ps2">
+            <div class="svc-grid">
+              <label class="svc-item sel"><input type="checkbox" checked onchange="updPS()"><div><div class="svc-nm">Siêu âm tim (Echo)</div><div class="svc-price">350,000đ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">CT não không cản quang</div><div class="svc-price">1,200,000đ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Holter HA 24 giờ</div><div class="svc-price">450,000đ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Doppler mạch cảnh</div><div class="svc-price">280,000đ</div></div></label>
+            </div>
+            <label class="flbl">Lý do chỉ định thêm</label>
+            <input class="finp" value="Đánh giá tổn thương cơ quan đích trong THA">
+          </div>
+          <!-- Thủ thuật -->
+          <div class="ps-tc" id="ps3">
+            <div class="svc-grid">
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Truyền dịch NaCl 0.9%</div><div class="svc-price">150,000đ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Tiêm tĩnh mạch</div><div class="svc-price">50,000đ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Theo dõi HA liên tục 1h</div><div class="svc-price">80,000đ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Nội soi dạ dày</div><div class="svc-price">550,000đ</div></div></label>
+            </div>
+          </div>
+          <!-- Chuyên khoa -->
+          <div class="ps-tc" id="ps4">
+            <div class="svc-grid">
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Tim mạch</div><div class="svc-price">Hội chẩn nội bộ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Nội tiết</div><div class="svc-price">Hội chẩn nội bộ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Thần kinh</div><div class="svc-price">Hội chẩn nội bộ</div></div></label>
+              <label class="svc-item"><input type="checkbox" onchange="updPS()"><div><div class="svc-nm">Tiêu hóa</div><div class="svc-price">Hội chẩn nội bộ</div></div></label>
+            </div>
+            <label class="flbl">Lý do hội chẩn</label>
+            <input class="finp" placeholder="Ghi rõ lý do...">
+          </div>
+          <!-- Tổng hợp -->
+          <div class="ps-tc" id="ps5">
+            <div class="sec-lbl">Danh sách đã chỉ định</div>
+            <div id="psSumList">
+              <div class="ps-sum-row"><div style="display:flex;align-items:center;gap:7px"><span style="font-size:9.5px;background:#dbeafe;color:#1e40af;padding:2px 6px;border-radius:3px;font-weight:700">XN</span> HbA1c</div><span style="font-weight:700;color:var(--red)">85,000đ</span></div>
+              <div class="ps-sum-row"><div style="display:flex;align-items:center;gap:7px"><span style="font-size:9.5px;background:#dbeafe;color:#1e40af;padding:2px 6px;border-radius:3px;font-weight:700">XN</span> Lipid profile</div><span style="font-weight:700;color:var(--red)">120,000đ</span></div>
+              <div class="ps-sum-row"><div style="display:flex;align-items:center;gap:7px"><span style="font-size:9.5px;background:#fef9c3;color:#854d0e;padding:2px 6px;border-radius:3px;font-weight:700">CĐHA</span> Siêu âm tim</div><span style="font-weight:700;color:var(--red)">350,000đ</span></div>
+            </div>
+            <div class="sep"></div>
+            <div class="consent-box" id="consentBox">
+              <div class="consent-title">📋 Xác nhận đồng ý của bệnh nhân</div>
+              <div style="font-size:11.5px;color:#92400e;margin-bottom:6px">Tổng chi phí phát sinh thêm:</div>
+              <div class="consent-amt">555,000đ</div>
+              <div style="margin-top:9px;margin-bottom:12px">
+                <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer">
+                  <input type="checkbox" id="consentCk" style="accent-color:var(--teal-md)" onchange="onConsentChange()">
+                  <span>Bệnh nhân <strong>đồng ý</strong> thực hiện và thanh toán phần phát sinh</span>
+                </label>
+              </div>
+              <button class="btn-send-ps" id="btnSendPS" disabled onclick="sendPhatSinh()">
+                📤 Gửi yêu cầu đến lễ tân / KTV
+              </button>
+            </div>
+
+            <!-- Trạng thái sau khi gửi -->
+            <div class="ps-sent-status" id="psSentStatus">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
+                <span style="font-size:14px">✅</span>
+                <span style="font-size:12.5px;font-weight:800;color:var(--green)">Đã gửi yêu cầu thành công</span>
+                <span style="font-size:10px;color:var(--gray-400)" id="sentTime"></span>
+              </div>
+              <div class="sec-lbl" style="margin-bottom:6px">Theo dõi trạng thái xử lý</div>
+              <div id="psTrackList">
+                <div class="ps-track-row">
+                  <div class="ps-track-name"><span class="ps-track-badge wait-pay" id="trk-hba1c">⏳ Chờ TT</span> HbA1c</div>
+                  <span style="font-size:10.5px;color:var(--gray-400)">Lễ tân chờ thu tiền</span>
+                </div>
+                <div class="ps-track-row">
+                  <div class="ps-track-name"><span class="ps-track-badge wait-pay" id="trk-lipid">⏳ Chờ TT</span> Lipid profile</div>
+                  <span style="font-size:10.5px;color:var(--gray-400)">Lễ tân chờ thu tiền</span>
+                </div>
+                <div class="ps-track-row">
+                  <div class="ps-track-name"><span class="ps-track-badge wait-pay" id="trk-echo">⏳ Chờ TT</span> Siêu âm tim</div>
+                  <span style="font-size:10.5px;color:var(--gray-400)">Lễ tân chờ thu tiền</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTION BAR -->
+    <div class="act-bar">
+      <div class="act-bar-l">
+        <div class="timer" id="timer">00:00</div>
+        <button class="btn btn-ghost btn-sm" onclick="saveDraft()">💾 Lưu nháp</button>
+        <button class="btn btn-ghost btn-sm">🖨 In phiếu</button>
+        <span class="autosave" id="autosave">✅ Đã lưu tự động</span>
+      </div>
+      <div class="act-bar-r">
+        <button class="btn btn-prev" id="btnPrev" onclick="prevStep()" style="display:none">◀ Quay lại</button>
+        <button class="btn btn-next" id="btnNext" onclick="nextStep()">Tiếp theo ▶</button>
+        <button class="btn btn-warn btn-sm" onclick="openModal('m-transfer')">🔄 Chuyển khoa</button>
+        <button class="btn btn-success" id="btnDone" onclick="complete()" style="display:none">✅ Hoàn thành khám</button>
+      </div>
+    </div>
+
+  </div><!-- end col-right -->
+</div><!-- end exam-wrap -->
+</div><!-- end screen-exam -->
+</div><!-- end app -->
+<div id="toast-container"></div>
+
+<!-- ══ MODALS ══ -->
+
+<!-- CBC Result -->
+<div class="moverlay" id="m-cbc">
+  <div class="modal">
+    <div class="m-hd"><div class="m-title">📈 Kết quả CBC — Nguyễn Văn A</div><span class="m-close" onclick="closeModal('m-cbc')">×</span></div>
+    <div class="m-bd">
+      <div style="font-size:11px;color:var(--gray-400);margin-bottom:10px">Ngày: 04/03/2026 08:45 · KTV: Nguyễn Thị Hoa · Máy: Sysmex XN-1000</div>
+      <div class="res-item"><div class="res-hd"><span class="res-nm">WBC (Bạch cầu)</span><span class="res-val ok">7.8 ×10³/µL</span></div><div class="res-ref">Tham chiếu: 4.0–10.0 · ✅ BT</div></div>
+      <div class="res-item"><div class="res-hd"><span class="res-nm">RBC (Hồng cầu)</span><span class="res-val ok">5.1 ×10⁶/µL</span></div><div class="res-ref">Tham chiếu: 4.5–5.9 · ✅ BT</div></div>
+      <div class="res-item"><div class="res-hd"><span class="res-nm">HGB (Hemoglobin)</span><span class="res-val ok">14.2 g/dL</span></div><div class="res-ref">Tham chiếu: 13.0–17.0 · ✅ BT</div></div>
+      <div class="res-item"><div class="res-hd"><span class="res-nm">HCT (Hematocrit)</span><span class="res-val ok">42.5 %</span></div><div class="res-ref">Tham chiếu: 40.0–52.0 · ✅ BT</div></div>
+      <div class="res-item"><div class="res-hd"><span class="res-nm">PLT (Tiểu cầu)</span><span class="res-val ok">245 ×10³/µL</span></div><div class="res-ref">Tham chiếu: 150–400 · ✅ BT</div></div>
+    </div>
+    <div class="m-ft"><button class="btn btn-ghost btn-sm" onclick="closeModal('m-cbc')">Đóng</button><button class="btn btn-primary btn-sm">🖨 In kết quả</button></div>
+  </div>
+</div>
+
+<!-- History -->
+<div class="moverlay" id="m-hist">
+  <div class="modal">
+    <div class="m-hd"><div class="m-title">📁 Lịch sử khám — Nguyễn Văn A</div><span class="m-close" onclick="closeModal('m-hist')">×</span></div>
+    <div class="m-bd">
+      <div class="hist-item" style="margin-bottom:9px"><div class="hist-date">15/01/2026 · BS. Trần Thị Bích</div><div class="hist-diag">Tăng huyết áp độ II (I10)</div><div class="hist-note">Amlodipine 5mg + Lisinopril 10mg · HA chưa kiểm soát tốt</div></div>
+      <div class="hist-item" style="margin-bottom:9px"><div class="hist-date">03/11/2025 · BS. Nguyễn Văn Hải</div><div class="hist-diag">Viêm dạ dày mãn (K29.5)</div><div class="hist-note">Omeprazole 20mg × 2 + Sucralfate · Cải thiện</div></div>
+      <div class="hist-item"><div class="hist-date">22/06/2025 · BS. Lê Thị Mai</div><div class="hist-diag">Đau đầu vascular (G44.2)</div><div class="hist-note">Paracetamol · Tự khỏi</div></div>
+    </div>
+    <div class="m-ft"><button class="btn btn-ghost btn-sm" onclick="closeModal('m-hist')">Đóng</button></div>
+  </div>
+</div>
+
+<!-- Drug Modal -->
+<div class="moverlay" id="m-drug">
+  <div class="modal" style="width:460px">
+    <div class="m-hd"><div class="m-title">💊 Thêm thuốc vào đơn</div><span class="m-close" onclick="closeModal('m-drug')">×</span></div>
+    <div class="m-bd">
+      <div style="font-size:11.5px;color:var(--red);background:var(--red-bg);padding:6px 10px;border-radius:5px;margin-bottom:10px">⚠️ Dị ứng đã ghi nhận: <strong>Penicillin, Aspirin</strong></div>
+      <div class="frow"><div class="fgrp"><label class="flbl">Tên thuốc</label><input class="finp" id="d-nm" placeholder="Tên hoạt chất hoặc biệt dược..."></div></div>
+      <div class="frow">
+        <div class="fgrp"><label class="flbl">Liều dùng</label><input class="finp" id="d-dose" placeholder="vd: 1 viên"></div>
+        <div class="fgrp"><label class="flbl">Số lần/ngày</label><select class="fsel" id="d-freq"><option>1 lần/ngày</option><option>2 lần/ngày</option><option>3 lần/ngày</option></select></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp"><label class="flbl">Đường dùng</label><select class="fsel" id="d-route"><option>Uống</option><option>Tiêm TM</option><option>Tiêm bắp</option></select></div>
+        <div class="fgrp"><label class="flbl">Số ngày</label><input class="finp" id="d-days" placeholder="vd: 30"></div>
+      </div>
+      <div class="fgrp"><label class="flbl">Ghi chú</label><input class="finp" id="d-note" placeholder="vd: Uống trước ăn 30 phút..."></div>
+    </div>
+    <div class="m-ft"><button class="btn btn-ghost btn-sm" onclick="closeModal('m-drug')">Hủy</button><button class="btn btn-primary btn-sm" onclick="addDrug()">+ Thêm vào đơn</button></div>
+  </div>
+</div>
+
+<!-- Transfer Modal -->
+<div class="moverlay" id="m-transfer">
+  <div class="modal" style="width:400px">
+    <div class="m-hd"><div class="m-title">🔄 Chuyển khoa</div><span class="m-close" onclick="closeModal('m-transfer')">×</span></div>
+    <div class="m-bd">
+      <div class="frow"><div class="fgrp"><label class="flbl">Chuyển đến</label><select class="fsel"><option>Khoa Tim Mạch</option><option>Khoa Nội Tiết</option><option>Khoa Thần Kinh</option><option>Chuyển viện tuyến trên</option></select></div></div>
+      <div class="fgrp"><label class="flbl">Lý do chuyển</label><textarea class="ftxt">THA khó kiểm soát, cần đánh giá chuyên sâu tim mạch</textarea></div>
+    </div>
+    <div class="m-ft"><button class="btn btn-ghost btn-sm" onclick="closeModal('m-transfer')">Hủy</button><button class="btn btn-warn btn-sm">🔄 Xác nhận chuyển</button></div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+// ══ PATIENT QUEUE DATA ══
+const QUEUE = [
+  { stt:1,  id:'2026-0341', name:'Nguyen Van A',     age:45, gender:'Nam', phone:'0901 234 567', time:'08:30', pkg:'Nội Tổng Quát',   status:'inprogress', wait:52, allergy:'Penicillin, Aspirin', note:'THA, đang điều trị', urgent:false },
+  { stt:2,  id:'2026-0342', name:'Trần Thị Lan',     age:38, gender:'Nữ', phone:'0912 345 678', time:'08:45', pkg:'Nội Cơ Bản',      status:'ready',      wait:37, allergy:'',                    note:'Đái tháo đường type 2', urgent:false },
+  { stt:3,  id:'2026-0343', name:'Lê Văn Hùng',      age:62, gender:'Nam', phone:'0923 456 789', time:'09:00', pkg:'Nội Tổng Quát',   status:'waiting',    wait:22, allergy:'Sulfa',               note:'Khó thở, ho mãn tính', urgent:true },
+  { stt:4,  id:'2026-0344', name:'Phạm Thị Mai',     age:55, gender:'Nữ', phone:'0934 567 890', time:'09:15', pkg:'Tim Mạch Cơ Bản', status:'waiting',    wait:7,  allergy:'',                    note:'Tăng huyết áp tái khám', urgent:false },
+  { stt:5,  id:'2026-0345', name:'Hoàng Minh Tuấn',  age:42, gender:'Nam', phone:'0945 678 901', time:'09:30', pkg:'Nội Cơ Bản',      status:'waiting',    wait:0,  allergy:'',                    note:'Viêm dạ dày, đau thượng vị', urgent:false },
+  { stt:6,  id:'2026-0346', name:'Nguyễn Thị Hoa',   age:29, gender:'Nữ', phone:'0956 789 012', time:'09:45', pkg:'Nội Tổng Quát',   status:'waiting',    wait:0,  allergy:'Aspirin',             note:'Mệt mỏi, gầy sút cân', urgent:false },
+  { stt:7,  id:'2026-0347', name:'Vũ Đức Mạnh',      age:50, gender:'Nam', phone:'0967 890 123', time:'10:00', pkg:'Nội Cơ Bản',      status:'waiting',    wait:0,  allergy:'',                    note:'Đau khớp, gout tái phát', urgent:false },
+  { stt:8,  id:'2026-0348', name:'Đặng Thị Nhung',   age:67, gender:'Nữ', phone:'0978 901 234', time:'10:15', pkg:'Nội Tổng Quát',   status:'waiting',    wait:0,  allergy:'Penicillin',          note:'Tiểu đường, kiểm tra định kỳ', urgent:false },
+  { stt:9,  id:'2026-0349', name:'Bùi Quang Huy',    age:35, gender:'Nam', phone:'0989 012 345', time:'10:30', pkg:'Nội Cơ Bản',      status:'waiting',    wait:0,  allergy:'',                    note:'Rối loạn lipid máu', urgent:false },
+  { stt:10, id:'2026-0350', name:'Trịnh Thị Thanh',  age:48, gender:'Nữ', phone:'0990 123 456', time:'10:45', pkg:'Tim Mạch Cơ Bản', status:'waiting',    wait:0,  allergy:'',                    note:'Hồi hộp, tim đập nhanh', urgent:false },
+  { stt:11, id:'2026-0351', name:'Cao Văn Tùng',     age:71, gender:'Nam', phone:'0901 234 560', time:'07:00', pkg:'Nội Tổng Quát',   status:'done',       wait:0,  allergy:'',                    note:'Đã khám xong lúc 07:45', urgent:false },
+  { stt:12, id:'2026-0352', name:'Lương Thị Bình',   age:44, gender:'Nữ', phone:'0912 345 670', time:'07:30', pkg:'Nội Cơ Bản',      status:'done',       wait:0,  allergy:'Sulfa',               note:'Đã khám xong lúc 08:10', urgent:false },
+];
+
+let currentFilter = 'all';
+let currentPatient = null;
+
+// ══ RENDER QUEUE ══
+function renderQueue(data) {
+  const grid = document.getElementById('queueGrid');
+  if (!data.length) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--gray-400);font-size:13px">Không tìm thấy bệnh nhân nào</div>'; return; }
+  grid.innerHTML = data.map(p => {
+    const statusMap = { inprogress:{cls:'dangkham',lbl:'🩺 Đang khám'}, ready:{cls:'sangsang',lbl:'✅ Sẵn sàng'}, waiting:{cls:'cho',lbl:'⏳ Chờ khám'}, done:{cls:'cho',lbl:'✔ Đã xong'} };
+    const s = statusMap[p.status] || statusMap.waiting;
+    const cardCls = p.status==='inprogress'?'inprogress':p.status==='done'?'waiting':p.status==='ready'?'ready':p.urgent?'urgent':'waiting';
+    const waitStr = p.wait > 0 ? `<span class="pq-wait">⏱ Chờ ${p.wait} phút</span>` : '';
+    const allergyStr = p.allergy ? `<span class="pq-allergy">⚠️ ${p.allergy}</span>` : '';
+    const btnStr = p.status === 'done' ? `<button class="btn-select-pt" style="background:var(--gray-400)" disabled>✔ Đã khám xong</button>` : `<button class="btn-select-pt" onclick="selectPatient(${p.stt-1})">▶ Bắt đầu khám</button>`;
+    return `<div class="pt-queue-card ${cardCls}">
+      <div class="pq-top">
+        <div class="pq-num">${p.stt}</div>
+        <div style="flex:1">
+          <div class="pq-name">${p.name}</div>
+          <div class="pq-gio">${p.gender} · ${p.age} tuổi · ${p.time}</div>
+        </div>
+        <span class="pq-status ${s.cls}">${s.lbl}</span>
+      </div>
+      <div class="pq-meta">
+        <span class="pq-tag">📋 ${p.id}</span>
+        <span class="pq-tag">📱 ${p.phone}</span>
+        ${waitStr}
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        <span class="pq-pkg">${p.pkg}</span>
+        ${allergyStr}
+      </div>
+      <div style="font-size:11px;color:var(--gray-500);font-style:italic">${p.note}</div>
+      ${btnStr}
+    </div>`;
+  }).join('');
+}
+
+function filterQueue() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let data = QUEUE.filter(p => {
+    const matchFilter = currentFilter==='all' || (currentFilter==='waiting'&&(p.status==='waiting'||p.status==='inprogress')) || (currentFilter==='ready'&&p.status==='ready') || (currentFilter==='done'&&p.status==='done');
+    const matchSearch = !q || p.name.toLowerCase().includes(q) || p.id.includes(q) || p.phone.includes(q);
+    return matchFilter && matchSearch;
+  });
+  renderQueue(data);
+}
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  filterQueue();
+}
+
+// ══ SELECT PATIENT → GO TO EXAM ══
+function selectPatient(idx) {
+  currentPatient = QUEUE[idx];
+  // Update exam screen patient info
+  document.querySelector('.pt-name').textContent = '👤 ' + currentPatient.name;
+  document.querySelectorAll('.pt-tag')[0].textContent = 'BN: #' + currentPatient.id;
+  document.querySelectorAll('.pt-tag')[1].textContent = currentPatient.gender + ' · ' + currentPatient.age + ' tuổi';
+  document.querySelectorAll('.pt-tag')[2].textContent = 'Phòng 101';
+  document.querySelectorAll('.pt-cell-val')[2].textContent = currentPatient.time;
+  // Allergy
+  const alg = document.querySelector('.allergy');
+  if(currentPatient.allergy) { alg.style.display='flex'; alg.innerHTML='⚠️ <strong>Dị ứng:</strong> '+currentPatient.allergy; }
+  else alg.style.display='none';
+  // Update topbar
+  document.getElementById('topbarTitle').textContent = 'Khoa Nội · Phòng 101 · '+currentPatient.name;
+  document.getElementById('topbarSub').textContent = 'BS. Trần Thị Bích · Mã BN: #'+currentPatient.id;
+  // Show exam screen
+  document.getElementById('screen-select').style.display = 'none';
+  const examEl = document.getElementById('screen-exam');
+  examEl.style.display = 'flex';
+  document.getElementById('btnBackToList').style.display = '';
+  // Reset step to 1
+  goStep(1);
+  // Reset timer
+  secs = 0;
+  // Mark as in progress in queue
+  QUEUE[idx].status = 'inprogress';
+}
+
+function backToList() {
+  document.getElementById('screen-select').style.display = 'flex';
+  document.getElementById('screen-exam').style.display = 'none';
+  document.getElementById('btnBackToList').style.display = 'none';
+  document.getElementById('topbarTitle').textContent = 'Khoa Nội · Phòng 101';
+  document.getElementById('topbarSub').textContent = 'BS. Trần Thị Bích';
+  filterQueue();
+}
+
+// Init render
+renderQueue(QUEUE);
+
+// ── CLOCK ──
+function updateClock(){
+  const now=new Date();
+  const el=document.getElementById('clockDisplay');
+  if(el) el.textContent=now.toLocaleDateString('vi-VN')+' · '+now.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock,1000); updateClock();
+
+// ── TIMER ──
+let secs=0;
+setInterval(()=>{
+  secs++;
+  const m=String(Math.floor(secs/60)).padStart(2,'0');
+  const s=String(secs%60).padStart(2,'0');
+  document.getElementById('timer').textContent=m+':'+s;
+},1000);
+
+// ── AUTOSAVE ──
+function showAS(msg){
+  ['autosave','autosave2'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.textContent=msg;setTimeout(()=>el.textContent='✅ Đã lưu tự động',2500);}
+  });
+}
+setInterval(()=>showAS('🔄 Đang lưu...'),30000);
+function saveDraft(){showAS('💾 Đã lưu nháp lúc '+new Date().toLocaleTimeString('vi-VN'));}
+
+// ── TOAST ──
+function toast(icon,title,sub,type='',duration=5000){
+  let c=document.getElementById('toast-container');
+  if(!c){c=document.createElement('div');c.id='toast-container';c.style.cssText='position:fixed;top:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none';document.body.appendChild(c);}
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span class="toast-icon">${icon}</span><div class="toast-body"><div class="toast-title">${title}</div>${sub?`<div class="toast-sub">${sub}</div>`:''}</div><span class="toast-close" onclick="this.closest('.toast').remove()">×</span>`;
+  c.appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);},duration);
+}
+
+// ── NOTIFICATIONS ──
+let notifData=[
+  {id:1,icon:'🟢',type:'green',title:'CBC đã có kết quả',sub:'KTV Nguyễn Thị Hoa · Tổng phân tích máu CBC — Tất cả bình thường',time:'08:52',unread:true,cls:'unread'},
+  {id:2,icon:'⏳',type:'amber',title:'Sinh hóa máu đang thực hiện',sub:'KTV Nguyễn Thị Hoa · Dự kiến hoàn thành 10:00',time:'08:47',unread:true,cls:'unread-amber'},
+  {id:3,icon:'📋',type:'blue',title:'Bệnh nhân đã nhận phiếu gói khám',sub:'Lễ tân xác nhận · Bệnh nhân đã ra các phòng CLS',time:'08:35',unread:true,cls:'unread-blue'},
+];
+function renderNotifs(){
+  const list=document.getElementById('notifList');
+  if(!list) return;
+  const unread=notifData.filter(n=>n.unread).length;
+  const cnt=document.getElementById('notifCount');
+  const dot=document.getElementById('notifDot');
+  if(cnt) cnt.textContent=unread;
+  if(dot) dot.style.display=unread>0?'':'none';
+  if(notifData.length===0){list.innerHTML='<div class="notif-empty">✅ Không có thông báo mới</div>';return;}
+  list.innerHTML=notifData.map(n=>`
+    <div class="notif-item ${n.unread?n.cls:''}" onclick="readNotif(${n.id})">
+      <span class="notif-item-icon">${n.icon}</span>
+      <div class="notif-item-body">
+        <div class="notif-item-title">${n.title}</div>
+        <div class="notif-item-sub">${n.sub}</div>
+        <div class="notif-item-time">${n.time}</div>
+      </div>
+      ${n.unread?'<div class="notif-unread-dot"></div>':''}
+    </div>`).join('');
+}
+function toggleNotif(){
+  const d=document.getElementById('notifDropdown');
+  if(d){d.classList.toggle('open');if(d.classList.contains('open'))renderNotifs();}
+}
+function readNotif(id){notifData=notifData.map(n=>n.id===id?{...n,unread:false}:n);renderNotifs();}
+function clearAllNotif(){notifData=notifData.map(n=>({...n,unread:false}));renderNotifs();}
+document.addEventListener('click',e=>{if(!e.target.closest('.notif-wrap')){const d=document.getElementById('notifDropdown');if(d)d.classList.remove('open');}});
+renderNotifs();
+
+function pushNotif(icon,type,title,sub){
+  const time=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+  const id=Date.now();
+  const cls=type==='green'?'unread':type==='amber'?'unread-amber':'unread-blue';
+  notifData.unshift({id,icon,type,title,sub,time,unread:true,cls});
+  renderNotifs();
+}
+
+// ── CONSENT CHECKBOX ──
+function onConsentChange(){
+  const ck=document.getElementById('consentCk');
+  const btn=document.getElementById('btnSendPS');
+  if(btn){btn.disabled=!ck.checked;if(ck.checked)btn.classList.remove('sent');}
+}
+
+// ── SEND PHÁT SINH ──
+let psSent=false;
+function sendPhatSinh(){
+  if(psSent) return;
+  const btn=document.getElementById('btnSendPS');
+  btn.disabled=true; btn.innerHTML='⏳ Đang gửi...';
+
+  setTimeout(()=>{
+    psSent=true;
+    btn.innerHTML='✅ Đã gửi thành công';
+    btn.classList.add('sent');
+
+    // Show tracking panel
+    const st=document.getElementById('psSentStatus');
+    if(st){st.classList.add('show');document.getElementById('sentTime').textContent=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});}
+
+    // Dim consent box
+    const cb=document.getElementById('consentBox');
+    if(cb){cb.style.opacity='0.5';cb.style.pointerEvents='none';}
+
+    // Update badge
+    const badge=document.getElementById('psBadge');
+    if(badge){badge.textContent='📤 Đã gửi';badge.style.background='var(--amber)';}
+
+    toast('📤','Yêu cầu đã gửi đến lễ tân','3 dịch vụ · 555,000đ · Lễ tân sẽ gọi bệnh nhân ra quầy','amber');
+    pushNotif('📤','amber','Đã gửi yêu cầu phát sinh','Lễ tân đang xử lý · 3 dịch vụ / 555,000đ');
+
+    // Simulate: lễ tân thu tiền sau 4s
+    setTimeout(()=>{
+      ['trk-hba1c','trk-lipid','trk-echo'].forEach(id=>{
+        const el=document.getElementById(id);
+        if(el){el.className='ps-track-badge paid';el.textContent='💳 Đã TT';}
+      });
+      toast('💳','Bệnh nhân đã thanh toán phát sinh','Lễ tân xác nhận · 555,000đ · KTV sẽ thực hiện ngay','blue');
+      pushNotif('💳','blue','BN đã thanh toán phát sinh','555,000đ · KTV đang chuẩn bị thực hiện');
+
+      // Simulate: KTV bắt đầu sau 3s
+      setTimeout(()=>{
+        ['trk-hba1c','trk-lipid','trk-echo'].forEach(id=>{
+          const el=document.getElementById(id);
+          if(el){el.className='ps-track-badge doing';el.textContent='🔄 Đang làm';}
+        });
+        toast('🔬','KTV đang thực hiện dịch vụ phát sinh','HbA1c · Lipid profile · Siêu âm tim','');
+        pushNotif('🔬','blue','KTV đang thực hiện phát sinh','HbA1c · Lipid profile · Siêu âm tim');
+
+        // HbA1c xong sau 5s
+        setTimeout(()=>{
+          const e1=document.getElementById('trk-hba1c');
+          if(e1){e1.className='ps-track-badge done';e1.textContent='✅ Xong';}
+          addGKResult('HbA1c (Phát sinh)','XN phát sinh · KTV Nguyễn Thị Hoa','✅ Có KQ','done','m-hba1c');
+          toast('✅','Kết quả HbA1c đã về','HbA1c: 6.2% · Bình thường','green');
+          pushNotif('✅','green','Kết quả HbA1c đã về','6.2% — Bình thường · Click xem chi tiết');
+          addCLSResult('HbA1c (Phát sinh)','6.2 %','ok','Bình thường < 6.5% · ✅ BT');
+
+          // Lipid xong sau 3s
+          setTimeout(()=>{
+            const e2=document.getElementById('trk-lipid');
+            if(e2){e2.className='ps-track-badge done';e2.textContent='✅ Xong';}
+            addGKResult('Lipid profile (Phát sinh)','XN phát sinh · KTV Nguyễn Thị Hoa','⚠️ Có KQ','done','m-lipid');
+            toast('⚠️','Lipid profile BẤT THƯỜNG','LDL 3.8 mmol/L ↑ · Triglyceride 2.1 mmol/L ↑','amber',8000);
+            pushNotif('⚠️','amber','Lipid profile BẤT THƯỜNG','LDL 3.8 mmol/L cao · Cần xem xét điều trị');
+            addCLSResult('LDL Cholesterol (Phát sinh)','3.8 mmol/L','hi','Bình thường < 3.4 · ⚠️ Cao');
+            addCLSResult('Triglyceride (Phát sinh)','2.1 mmol/L','hi','Bình thường < 1.7 · ⚠️ Cao');
+
+            // Echo tim xong sau 4s
+            setTimeout(()=>{
+              const e3=document.getElementById('trk-echo');
+              if(e3){e3.className='ps-track-badge done';e3.textContent='✅ Xong';}
+              addGKResult('Siêu âm tim — Echo (Phát sinh)','CĐHA phát sinh · BS. Nguyễn Văn Hải','✅ Có KQ','done','m-echo');
+              toast('✅','Siêu âm tim đã có kết quả','Phân suất tống máu EF 62% · Tim không phì đại · BT','green');
+              pushNotif('✅','green','Echo tim đã về','EF 62% · Không phì đại thất trái · Bình thường');
+              addCLSResult('Siêu âm tim — EF','62 %','ok','Bình thường ≥ 55% · ✅ BT');
+              addCLSResult('Siêu âm tim — Thành thất trái','10 mm','ok','Bình thường < 12mm · ✅ BT');
+
+              // Update ps badge to all done
+              const badge2=document.getElementById('psBadge');
+              if(badge2){badge2.textContent='✅ Có KQ';badge2.style.background='var(--green)';}
+            },4000);
+          },3000);
+        },5000);
+      },3000);
+    },4000);
+  },1200);
+}
+
+// Helper: add item to gói khám panel
+function addGKResult(name,type,statusText,statusCls,modalId){
+  const container=document.querySelector('.col-left .card:nth-child(2) .card-bd');
+  if(!container) return;
+  const div=document.createElement('div');
+  div.className='gk-item';
+  div.style.borderColor='var(--amber-bdr)';
+  div.style.background='var(--amber-bg)';
+  const statusPart = statusText.includes('KQ')
+    ? `<button class="btn-xemkq" onclick="openModal('${modalId||'m-cbc'}')">Xem KQ</button>`
+    : `<span class="gk-status ${statusCls}">${statusText}</span>`;
+  div.innerHTML=`<div class="gk-dot done"></div><div class="gk-info"><div class="gk-name">${name}</div><div class="gk-type">${type}</div></div>${statusPart}`;
+  const note=container.querySelector('div[style*="font-size:10px"]')||container.lastElementChild;
+  container.insertBefore(div,note);
+  div.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'none'}],{duration:300,fill:'forwards'});
+  updateProgress();
+}
+
+function updateProgress(){
+  const items=document.querySelectorAll('.col-left .card:nth-child(2) .gk-item');
+  const done=document.querySelectorAll('.col-left .card:nth-child(2) .gk-dot.done').length;
+  const pct=Math.round(done/items.length*100);
+  const fill=document.querySelector('.gk-prog-fill');
+  const count=document.querySelector('.gk-count');
+  if(fill) fill.style.width=pct+'%';
+  if(count) count.textContent=done+'/'+items.length+' hoàn thành';
+}
+
+// Helper: add result to step 5 CLS tab
+function addCLSResult(name,val,cls,ref){
+  const area=document.getElementById('sc5');
+  if(!area) return;
+  let section=document.getElementById('ps-results-section');
+  if(!section){
+    const sep=document.createElement('div');sep.className='sep';
+    const lbl=document.createElement('div');lbl.className='sec-lbl';lbl.innerHTML='✅ Kết quả phát sinh đã về';
+    section=document.createElement('div');section.id='ps-results-section';
+    area.appendChild(sep);area.appendChild(lbl);area.appendChild(section);
+  }
+  const div=document.createElement('div');
+  div.className='res-item';
+  div.style.borderColor=cls==='hi'?'#fca5a5':cls==='lo'?'#fde68a':'#86efac';
+  div.innerHTML=`<div class="res-hd"><span class="res-nm">${name}</span><span class="res-val ${cls}">${val}</span></div><div class="res-ref">${ref}</div>`;
+  section.appendChild(div);
+  div.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:300,fill:'forwards'});
+}
+
+// ── Simulate sinh hóa gói về sau 8s ──
+setTimeout(()=>{
+  const items=document.querySelectorAll('.gk-item');
+  items.forEach(item=>{
+    if(item.querySelector('.gk-name')?.textContent.includes('Sinh hóa')){
+      const dot=item.querySelector('.gk-dot');
+      if(dot) dot.className='gk-dot done';
+      const st=item.querySelector('.gk-status');
+      if(st){
+        const btn=document.createElement('button');
+        btn.className='btn-xemkq';btn.textContent='Xem KQ';
+        btn.onclick=()=>openModal('m-sihhoa');
+        st.replaceWith(btn);
+      }
+    }
+  });
+  updateProgress();
+  toast('✅','Kết quả Sinh hóa máu đã có','Glucose · Creatinine · SGOT/SGPT — Bình thường','green');
+  pushNotif('🧪','green','Sinh hóa máu 10 chỉ số hoàn thành','Tất cả trong giới hạn bình thường');
+  addCLSResult('Glucose','5.8 mmol/L','ok','Bình thường: 3.9–6.1 · ✅ BT');
+  addCLSResult('Creatinine','88 µmol/L','ok','Bình thường: 62–115 · ✅ BT');
+  addCLSResult('SGOT (AST)','28 U/L','ok','Bình thường: < 40 · ✅ BT');
+  addCLSResult('SGPT (ALT)','32 U/L','ok','Bình thường: < 40 · ✅ BT');
+},8000);
+
+// Initial toast
+setTimeout(()=>toast('🔔','3 thông báo đang chờ','CBC có KQ · Sinh hóa đang làm · BN đã nhận phiếu','blue',6000),1500);
+
+// ── STEP NAV ──
+let curStep=1;
+const TOTAL=7;
+function goStep(n){
+  document.getElementById('sc'+curStep).classList.remove('active');
+  document.getElementById('sbtn'+curStep).classList.remove('active');
+  document.getElementById('sbtn'+curStep).classList.add('done');
+  curStep=n;
+  document.getElementById('sc'+curStep).classList.add('active');
+  document.getElementById('sbtn'+curStep).classList.add('active');
+  document.getElementById('btnPrev').style.display=curStep>1?'':'none';
+  document.getElementById('btnNext').style.display=curStep<TOTAL?'':'none';
+  document.getElementById('btnDone').style.display=curStep===TOTAL?'':'none';
+  document.querySelector('.steps-body').scrollTop=0;
+}
+function nextStep(){if(curStep<TOTAL)goStep(curStep+1);}
+function prevStep(){if(curStep>1)goStep(curStep-1);}
+document.getElementById('btnPrev').style.display='none';
+
+// ── PHÁT SINH ──
+function togglePS(){
+  const p=document.getElementById('psPanel'),a=document.getElementById('psArr');
+  p.classList.toggle('open');
+  a.style.transform=p.classList.contains('open')?'rotate(180deg)':'';
+}
+function psTab(el,id){
+  el.closest('.ps-tabs').querySelectorAll('.ps-tab').forEach(t=>t.classList.remove('active'));
+  el.closest('.ps-panel').querySelectorAll('.ps-tc').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+function updPS(){
+  const n=document.querySelectorAll('.ps-panel input[type=checkbox]:checked').length;
+  const b=document.getElementById('psBadge');
+  if(!psSent){b.textContent=n>0?n+' đã chỉ định':'Chưa chỉ định';b.style.background='';b.className='ps-badge'+(n===0?' none':'');}
+}
+
+// ── ICD ──
+function addTag(){
+  const inp=document.getElementById('icdIn');
+  const v=inp.value.trim();if(!v)return;
+  const parts=v.split(' ');const code=parts[0].toUpperCase();const name=parts.slice(1).join(' ')||v;
+  document.getElementById('icdTags').innerHTML+=`<span class="icd-tag"><span class="icd-code">${code}</span>&nbsp;${name}<span class="icd-rm" onclick="rmTag(this)">×</span></span>`;
+  inp.value='';
+}
+function rmTag(el){el.closest('.icd-tag').remove();}
+
+// ── DRUG ──
+function rmDrug(el){
+  const row=el.closest('.drug-row');
+  row.style.opacity='0';row.style.transform='translateX(20px)';row.style.transition='all .15s';
+  setTimeout(()=>{row.remove();reindexDrugs();},150);
+}
+function reindexDrugs(){document.querySelectorAll('#drugList .drug-idx').forEach((el,i)=>el.textContent=i+1);}
+function addDrug(){
+  const nm=document.getElementById('d-nm').value.trim();
+  if(!nm){alert('Vui lòng nhập tên thuốc');return;}
+  const det=[document.getElementById('d-dose').value,document.getElementById('d-freq').value,document.getElementById('d-route').value,document.getElementById('d-days').value?document.getElementById('d-days').value+' ngày':''].filter(Boolean).join(' · ');
+  const dl=document.getElementById('drugList');
+  const n=dl.querySelectorAll('.drug-row').length+1;
+  dl.innerHTML+=`<div class="drug-row"><div class="drug-idx">${n}</div><div class="drug-info"><div class="drug-nm">${nm}</div><div class="drug-det">${det}</div></div><span class="drug-rm" onclick="rmDrug(this)">×</span></div>`;
+  closeModal('m-drug');
+  ['d-nm','d-dose','d-days'].forEach(id=>document.getElementById(id).value='');
+  showAS('💊 Đã thêm thuốc');
+}
+
+// ── ORGAN ──
+function toggleOrgan(el){
+  const b=el.querySelector('.organ-badge');
+  if(el.classList.contains('ok')){el.classList.replace('ok','bad');b.className='organ-badge bad';b.textContent='Bất thường';}
+  else{el.classList.replace('bad','ok');b.className='organ-badge ok';b.textContent='Bình thường';}
+}
+
+// ── BMI ──
+function calcBMI(){
+  const h=parseFloat(document.getElementById('v-cc').value)/100;
+  const w=parseFloat(document.getElementById('v-cn').value);
+  if(h>0&&w>0){const bmi=(w/(h*h)).toFixed(1);const el=document.getElementById('v-bmi');el.value=bmi;el.className='vital-inp'+(bmi>=30?' warn':bmi>=25?' caution':'');}
+}
+
+// ── MODAL ──
+function openModal(id){const el=document.getElementById(id);if(el)el.classList.add('open');}
+function closeModal(id){const el=document.getElementById(id);if(el)el.classList.remove('open');}
+document.querySelectorAll('.moverlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ── COMPLETE ──
+function complete(){
+  const n=document.querySelectorAll('.ps-panel input[type=checkbox]:checked').length;
+  if(n>0&&!psSent){
+    if(!confirm(n+' dịch vụ phát sinh chưa được gửi đi.\nVẫn hoàn thành khám?'))return;
+  }
+  const btn=document.getElementById('btnDone');
+  btn.disabled=true;btn.textContent='⏳ Đang lưu...';
+  setTimeout(()=>{btn.style.background='var(--green)';btn.textContent='✅ Đã hoàn thành khám';toast('🎉','Hoàn thành khám bệnh','Hồ sơ đã lưu · BN: Nguyễn Văn A · '+new Date().toLocaleTimeString('vi-VN'),'green',8000);},900);
+}
+
+// ── TEMPLATES ──
+const TEMPLATES = {
+  tha: {
+    lydo: 'Tăng huyết áp tái khám, đau đầu, chóng mặt',
+    benhsu: 'BN có tiền sử THA, đang điều trị. Trong 1 tuần gần đây HA tại nhà tăng cao 150-170/90-100mmHg, kèm đau đầu chẩm, chóng mặt. Không đau ngực, không khó thở.',
+    amtinh: 'Không sốt, không đau ngực, không khó thở, không mờ mắt',
+    icd: [{code:'I10', name:'Tăng huyết áp nguyên phát'}],
+    cdsobo: 'Tăng huyết áp chưa kiểm soát tốt',
+    cdpb: 'THA thứ phát, Hẹp ĐM thận',
+    drugs: [
+      {nm:'Amlodipine 10mg', det:'1 viên/ngày · Sáng · Uống · 30 ngày'},
+      {nm:'Lisinopril 10mg', det:'1 viên/ngày · Sáng · Uống · 30 ngày'},
+    ],
+    ketluan: 'THA nguyên phát chưa kiểm soát tốt. Đã điều chỉnh thuốc, tăng liều Amlodipine.',
+    loidăn: '• Uống thuốc đúng giờ, không tự ngưng\n• Đo HA tại nhà sáng tối, ghi sổ theo dõi\n• Giảm muối < 5g/ngày, hạn chế rượu bia\n• Tập thể dục nhẹ 30 phút/ngày\n• Tái khám ngay nếu HA > 180/110',
+    checks: ['Đau đầu','Chóng mặt']
+  },
+  dtd: {
+    lydo: 'Đái tháo đường týp 2 tái khám, kiểm tra đường huyết',
+    benhsu: 'BN có tiền sử ĐTĐ týp 2, đang dùng Metformin. Đường huyết tại nhà đo 180-220 mg/dL. Mệt mỏi, khát nước nhiều, tiểu nhiều lần.',
+    amtinh: 'Không sốt, không đau ngực, không tê bì tay chân',
+    icd: [{code:'E11', name:'Đái tháo đường týp 2'}],
+    cdsobo: 'Đái tháo đường týp 2 kiểm soát kém',
+    cdpb: 'ĐTĐ týp 1, Đái tháo nhạt',
+    drugs: [
+      {nm:'Metformin 1000mg', det:'1 viên × 2 lần/ngày · Sau ăn · Uống · 30 ngày'},
+      {nm:'Gliclazide MR 60mg', det:'1 viên/ngày · Sáng trước ăn · Uống · 30 ngày'},
+    ],
+    ketluan: 'ĐTĐ týp 2 kiểm soát chưa tốt. Đã điều chỉnh phác đồ thuốc hạ đường huyết.',
+    loidăn: '• Ăn đúng giờ, không bỏ bữa khi dùng thuốc\n• Hạn chế đường, tinh bột trắng, nước ngọt\n• Theo dõi đường huyết tại nhà mỗi ngày\n• Tập thể dục đều đặn 30-45 phút/ngày\n• Kiểm tra chân hàng ngày, chăm sóc vết thương',
+    checks: ['Mệt mỏi']
+  },
+  vdd: {
+    lydo: 'Đau thượng vị, buồn nôn, khó tiêu',
+    benhsu: 'BN xuất hiện đau vùng thượng vị âm ỉ, tăng lên sau ăn, kèm buồn nôn. Không ói ra máu, không đi cầu phân đen.',
+    amtinh: 'Không sốt, không ói máu, không đi cầu phân đen, không sụt cân',
+    icd: [{code:'K29.5', name:'Viêm dạ dày mãn tính'}],
+    cdsobo: 'Viêm dạ dày mãn, nghi nhiễm HP',
+    cdpb: 'Loét dạ dày - tá tràng, GERD',
+    drugs: [
+      {nm:'Omeprazole 20mg', det:'1 viên × 2 lần/ngày · Trước ăn 30p · Uống · 14 ngày'},
+      {nm:'Sucralfate 1g', det:'1 gói × 3 lần/ngày · Trước ăn · Uống · 14 ngày'},
+    ],
+    ketluan: 'Viêm dạ dày mãn. Đã kê thuốc bảo vệ niêm mạc và ức chế axit.',
+    loidăn: '• Ăn đúng giờ, không bỏ bữa, tránh để bụng đói\n• Tránh đồ cay, chua, rượu bia, cà phê\n• Không dùng thuốc NSAIDs (Ibuprofen, Aspirin)\n• Ăn chậm, nhai kỹ, ngồi thẳng sau ăn',
+    checks: ['Buồn nôn']
+  },
+  copd: {
+    lydo: 'Khó thở, ho đàm mãn tính, tái khám COPD',
+    benhsu: 'BN tiền sử COPD, hút thuốc lá > 20 gói/năm. Khó thở khi gắng sức, ho đàm mãn tính buổi sáng. Đợt cấp lần này tăng khó thở và đàm vàng.',
+    amtinh: 'Không sốt cao, không đau ngực',
+    icd: [{code:'J44.1', name:'COPD đợt cấp'}],
+    cdsobo: 'COPD đợt cấp mức độ nhẹ-trung bình',
+    cdpb: 'Hen phế quản, Suy tim sung huyết',
+    drugs: [
+      {nm:'Salbutamol MDI 100mcg', det:'2 nhát × 4 lần/ngày · Hít · 7 ngày'},
+      {nm:'Tiotropium 18mcg (Spiriva)', det:'1 viên/ngày · Hít · 30 ngày'},
+    ],
+    ketluan: 'COPD đợt cấp nhẹ. Điều trị giãn phế quản, theo dõi ngoại trú.',
+    loidăn: '• Ngưng hút thuốc lá hoàn toàn\n• Dùng bình hít đúng kỹ thuật\n• Tránh khói bụi, môi trường ô nhiễm\n• Tái khám ngay nếu khó thở tăng, tím tái',
+    checks: ['Khó thở','Mệt mỏi']
+  },
+  gout: {
+    lydo: 'Đau khớp ngón chân cái, sưng đỏ, gout tái phát',
+    benhsu: 'BN tiền sử gout. Khởi phát đau dữ dội ngón chân cái (P) đêm qua, kèm sưng đỏ nóng. Ăn nhậu nhiều trong 2 ngày qua.',
+    amtinh: 'Không sốt, không chấn thương',
+    icd: [{code:'M10.0', name:'Gout vô căn'}],
+    cdsobo: 'Gout cấp tính khớp bàn ngón chân',
+    cdpb: 'Viêm khớp nhiễm khuẩn, Cellulitis',
+    drugs: [
+      {nm:'Colchicine 0.6mg', det:'1 viên × 2 lần/ngày · Uống · 5 ngày'},
+      {nm:'Etoricoxib 90mg', det:'1 viên/ngày · Sau ăn · Uống · 5 ngày'},
+      {nm:'Allopurinol 300mg', det:'1 viên/ngày · Sau đợt cấp · Uống · 30 ngày'},
+    ],
+    ketluan: 'Gout cấp tính. Điều trị chống viêm, hạ uric acid.',
+    loidăn: '• Uống nhiều nước 2-3 lít/ngày\n• Kiêng hải sản, nội tạng, bia rượu\n• Giảm cân nếu thừa cân\n• Nghỉ ngơi, nâng cao chân khi đau',
+    checks: []
+  },
+  roi: {
+    lydo: 'Rối loạn lipid máu, kiểm tra định kỳ',
+    benhsu: 'BN phát hiện rối loạn lipid máu trong khám sức khỏe định kỳ. LDL cao, triglyceride cao. Lối sống ít vận động, ăn nhiều mỡ.',
+    amtinh: 'Không triệu chứng chủ quan',
+    icd: [{code:'E78.5', name:'Rối loạn lipid máu hỗn hợp'}],
+    cdsobo: 'Rối loạn lipid máu hỗn hợp',
+    cdpb: 'THA, Đái tháo đường',
+    drugs: [
+      {nm:'Atorvastatin 20mg', det:'1 viên/ngày · Tối · Uống · 30 ngày'},
+      {nm:'Fenofibrate 200mg', det:'1 viên/ngày · Sau ăn · Uống · 30 ngày'},
+    ],
+    ketluan: 'Rối loạn lipid máu hỗn hợp. Điều trị thuốc kết hợp thay đổi lối sống.',
+    loidăn: '• Giảm mỡ bão hòa, tăng rau xanh, cá\n• Tập thể dục 150 phút/tuần\n• Không hút thuốc lá\n• Kiểm tra lipid sau 3 tháng',
+    checks: []
+  }
+};
+// applyTemplate already defined above
+function applyTemplate(key){
+  const t=TEMPLATES[key];if(!t)return;
+  document.querySelectorAll('.tmpl-chip').forEach(c=>c.classList.toggle('active',c.getAttribute('onclick').includes(`'${key}'`)));
+  if(document.getElementById('lydo'))document.getElementById('lydo').value=t.lydo;
+  if(document.getElementById('benhsu'))document.getElementById('benhsu').value=t.benhsu;
+  if(document.getElementById('amtinh'))document.getElementById('amtinh').value=t.amtinh;
+  if(document.getElementById('cdsobo'))document.getElementById('cdsobo').value=t.cdsobo;
+  if(document.getElementById('cdpb'))document.getElementById('cdpb').value=t.cdpb;
+  if(document.getElementById('ketluan'))document.getElementById('ketluan').value=t.ketluan;
+  if(document.getElementById('loidăn'))document.getElementById('loidăn').value=t.loidăn;
+  const wrap=document.getElementById('icdTags');
+  if(wrap){wrap.innerHTML='';t.icd.forEach(i=>{wrap.innerHTML+=`<span class="icd-tag"><span class="icd-code">${i.code}</span>&nbsp;${i.name}<span class="icd-rm" onclick="rmTag(this)">×</span></span>`;});}
+  const dl=document.getElementById('drugList');
+  if(dl){dl.innerHTML='';t.drugs.forEach((d,idx)=>{dl.innerHTML+=`<div class="drug-row"><div class="drug-idx">${idx+1}</div><div class="drug-info"><div class="drug-nm">${d.nm}</div><div class="drug-det">${d.det}</div></div><span class="drug-rm" onclick="rmDrug(this)">×</span></div>`;});}
+  document.querySelectorAll('#trieuchung .chk-item input').forEach(cb=>{cb.checked=t.checks.includes(cb.parentElement.textContent.trim());});
+  showAS('⚡ Đã áp dụng template '+key.toUpperCase());
+}
+</script>
+</body>
+</html>

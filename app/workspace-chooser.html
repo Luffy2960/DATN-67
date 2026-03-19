@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chọn không gian làm việc – Hệ thống Phòng khám</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --bg: #f1f5f9;
+      --card: #fff;
+      --text: #1e293b;
+      --text-light: #64748b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .box {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 1.35rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    p {
+      color: var(--text-light);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    .roles {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .role-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      background: var(--bg);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 500;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+    .role-link:hover {
+      background: #e0f2f1;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .role-link i {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      background: #ccfbf1;
+      color: var(--primary);
+    }
+    .role-link span { flex: 1; }
+    .role-link .arrow { color: var(--text-light); font-size: 12px; }
+    .back {
+      display: inline-block;
+      margin-top: 20px;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .back:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1><i class="fas fa-th-large"></i> Chọn không gian làm việc</h1>
+    <p>Bạn có nhiều quyền. Chọn một vai trò để tiếp tục.</p>
+    <div class="roles" id="rolesList"></div>
+    <a href="../pages/index.html" class="back"><i class="fas fa-arrow-left"></i> Về trang chủ</a>
+  </div>
+  <script src="auth.js"></script>
+  <script>
+    (function() {
+      var ROLE_CONFIG = {
+        admin:     { label: 'Quản trị hệ thống', icon: 'fa-user-shield', file: 'admin-dashboard.html' },
+        doctor:    { label: 'Bác sĩ', icon: 'fa-user-md', file: 'doctor-dashboard.html' },
+        pharmacist:{ label: 'Dược sĩ', icon: 'fa-pills', file: 'pharmacist-dashboard.html' },
+        nurse:     { label: 'Y tá / Điều dưỡng', icon: 'fa-user-nurse', file: 'nurse-dashboard.html' },
+        receptionist: { label: 'Tiếp tân', icon: 'fa-user-tie', file: 'receptionist-dashboard.html' }
+      };
+      var staff = typeof window.getUserStaffRoles === 'function' ? window.getUserStaffRoles() : [];
+      var list = document.getElementById('rolesList');
+      if (!staff.length) {
+        list.innerHTML = '<p>Bạn chưa có quyền nhân viên. <a href="../pages/index.html">Về trang chủ</a>.</p>';
+        return;
+      }
+      staff.forEach(function(role) {
+        var c = ROLE_CONFIG[role];
+        if (!c) return;
+        var a = document.createElement('a');
+        a.className = 'role-link';
+        a.href = c.file;
+        a.innerHTML = '<i class="fas ' + c.icon + '"></i><span>' + c.label + '</span><i class="fas fa-chevron-right arrow"></i>';
+        list.appendChild(a);
+      });
+    })();
+  </script>
+</body>
+</html>

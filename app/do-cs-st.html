@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đo Chỉ Số Sinh Tồn</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #0d5c56;
+      --accent: #14b8a6;
+      --bg: #f0fdfa;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --ok: #16a34a;
+    }
+
+    * { box-sizing: border-box; }
+    body { background: var(--bg); font-family: 'Be Vietnam Pro', sans-serif; min-height: 100vh; }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: linear-gradient(135deg, #0d5c56, var(--primary));
+      color: white; padding: 13px 26px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 200;
+      box-shadow: 0 2px 14px rgba(15,118,110,.35);
+    }
+    .topbar .brand { font-size: 1.05rem; font-weight: 700; }
+    .topbar .brand small { font-weight: 400; opacity: .75; font-size: .76rem; display: block; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; font-size: .84rem; opacity: .9; }
+    #clockEl { font-weight: 700; font-size: .95rem; letter-spacing: .03em; }
+
+    /* ── Layout ── */
+    .main-wrap { display: flex; min-height: calc(100vh - 60px); }
+
+    /* ── Queue sidebar ── */
+    .queue-panel {
+      width: 320px; min-width: 290px;
+      background: white; border-right: 1px solid #ccfbf1;
+      display: flex; flex-direction: column;
+    }
+    .queue-head {
+      padding: 14px 16px 10px; border-bottom: 1px solid #ccfbf1;
+      background: #f0fdfa;
+    }
+    .queue-head h6 {
+      font-weight: 700; color: var(--primary); margin: 0 0 8px;
+      font-size: .86rem; text-transform: uppercase; letter-spacing: .05em;
+    }
+    .queue-stats { display: flex; gap: 8px; }
+    .qstat {
+      flex: 1; text-align: center; background: white;
+      border: 1.5px solid #ccfbf1; border-radius: 10px; padding: 6px 4px;
+    }
+    .qstat .num { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+    .qstat .lbl { font-size: .68rem; color: #6b7280; }
+
+    .queue-list { overflow-y: auto; flex: 1; padding: 8px; }
+
+    /* Queue card */
+    .q-card {
+      border: 1.5px solid #e0f2fe; border-radius: 11px;
+      padding: 10px 12px; margin-bottom: 7px; cursor: pointer;
+      transition: all .18s; position: relative; background: white;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .q-card:hover { border-color: var(--accent); box-shadow: 0 2px 8px rgba(20,184,166,.15); }
+    .q-card.active-card { border-color: var(--primary); background: #f0fdfa; box-shadow: 0 2px 10px rgba(15,118,110,.18); }
+    .q-card.done-card { opacity: .55; }
+
+    .q-num {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      background: #ccfbf1; color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .88rem;
+    }
+    .q-card.active-card .q-num { background: var(--primary); color: white; }
+    .q-card.done-card   .q-num { background: #d1fae5; color: #16a34a; }
+
+    .q-info { flex: 1; min-width: 0; }
+    .q-name { font-weight: 700; font-size: .88rem; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .q-time { font-size: .72rem; color: #9ca3af; margin-top: 2px; }
+    .q-room { font-size: .72rem; color: var(--primary); font-weight: 600; }
+
+    .q-badge {
+      font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 10px; flex-shrink: 0;
+    }
+    .qb-waiting  { background: #fef9c3; color: #92400e; }
+    .qb-doing    { background: #cffafe; color: #0e7490; }
+    .qb-done     { background: #dcfce7; color: #15803d; }
+
+    /* ── Detail panel ── */
+    .detail-panel { flex: 1; padding: 20px 26px; overflow-y: auto; }
+
+    .empty-state {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 100%; color: #94a3b8; text-align: center; gap: 10px;
+    }
+    .empty-state i { font-size: 3rem; opacity: .2; }
+
+    /* Patient header */
+    .pt-header {
+      background: linear-gradient(135deg, #0d5c56, var(--primary));
+      color: white; border-radius: 14px; padding: 16px 20px; margin-bottom: 18px;
+    }
+    .pt-header .pt-name { font-size: 1.15rem; font-weight: 700; }
+    .pt-header .pt-meta { font-size: .81rem; opacity: .82; margin-top: 2px; }
+    .pt-header .pt-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-top: 12px; }
+    .pt-header .pi-lbl { font-size: .68rem; opacity: .7; }
+    .pt-header .pi-val { font-size: .86rem; font-weight: 600; margin-top: 1px; }
+
+    .queue-tag {
+      background: rgba(255,255,255,.2); padding: 3px 12px;
+      border-radius: 20px; font-size: .8rem; font-weight: 700;
+    }
+
+    /* Section */
+    .sec-title {
+      font-size: .74rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: #64748b; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sec-title::after { content:''; flex:1; height:1px; background:#ccfbf1; }
+
+    /* Vital grid */
+    .vital-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+
+    .vital-card {
+      background: white; border: 1.5px solid #e2e8f0; border-radius: 14px;
+      padding: 14px 16px; transition: border-color .2s;
+    }
+    .vital-card:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(20,184,166,.12); }
+
+    .vital-card .vc-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    }
+    .vc-icon {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: .9rem;
+    }
+    .vc-label { font-size: .78rem; font-weight: 700; color: #374151; }
+    .vc-unit  { font-size: .7rem; color: #9ca3af; }
+
+    .vital-card input, .vital-card .bp-wrap input {
+      border: 1.5px solid #e2e8f0; border-radius: 8px;
+      padding: 8px 11px; font-size: 1rem; font-family: 'Be Vietnam Pro', sans-serif;
+      font-weight: 700; color: #0d5c56; width: 100%;
+      transition: border-color .2s;
+    }
+    .vital-card input:focus, .vital-card .bp-wrap input:focus {
+      outline: none; border-color: var(--accent);
+    }
+    .vital-card input.val-warn  { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+    .vital-card input.val-danger{ border-color: #ef4444; background: #fef2f2; color: #dc2626; }
+    .vital-card input.val-ok    { border-color: #10b981; background: #f0fdf4; }
+
+    /* Blood pressure: two inputs */
+    .bp-wrap { display: flex; align-items: center; gap: 6px; }
+    .bp-wrap input { width: 0; flex: 1; }
+    .bp-sep { font-size: 1.1rem; font-weight: 700; color: #9ca3af; }
+
+    /* Reference range */
+    .vc-ref { font-size: .7rem; color: #9ca3af; margin-top: 6px; }
+
+    /* Alert row below input */
+    .vc-alert {
+      font-size: .72rem; font-weight: 700; margin-top: 5px;
+      display: none; padding: 3px 8px; border-radius: 6px;
+    }
+    .vc-alert.warn   { display:block; background:#fef9c3; color:#92400e; }
+    .vc-alert.danger { display:block; background:#fee2e2; color:#dc2626; }
+    .vc-alert.ok     { display:block; background:#dcfce7; color:#15803d; }
+
+    /* Notes */
+    .notes-box {
+      background: white; border: 1.5px solid #e2e8f0; border-radius: 14px;
+      padding: 14px 16px; margin-bottom: 18px;
+    }
+    .notes-box label { font-weight: 600; font-size: .84rem; margin-bottom: 6px; display: block; color: #374151; }
+    .notes-box textarea {
+      border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 9px 12px;
+      font-size: .88rem; font-family: 'Be Vietnam Pro', sans-serif;
+      width: 100%; resize: vertical; min-height: 72px;
+    }
+    .notes-box textarea:focus { outline: none; border-color: var(--accent); }
+
+    /* Action bar */
+    .action-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 32px; flex-wrap: wrap;
+    }
+    .btn-send {
+      background: linear-gradient(135deg, #0d5c56, var(--primary));
+      color: white; border: none; border-radius: 12px; padding: 11px 28px;
+      font-family: 'Be Vietnam Pro', sans-serif; font-size: .93rem; font-weight: 700;
+      cursor: pointer; transition: opacity .18s;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(15,118,110,.28);
+    }
+    .btn-send:hover { opacity: .88; }
+    .btn-next {
+      background: #0ea5e9; color: white; border: none; border-radius: 12px; padding: 11px 22px;
+      font-family: 'Be Vietnam Pro', sans-serif; font-size: .93rem; font-weight: 700;
+      cursor: pointer; transition: opacity .18s;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 12px rgba(14,165,233,.25);
+    }
+    .btn-next:hover { opacity: .88; }
+
+    /* Success banner */
+    .success-banner {
+      display: none; background: #f0fdf4; border: 1.5px solid #86efac;
+      border-radius: 12px; padding: 13px 16px; margin-bottom: 16px;
+      align-items: center; gap: 12px;
+    }
+    .success-banner.show { display: flex; }
+
+    /* Result summary (after save) */
+    .result-summary {
+      display: none; background: white; border: 1.5px solid #ccfbf1;
+      border-radius: 14px; padding: 16px 20px; margin-bottom: 18px;
+    }
+    .result-summary.show { display: block; }
+    .rs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+    .rs-item { background: #f0fdfa; border-radius: 10px; padding: 10px 12px; }
+    .rs-lbl { font-size: .72rem; color: #6b7280; font-weight: 600; }
+    .rs-val { font-size: 1rem; font-weight: 700; color: var(--primary); margin-top: 2px; }
+    .rs-val.rs-warn   { color: #d97706; }
+    .rs-val.rs-danger { color: #dc2626; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: #99f6e4; border-radius: 4px; }
+
+    @media(max-width: 768px) {
+      .queue-panel { width: 100%; min-width: unset; border-right: none; border-bottom: 1px solid #ccfbf1; }
+      .main-wrap { flex-direction: column; }
+      .detail-panel { padding: 14px; }
+      .vital-grid { grid-template-columns: 1fr 1fr; }
+      .pt-header .pt-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="brand">
+    <span><i class="fas fa-heartbeat me-2"></i> ĐO CHỈ SỐ SINH TỒN</span>
+    <small>Tiền khám – Bệnh viện Nội Khoa</small>
+  </div>
+  <div class="topbar-right">
+    <span><i class="fas fa-user-nurse me-1"></i> ĐD. Nguyễn Thị Hoa</span>
+    <span id="clockEl"></span>
+  </div>
+</div>
+
+<div class="main-wrap">
+
+  <!-- ══ QUEUE PANEL ══ -->
+  <div class="queue-panel">
+    <div class="queue-head">
+      <h6><i class="fas fa-list-ol me-1"></i> Hàng chờ đo</h6>
+      <div class="queue-stats">
+        <div class="qstat"><div class="num" id="statWaiting">0</div><div class="lbl">Chờ</div></div>
+        <div class="qstat"><div class="num" id="statDoing">0</div><div class="lbl">Đang đo</div></div>
+        <div class="qstat"><div class="num" id="statDone">0</div><div class="lbl">Hoàn tất</div></div>
+      </div>
+    </div>
+    <div class="queue-list" id="queueList"></div>
+  </div>
+
+  <!-- ══ DETAIL PANEL ══ -->
+  <div class="detail-panel">
+
+    <div class="empty-state" id="emptyState">
+      <i class="fas fa-heartbeat"></i>
+      <p style="font-weight:600;font-size:.95rem;">Chọn bệnh nhân để bắt đầu đo</p>
+      <p style="font-size:.82rem;">Danh sách xếp theo thứ tự đến trước – phục vụ trước</p>
+    </div>
+
+    <div id="mainContent" style="display:none;">
+
+      <!-- Success -->
+      <div class="success-banner" id="successBanner">
+        <i class="fas fa-check-circle" style="font-size:1.8rem;color:#16a34a;flex-shrink:0;"></i>
+        <div>
+          <strong style="color:#15803d;display:block;">Đã lưu & gửi sang hồ sơ bác sĩ!</strong>
+          <span id="successMsg" style="font-size:.8rem;color:#6b7280;"></span>
+        </div>
+      </div>
+
+      <!-- Kết quả tóm tắt sau khi lưu -->
+      <div class="result-summary" id="resultSummary">
+        <div class="sec-title" style="margin-bottom:6px;"><i class="fas fa-clipboard-check"></i> Kết quả đã ghi nhận</div>
+        <div class="rs-grid" id="rsSummaryGrid"></div>
+      </div>
+
+      <!-- Patient header -->
+      <div class="pt-header" id="ptHeader"></div>
+
+      <!-- Vital signs form -->
+      <div class="sec-title"><i class="fas fa-stethoscope"></i> Nhập chỉ số sinh tồn</div>
+      <div class="vital-grid" id="vitalGrid"></div>
+
+      <!-- Ghi chú -->
+      <div class="notes-box">
+        <label><i class="fas fa-comment-medical me-1"></i> Ghi chú thêm (nếu có)</label>
+        <textarea id="vitalNote" placeholder="VD: Bệnh nhân đang dùng thuốc huyết áp, lo lắng, run tay..."></textarea>
+      </div>
+
+      <!-- Action -->
+      <div class="action-bar" id="actionBar">
+        <button class="btn btn-outline-secondary" style="border-radius:10px;" onclick="clearForm()">
+          <i class="fas fa-redo me-1"></i> Nhập lại
+        </button>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn-send" onclick="saveVitals()">
+            <i class="fas fa-paper-plane"></i> Lưu & Gửi hồ sơ BS
+          </button>
+          <button class="btn-next" id="btnNext" onclick="nextPatient()" style="display:none;">
+            <i class="fas fa-arrow-right"></i> Bệnh nhân tiếp theo
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="api.js"></script>
+<script>
+/* ═══════════════════════════
+   CẤU HÌNH CHỈ SỐ SINH TỒN
+═══════════════════════════ */
+const VITALS_CONFIG = [
+  {
+    key: 'bp', label: 'Huyết áp', unit: 'mmHg', type: 'bp',
+    icon: 'fas fa-tint', iconBg: '#fce7f3', iconColor: '#be185d',
+    ref: 'BT: 90–120 / 60–80',
+    check: (s, d) => {
+      s = parseInt(s); d = parseInt(d);
+      if (!s || !d) return null;
+      if (s >= 180 || d >= 120) return { level:'danger', msg:'⚠ Tăng HA cấp cứu!' };
+      if (s >= 140 || d >= 90)  return { level:'warn',   msg:'↑ Tăng huyết áp' };
+      if (s < 90  || d < 60)   return { level:'warn',   msg:'↓ Huyết áp thấp' };
+      return { level:'ok', msg:'✓ Bình thường' };
+    }
+  },
+  {
+    key: 'hr', label: 'Nhịp tim', unit: 'bpm', type: 'number',
+    icon: 'fas fa-heart', iconBg: '#fee2e2', iconColor: '#dc2626',
+    placeholder: 'VD: 75', ref: 'BT: 60–100 bpm',
+    check: v => {
+      v = parseInt(v);
+      if (!v) return null;
+      if (v > 150 || v < 40) return { level:'danger', msg:'⚠ Nhịp tim bất thường!' };
+      if (v > 100)           return { level:'warn',   msg:'↑ Nhịp tim nhanh' };
+      if (v < 60)            return { level:'warn',   msg:'↓ Nhịp tim chậm' };
+      return { level:'ok', msg:'✓ Bình thường' };
+    }
+  },
+  {
+    key: 'temp', label: 'Nhiệt độ', unit: '°C', type: 'number',
+    icon: 'fas fa-thermometer-half', iconBg: '#fff7ed', iconColor: '#ea580c',
+    placeholder: 'VD: 37.2', ref: 'BT: 36.1–37.2°C', step: '0.1',
+    check: v => {
+      v = parseFloat(v);
+      if (!v) return null;
+      if (v >= 39.5) return { level:'danger', msg:'⚠ Sốt cao!' };
+      if (v >= 38)   return { level:'warn',   msg:'↑ Sốt' };
+      if (v < 36)    return { level:'warn',   msg:'↓ Hạ thân nhiệt' };
+      return { level:'ok', msg:'✓ Bình thường' };
+    }
+  },
+  {
+    key: 'spo2', label: 'SpO2', unit: '%', type: 'number',
+    icon: 'fas fa-lungs', iconBg: '#ecfeff', iconColor: '#0891b2',
+    placeholder: 'VD: 98', ref: 'BT: ≥ 95%',
+    check: v => {
+      v = parseInt(v);
+      if (!v) return null;
+      if (v < 90) return { level:'danger', msg:'⚠ Nguy hiểm – thiếu oxy!' };
+      if (v < 95) return { level:'warn',   msg:'↓ SpO2 thấp' };
+      return { level:'ok', msg:'✓ Bình thường' };
+    }
+  },
+  {
+    key: 'rr', label: 'Nhịp thở', unit: 'lần/phút', type: 'number',
+    icon: 'fas fa-wind', iconBg: '#f0fdf4', iconColor: '#16a34a',
+    placeholder: 'VD: 18', ref: 'BT: 12–20 lần/phút',
+    check: v => {
+      v = parseInt(v);
+      if (!v) return null;
+      if (v > 30 || v < 8) return { level:'danger', msg:'⚠ Bất thường!' };
+      if (v > 20)          return { level:'warn',   msg:'↑ Thở nhanh' };
+      if (v < 12)          return { level:'warn',   msg:'↓ Thở chậm' };
+      return { level:'ok', msg:'✓ Bình thường' };
+    }
+  },
+  {
+    key: 'weight', label: 'Cân nặng', unit: 'kg', type: 'number',
+    icon: 'fas fa-weight', iconBg: '#faf5ff', iconColor: '#7c3aed',
+    placeholder: 'VD: 65', ref: '',
+    check: () => null
+  },
+  {
+    key: 'height', label: 'Chiều cao', unit: 'cm', type: 'number',
+    icon: 'fas fa-ruler-vertical', iconBg: '#fff1f2', iconColor: '#e11d48',
+    placeholder: 'VD: 165', ref: '',
+    check: () => null
+  },
+  {
+    key: 'glucose', label: 'Đường huyết', unit: 'mmol/L', type: 'number',
+    icon: 'fas fa-vial', iconBg: '#fefce8', iconColor: '#ca8a04',
+    placeholder: 'VD: 5.5', ref: 'BT (đói): 3.9–6.1', step: '0.1',
+    check: v => {
+      v = parseFloat(v);
+      if (!v) return null;
+      if (v > 11 || v < 2.8) return { level:'danger', msg:'⚠ Nguy hiểm!' };
+      if (v > 7.8)           return { level:'warn',   msg:'↑ Đường huyết cao' };
+      if (v < 3.9)           return { level:'warn',   msg:'↓ Đường huyết thấp' };
+      return { level:'ok', msg:'✓ Bình thường' };
+    }
+  },
+];
+
+/* ═══════════════════════════
+   DỮ LIỆU HÀNG CHỜ
+═══════════════════════════ */
+let QUEUE = [
+  { id:1, name:'Nguyễn Văn A',   age:45, gender:'Nam', room:'Phòng 101', msbn:'BN-00101', doctor:'BS. Trần Thị Bích',  arrivedAt:'07:52', status:'waiting' },
+  { id:2, name:'Trần Thị Lan',   age:34, gender:'Nữ',  room:'Phòng 102', msbn:'BN-00124', doctor:'BS. Nguyễn Văn Hải', arrivedAt:'08:05', status:'waiting' },
+  { id:3, name:'Lê Minh Hoàng',  age:52, gender:'Nam', room:'Phòng 103', msbn:'BN-00201', doctor:'BS. Lê Thị Mai',     arrivedAt:'08:17', status:'waiting' },
+  { id:4, name:'Phạm Thị Hương', age:45, gender:'Nữ',  room:'Phòng 201', msbn:'BN-00088', doctor:'BS. Phạm Minh Quân', arrivedAt:'08:30', status:'waiting' },
+  { id:5, name:'Hoàng Văn Đức',  age:60, gender:'Nam', room:'Phòng 101', msbn:'BN-00310', doctor:'BS. Trần Thị Bích',  arrivedAt:'08:44', status:'waiting' },
+];
+
+let currentId = null;
+
+/* ═══════════════════════════
+   ĐỒNG HỒ
+═══════════════════════════ */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockEl').textContent =
+    now.toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ═══════════════════════════
+   RENDER QUEUE
+═══════════════════════════ */
+function renderQueue() {
+  const list = document.getElementById('queueList');
+  list.innerHTML = '';
+
+  // Sắp xếp: chờ → đang đo → xong; trong mỗi nhóm theo arrivedAt
+  const order = { waiting:0, doing:1, done:2 };
+  const sorted = [...QUEUE].sort((a,b) => {
+    if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+    return a.arrivedAt.localeCompare(b.arrivedAt);
+  });
+
+  // Stats
+  document.getElementById('statWaiting').textContent = QUEUE.filter(q=>q.status==='waiting').length;
+  document.getElementById('statDoing').textContent   = QUEUE.filter(q=>q.status==='doing').length;
+  document.getElementById('statDone').textContent    = QUEUE.filter(q=>q.status==='done').length;
+
+  sorted.forEach((p, idx) => {
+    const div = document.createElement('div');
+    div.className = 'q-card'
+      + (p.id === currentId ? ' active-card' : '')
+      + (p.status === 'done' ? ' done-card' : '');
+    div.onclick = () => openPatient(p.id);
+
+    const badgeMap = {
+      waiting: `<span class="q-badge qb-waiting">Chờ</span>`,
+      doing:   `<span class="q-badge qb-doing">Đang đo</span>`,
+      done:    `<span class="q-badge qb-done">✓ Xong</span>`,
+    };
+
+    const numIcon = p.status === 'done'
+      ? `<i class="fas fa-check" style="font-size:.8rem;"></i>`
+      : idx + 1;
+
+    div.innerHTML = `
+      <div class="q-num">${numIcon}</div>
+      <div class="q-info">
+        <div class="q-name">${p.name}</div>
+        <div class="q-room">${p.room} · ${p.doctor.replace('BS. ','BS.')}</div>
+        <div class="q-time"><i class="fas fa-clock me-1"></i>Đến lúc ${p.arrivedAt}</div>
+      </div>
+      ${badgeMap[p.status]}`;
+    list.appendChild(div);
+  });
+}
+
+/* ═══════════════════════════
+   MỞ BỆNH NHÂN
+═══════════════════════════ */
+function openPatient(id) {
+  currentId = id;
+  const p = QUEUE.find(x => x.id === id);
+
+  // Cập nhật trạng thái → đang đo
+  if (p.status === 'waiting') {
+    p.status = 'doing';
+    renderQueue();
+  }
+
+  document.getElementById('emptyState').style.display  = 'none';
+  document.getElementById('mainContent').style.display = 'block';
+  document.getElementById('successBanner').classList.remove('show');
+  document.getElementById('resultSummary').classList.remove('show');
+  document.getElementById('btnNext').style.display = 'none';
+  document.getElementById('actionBar').style.display = p.status === 'done' ? 'none' : 'flex';
+
+  renderQueue();
+
+  // Patient header
+  const bmi = p.vitals?.weight && p.vitals?.height
+    ? (p.vitals.weight / ((p.vitals.height/100)**2)).toFixed(1) : '—';
+
+  document.getElementById('ptHeader').innerHTML = `
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <div>
+        <div class="pt-name"><i class="fas fa-user-circle me-2"></i>${p.name}</div>
+        <div class="pt-meta">${p.gender} · ${p.age} tuổi · MS: ${p.msbn}</div>
+      </div>
+      <span class="queue-tag"><i class="fas fa-clock me-1"></i>Đến lúc ${p.arrivedAt}</span>
+    </div>
+    <div class="pt-grid">
+      <div><div class="pi-lbl">Bác sĩ khám</div><div class="pi-val">${p.doctor}</div></div>
+      <div><div class="pi-lbl">Phòng khám</div><div class="pi-val">${p.room}</div></div>
+      <div><div class="pi-lbl">Trạng thái</div><div class="pi-val">${
+        p.status==='done' ? '✓ Đã đo xong' : p.status==='doing' ? '⏳ Đang đo' : '⌛ Chờ'
+      }</div></div>
+      <div><div class="pi-lbl">BMI</div><div class="pi-val">${bmi}</div></div>
+    </div>`;
+
+  // Build vital input cards
+  buildVitalGrid(p);
+
+  document.getElementById('vitalNote').value = p.note || '';
+
+  // Nếu đã done → show kết quả
+  if (p.status === 'done' && p.vitals) {
+    showResultSummary(p);
+    document.getElementById('successBanner').classList.add('show');
+    document.getElementById('successMsg').textContent = `Đã gửi sang hồ sơ ${p.doctor} lúc ${p.savedAt}`;
+  }
+}
+
+/* ═══════════════════════════
+   BUILD VITAL GRID
+═══════════════════════════ */
+function buildVitalGrid(p) {
+  const grid = document.getElementById('vitalGrid');
+  grid.innerHTML = '';
+
+  VITALS_CONFIG.forEach(vc => {
+    const div = document.createElement('div');
+    div.className = 'vital-card';
+
+    let inputHtml = '';
+    const saved = p.vitals || {};
+
+    if (vc.type === 'bp') {
+      const sys = saved.bpSys || '';
+      const dia = saved.bpDia || '';
+      inputHtml = `
+        <div class="bp-wrap">
+          <input type="number" id="input_bpSys" placeholder="Tâm thu" value="${sys}"
+                 oninput="checkBP()" ${p.status==='done'?'readonly':''}>
+          <span class="bp-sep">/</span>
+          <input type="number" id="input_bpDia" placeholder="Tâm trương" value="${dia}"
+                 oninput="checkBP()" ${p.status==='done'?'readonly':''}>
+        </div>`;
+    } else {
+      const val = saved[vc.key] || '';
+      inputHtml = `
+        <input type="number" id="input_${vc.key}" placeholder="${vc.placeholder}"
+               value="${val}" step="${vc.step||'1'}"
+               oninput="checkVital('${vc.key}')" ${p.status==='done'?'readonly':''}>`;
+    }
+
+    div.innerHTML = `
+      <div class="vc-header">
+        <div class="vc-icon" style="background:${vc.iconBg};">
+          <i class="${vc.icon}" style="color:${vc.iconColor};"></i>
+        </div>
+        <div>
+          <div class="vc-label">${vc.label}</div>
+          <div class="vc-unit">${vc.unit}</div>
+        </div>
+      </div>
+      ${inputHtml}
+      ${vc.ref ? `<div class="vc-ref"><i class="fas fa-info-circle me-1"></i>${vc.ref}</div>` : ''}
+      <div class="vc-alert" id="alert_${vc.key}"></div>`;
+
+    grid.appendChild(div);
+
+    // Trigger check nếu có giá trị sẵn
+    if (vc.type === 'bp' && (saved.bpSys || saved.bpDia)) setTimeout(checkBP, 50);
+    else if (saved[vc.key]) setTimeout(() => checkVital(vc.key), 50);
+  });
+}
+
+/* ═══════════════════════════
+   KIỂM TRA NGƯỠNG
+═══════════════════════════ */
+function checkVital(key) {
+  const cfg = VITALS_CONFIG.find(v => v.key === key);
+  if (!cfg || cfg.type === 'bp') return;
+  const el    = document.getElementById('input_' + key);
+  const alert = document.getElementById('alert_' + key);
+  if (!el || !alert) return;
+
+  const result = cfg.check(el.value);
+  el.className = '';
+  alert.className = 'vc-alert';
+
+  if (!el.value) return;
+  if (!result) return;
+
+  el.classList.add('val-' + result.level);
+  alert.classList.add(result.level);
+  alert.textContent = result.msg;
+}
+
+function checkBP() {
+  const sys = document.getElementById('input_bpSys');
+  const dia = document.getElementById('input_bpDia');
+  const alert = document.getElementById('alert_bp');
+  if (!sys || !dia || !alert) return;
+
+  const cfg = VITALS_CONFIG.find(v => v.key === 'bp');
+  const result = cfg.check(sys.value, dia.value);
+
+  [sys, dia].forEach(el => el.className = '');
+  alert.className = 'vc-alert';
+
+  if (!sys.value && !dia.value) return;
+  if (!result) return;
+
+  [sys, dia].forEach(el => el.classList.add('val-' + result.level));
+  alert.classList.add(result.level);
+  alert.textContent = result.msg;
+}
+
+/* ═══════════════════════════
+   LƯU & GỬI
+═══════════════════════════ */
+function saveVitals() {
+  const p = QUEUE.find(x => x.id === currentId);
+  if (!p) return;
+
+  // Thu thập giá trị
+  const vitals = {};
+  let hasAny = false;
+
+  VITALS_CONFIG.forEach(vc => {
+    if (vc.type === 'bp') {
+      const sys = document.getElementById('input_bpSys')?.value;
+      const dia = document.getElementById('input_bpDia')?.value;
+      if (sys) { vitals.bpSys = sys; hasAny = true; }
+      if (dia) { vitals.bpDia = dia; hasAny = true; }
+    } else {
+      const val = document.getElementById('input_' + vc.key)?.value;
+      if (val) { vitals[vc.key] = val; hasAny = true; }
+    }
+  });
+
+  if (!hasAny) { alert('Vui lòng nhập ít nhất một chỉ số!'); return; }
+
+  p.vitals = vitals;
+  p.note   = document.getElementById('vitalNote').value;
+  p.status = 'done';
+  p.savedAt = new Date().toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' });
+
+  renderQueue();
+
+  // BMI
+  if (vitals.weight && vitals.height) {
+    p.bmi = (vitals.weight / ((vitals.height/100)**2)).toFixed(1);
+  }
+
+  document.getElementById('successBanner').classList.add('show');
+  document.getElementById('successMsg').textContent =
+    `Đã gửi sang hồ sơ ${p.doctor} lúc ${p.savedAt}`;
+  document.getElementById('actionBar').style.display = 'none';
+  document.getElementById('btnNext').style.display = 'flex';
+
+  showResultSummary(p);
+
+  // Cập nhật header
+  openPatient(currentId);
+  document.getElementById('successBanner').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function showResultSummary(p) {
+  const vitals = p.vitals || {};
+  const box  = document.getElementById('resultSummary');
+  const grid = document.getElementById('rsSummaryGrid');
+  box.classList.add('show');
+
+  const items = [];
+
+  VITALS_CONFIG.forEach(vc => {
+    if (vc.type === 'bp') {
+      if (vitals.bpSys && vitals.bpDia) {
+        const result = vc.check(vitals.bpSys, vitals.bpDia);
+        const cls = result ? 'rs-'+result.level : '';
+        items.push({ lbl:'Huyết áp', val:`${vitals.bpSys}/${vitals.bpDia} mmHg`, cls });
+      }
+    } else {
+      if (vitals[vc.key]) {
+        const result = vc.check(vitals[vc.key]);
+        const cls = result ? 'rs-'+result.level : '';
+        items.push({ lbl:vc.label, val:`${vitals[vc.key]} ${vc.unit}`, cls });
+      }
+    }
+  });
+
+  // BMI
+  if (vitals.weight && vitals.height) {
+    const bmi = parseFloat(p.bmi || 0);
+    const bmiCls = bmi >= 30 ? 'rs-danger' : bmi >= 25 ? 'rs-warn' : '';
+    items.push({ lbl:'BMI', val:`${p.bmi}`, cls: bmiCls });
+  }
+
+  grid.innerHTML = items.map(it => `
+    <div class="rs-item">
+      <div class="rs-lbl">${it.lbl}</div>
+      <div class="rs-val ${it.cls}">${it.val}</div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════
+   TIẾP THEO & RESET
+═══════════════════════════ */
+function nextPatient() {
+  const next = QUEUE.find(x => x.status === 'waiting');
+  if (next) {
+    openPatient(next.id);
+  } else {
+    currentId = null;
+    document.getElementById('emptyState').style.display  = 'flex';
+    document.getElementById('mainContent').style.display = 'none';
+    document.getElementById('emptyState').querySelector('p').textContent = '🎉 Tất cả bệnh nhân đã được đo xong!';
+  }
+}
+
+function clearForm() {
+  VITALS_CONFIG.forEach(vc => {
+    if (vc.type === 'bp') {
+      const sys = document.getElementById('input_bpSys');
+      const dia = document.getElementById('input_bpDia');
+      if (sys) { sys.value = ''; sys.className = ''; }
+      if (dia) { dia.value = ''; dia.className = ''; }
+      const a = document.getElementById('alert_bp');
+      if (a) { a.className = 'vc-alert'; a.textContent = ''; }
+    } else {
+      const el = document.getElementById('input_' + vc.key);
+      const a  = document.getElementById('alert_' + vc.key);
+      if (el) { el.value = ''; el.className = ''; }
+      if (a)  { a.className = 'vc-alert'; a.textContent = ''; }
+    }
+  });
+  document.getElementById('vitalNote').value = '';
+}
+
+/* ═══ Init: tự mở bệnh nhân đầu tiên ═══ */
+window.onload = () => {
+  renderQueue();
+  const first = QUEUE.find(x => x.status === 'waiting');
+  if (first) openPatient(first.id);
+};
+</script>
+</body>
+</html>

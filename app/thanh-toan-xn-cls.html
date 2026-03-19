@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thu Ngân – Thanh Toán Dịch Vụ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+
+    :root {
+      --primary: #7c3aed;
+      --primary-light: #9d65f5;
+      --accent: #a78bfa;
+      --bg: #f5f3ff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+    body { background: var(--bg); font-family: 'Be Vietnam Pro', sans-serif; min-height: 100vh; }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: linear-gradient(135deg, #5b21b6, var(--primary));
+      color: white; padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 14px rgba(91,33,182,.3);
+    }
+    .topbar .brand { font-size: 1.1rem; font-weight: 700; }
+    .topbar .brand small { font-weight: 400; opacity: .75; font-size: .78rem; display: block; }
+    .notif-bell {
+      position: relative; cursor: pointer;
+      background: rgba(255,255,255,.15); border: none; color: white;
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; transition: background .2s;
+    }
+    .notif-bell:hover { background: rgba(255,255,255,.28); }
+    .notif-dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #f87171; border: 2px solid white;
+    }
+
+    /* ── Layout ── */
+    .main-wrap { display: flex; min-height: calc(100vh - 62px); }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 370px; min-width: 330px;
+      background: white; border-right: 1px solid #ede9fe;
+      display: flex; flex-direction: column;
+    }
+    .sidebar-head {
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid #ede9fe;
+    }
+    .sidebar-head h6 {
+      font-weight: 700; color: var(--primary); margin: 0 0 10px;
+      font-size: .92rem; text-transform: uppercase; letter-spacing: .04em;
+    }
+
+    .tab-filter { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tab-filter button {
+      font-size: .75rem; padding: 4px 10px; border-radius: 20px;
+      border: 1.5px solid #ede9fe; background: white;
+      font-family: 'Be Vietnam Pro', sans-serif; cursor: pointer;
+      color: #374151; transition: all .15s; font-weight: 500;
+    }
+    .tab-filter button.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .tab-filter button:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+
+    .req-list { overflow-y: auto; flex: 1; padding: 10px; }
+
+    .req-card {
+      border: 1.5px solid #ede9fe; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
+      transition: all .18s; position: relative; background: white;
+    }
+    .req-card:hover { border-color: var(--primary); box-shadow: 0 2px 10px rgba(124,58,237,.12); }
+    .req-card.active { border-color: var(--primary); background: #f5f3ff; box-shadow: 0 2px 12px rgba(124,58,237,.18); }
+    .req-card .rc-name { font-weight: 700; font-size: .92rem; color: #111827; }
+    .req-card .rc-service { font-size: .78rem; color: #6b7280; margin-top: 2px; }
+    .req-card .rc-amount { font-size: .9rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .req-card .rc-time { font-size: .72rem; color: #9ca3af; margin-top: 3px; }
+    .req-card .badge-wrap { position: absolute; top: 12px; right: 12px; }
+
+    .sbadge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 12px; font-size: .72rem; font-weight: 600;
+    }
+    .sbadge-new     { background: #ede9fe; color: #7c3aed; }
+    .sbadge-pending { background: #fef9c3; color: #92400e; }
+    .sbadge-paid    { background: #dcfce7; color: #15803d; }
+
+    .new-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #7c3aed; display: inline-block; margin-right: 4px;
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    /* ── Detail panel ── */
+    .detail-panel { flex: 1; padding: 24px 28px; overflow-y: auto; }
+    .empty-state {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 100%; color: #9ca3af; text-align: center;
+    }
+    .empty-state i { font-size: 3rem; margin-bottom: 14px; opacity: .25; }
+
+    /* Patient card */
+    .pinfo-card {
+      background: linear-gradient(135deg, #5b21b6, var(--primary));
+      color: white; border-radius: 14px; padding: 18px 22px; margin-bottom: 20px;
+    }
+    .pinfo-card .pi-name { font-size: 1.2rem; font-weight: 700; }
+    .pinfo-card .pi-meta { font-size: .82rem; opacity: .8; margin-top: 2px; }
+    .pinfo-card .pi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-top: 14px;
+    }
+    .pinfo-card .pi-item .lbl { font-size: .72rem; opacity: .7; }
+    .pinfo-card .pi-item .val { font-size: .9rem; font-weight: 600; margin-top: 1px; }
+
+    /* Section title */
+    .sec-title {
+      font-size: .78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: #6b7280; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sec-title::after { content:''; flex:1; height:1px; background:#ede9fe; }
+
+    /* Doctor request box */
+    .doctor-req {
+      background: #faf5ff; border: 1.5px solid #ddd6fe;
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
+    }
+    .doctor-req .req-label {
+      font-size: .78rem; font-weight: 700; color: #6d28d9;
+      text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px;
+    }
+    .req-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #ede9fe; border: 1px solid #ddd6fe;
+      color: #6d28d9; font-size: .82rem; font-weight: 600;
+      padding: 4px 10px; border-radius: 20px; margin: 3px;
+    }
+    .doctor-req .req-note {
+      font-size: .85rem; color: #374151; margin-top: 10px;
+      background: white; border-radius: 8px; padding: 8px 12px;
+      border: 1px solid #ddd6fe;
+    }
+
+    /* Service table */
+    .svc-table { background: white; border-radius: 14px; border: 1.5px solid #ede9fe; overflow: hidden; margin-bottom: 20px; }
+    .svc-table table { margin: 0; }
+    .svc-table th {
+      background: #faf5ff; color: var(--primary); font-weight: 700;
+      font-size: .8rem; text-transform: uppercase; letter-spacing: .04em;
+      padding: 10px 14px;
+    }
+    .svc-table td { padding: 10px 14px; font-size: .88rem; vertical-align: middle; }
+    .svc-table tbody tr:hover { background: #faf5ff; }
+    .svc-price { font-weight: 700; color: var(--primary); }
+    .svc-badge {
+      font-size: .75rem; font-weight: 600; padding: 3px 9px; border-radius: 12px;
+    }
+    .svc-badge-xn  { background: #ede9fe; color: #6d28d9; }
+    .svc-badge-cls { background: #dbeafe; color: #1d4ed8; }
+    .svc-badge-kham{ background: #d1fae5; color: #065f46; }
+
+    /* Summary box */
+    .summary-box {
+      background: linear-gradient(135deg, #5b21b6, var(--primary));
+      color: white; border-radius: 14px; padding: 18px 22px; margin-bottom: 20px;
+    }
+    .sum-row {
+      display: flex; justify-content: space-between;
+      font-size: .88rem; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .sum-row:last-of-type { border-bottom: none; }
+    .sum-discount { color: #86efac; }
+    .sum-total {
+      display: flex; justify-content: space-between;
+      font-size: 1.15rem; font-weight: 700;
+      border-top: 1.5px solid rgba(255,255,255,.3);
+      margin-top: 10px; padding-top: 12px;
+    }
+
+    /* Payment method */
+    .method-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .method-btn {
+      border: 2px solid #ede9fe; border-radius: 12px;
+      padding: 12px 10px; cursor: pointer; text-align: center;
+      transition: all .2s; font-size: .85rem; font-weight: 600;
+      color: #374151; background: white;
+    }
+    .method-btn:hover { border-color: var(--primary); background: #faf5ff; }
+    .method-btn.selected { border-color: var(--primary); background: #faf5ff; color: var(--primary); }
+    .method-btn i { display: block; font-size: 1.5rem; margin-bottom: 6px; color: var(--primary); }
+
+    /* QR box */
+    .qr-box {
+      display: none; text-align: center;
+      background: #faf5ff; border-radius: 12px;
+      padding: 18px; border: 1.5px dashed #c4b5fd; margin-bottom: 16px;
+    }
+    .qr-box.show { display: block; }
+    .qr-placeholder {
+      width: 150px; height: 150px; margin: 0 auto 12px;
+      background: #ede9fe; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: #a78bfa; font-size: .85rem; font-weight: 600;
+    }
+
+    /* Cash input */
+    .cash-input-box {
+      display: none; background: #faf5ff; border-radius: 12px;
+      padding: 16px 18px; border: 1.5px solid #ddd6fe; margin-bottom: 16px;
+    }
+    .cash-input-box.show { display: block; }
+    .cash-input-box label { font-weight: 600; font-size: .85rem; margin-bottom: 6px; display: block; }
+    .cash-input-box input {
+      border: 1.5px solid #ddd6fe; border-radius: 8px;
+      padding: 9px 12px; font-size: 1rem; font-family: 'Be Vietnam Pro', sans-serif;
+      width: 100%; font-weight: 700; color: var(--primary);
+    }
+    .cash-input-box input:focus { outline: none; border-color: var(--primary); }
+    .change-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; padding: 8px 12px; background: white;
+      border-radius: 8px; border: 1px solid #ddd6fe;
+    }
+    .change-row span { font-size: .88rem; color: #374151; }
+    .change-row strong { font-size: 1rem; color: #16a34a; font-weight: 700; }
+
+    /* Action buttons */
+    .btn-confirm {
+      background: linear-gradient(135deg, #5b21b6, var(--primary));
+      color: white; border: none; border-radius: 12px;
+      padding: 12px 32px; font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: .95rem; font-weight: 700; cursor: pointer;
+      transition: opacity .18s; display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(91,33,182,.3);
+    }
+    .btn-confirm:hover { opacity: .88; }
+    .btn-confirm:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* Success banner */
+    .success-banner {
+      display: none; background: #f0fdf4; border: 1.5px solid #86efac;
+      border-radius: 14px; padding: 16px 20px; margin-bottom: 20px;
+      align-items: center; gap: 14px;
+    }
+    .success-banner.show { display: flex; }
+    .success-banner .icon { font-size: 2rem; color: #16a34a; }
+    .success-banner .txt strong { font-size: .95rem; color: #15803d; display: block; }
+    .success-banner .txt span { font-size: .82rem; color: #6b7280; }
+
+    /* Receipt preview */
+    .receipt-box {
+      display: none; background: white; border: 1.5px solid #ede9fe;
+      border-radius: 14px; padding: 20px; margin-bottom: 20px;
+    }
+    .receipt-box.show { display: block; }
+    .receipt-header { text-align: center; border-bottom: 1.5px dashed #e2e8f0; padding-bottom: 12px; margin-bottom: 12px; }
+    .receipt-header h6 { font-weight: 700; color: var(--primary); margin: 4px 0; }
+    .receipt-header small { color: #6b7280; font-size: .78rem; }
+    .receipt-row {
+      display: flex; justify-content: space-between;
+      font-size: .85rem; padding: 4px 0; color: #374151;
+    }
+    .receipt-row.total {
+      font-weight: 700; font-size: .95rem; color: var(--primary);
+      border-top: 1.5px dashed #e2e8f0; padding-top: 8px; margin-top: 4px;
+    }
+    .receipt-footer { text-align: center; margin-top: 12px; padding-top: 10px; border-top: 1.5px dashed #e2e8f0; }
+    .receipt-footer small { font-size: .78rem; color: #9ca3af; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: #c4b5fd; border-radius: 4px; }
+
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; min-width: unset; }
+      .main-wrap { flex-direction: column; }
+      .detail-panel { padding: 16px; }
+      .method-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="brand">
+    <span><i class="fas fa-cash-register me-2"></i> TRANG THU NGÂN</span>
+    <small>Thanh toán dịch vụ XN / CLS – Bệnh viện Nội Khoa</small>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <span style="font-size:.85rem;opacity:.8;"><i class="fas fa-user-tie me-1"></i> TN. Lê Thu Hương</span>
+    <button class="notif-bell" title="Thông báo mới">
+      <i class="fas fa-bell"></i>
+      <span class="notif-dot" id="notifDot"></span>
+    </button>
+  </div>
+</div>
+
+<div class="main-wrap">
+
+  <!-- ── Sidebar ── -->
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <h6>
+        <i class="fas fa-file-invoice-dollar me-1"></i> Yêu cầu thanh toán
+        <span class="ms-2" id="newCount"
+          style="background:#ede9fe;color:#7c3aed;border-radius:12px;padding:2px 8px;font-size:.72rem;"></span>
+      </h6>
+      <div class="tab-filter">
+        <button class="active" onclick="filterReq('all',this)">Tất cả</button>
+        <button onclick="filterReq('new',this)"><span class="new-dot"></span>Mới</button>
+        <button onclick="filterReq('pending',this)">Chờ TT</button>
+        <button onclick="filterReq('paid',this)">Đã thanh toán</button>
+      </div>
+    </div>
+    <div class="req-list" id="reqList"></div>
+  </div>
+
+  <!-- ── Detail panel ── -->
+  <div class="detail-panel">
+
+    <!-- Empty state -->
+    <div class="empty-state" id="emptyState">
+      <i class="fas fa-file-invoice-dollar"></i>
+      <p style="font-size:.95rem;font-weight:600;">Chọn một yêu cầu để xử lý</p>
+      <p style="font-size:.82rem;">Danh sách yêu cầu thanh toán từ bác sĩ hiển thị bên trái</p>
+    </div>
+
+    <div id="detailContent" style="display:none;">
+
+      <!-- Banner thành công -->
+      <div class="success-banner" id="successBanner">
+        <div class="icon"><i class="fas fa-check-circle"></i></div>
+        <div class="txt">
+          <strong>Thanh toán thành công!</strong>
+          <span id="successMsg"></span>
+        </div>
+        <button class="ms-auto btn btn-sm btn-outline-success" onclick="printReceipt()">
+          <i class="fas fa-print me-1"></i> In phiếu thu
+        </button>
+      </div>
+
+      <!-- Phiếu thu (hiện sau khi thanh toán) -->
+      <div class="receipt-box" id="receiptBox">
+        <div class="receipt-header">
+          <div style="font-size:.85rem;color:#6b7280;">BỆNH VIỆN NỘI KHOA</div>
+          <h6>PHIẾU THU TIỀN DỊCH VỤ</h6>
+          <small id="rcpt_time"></small>
+        </div>
+        <div id="rcpt_body"></div>
+        <div class="receipt-footer">
+          <small>Cảm ơn quý bệnh nhân đã sử dụng dịch vụ!<br>Hotline: 1900 xxxx</small>
+        </div>
+      </div>
+
+      <!-- Thông tin bệnh nhân -->
+      <div class="pinfo-card" id="pcard"></div>
+
+      <!-- Yêu cầu từ bác sĩ -->
+      <div class="sec-title"><i class="fas fa-stethoscope"></i> Yêu cầu từ bác sĩ</div>
+      <div class="doctor-req" id="doctorReq"></div>
+
+      <!-- Bảng dịch vụ -->
+      <div class="sec-title"><i class="fas fa-list-alt"></i> Chi tiết dịch vụ cần thanh toán</div>
+      <div class="svc-table mb-4">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Dịch vụ</th>
+              <th>Loại</th>
+              <th class="text-end">Đơn giá</th>
+              <th class="text-center">SL</th>
+              <th class="text-end">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody id="svcTableBody"></tbody>
+          <tfoot>
+            <tr style="background:#faf5ff;">
+              <td colspan="4" class="text-end" style="font-weight:700;color:#374151;font-size:.88rem;">Tổng cộng:</td>
+              <td class="text-end svc-price" id="svcTotal"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Tổng thanh toán -->
+      <div class="sec-title"><i class="fas fa-calculator"></i> Tổng thanh toán</div>
+      <div class="summary-box" id="summaryBox"></div>
+
+      <!-- Phương thức thanh toán -->
+      <div class="sec-title mt-3"><i class="fas fa-wallet"></i> Phương thức thanh toán</div>
+      <div class="method-grid">
+        <div class="method-btn selected" id="method_cash" onclick="selectMethod('cash')">
+          <i class="fas fa-money-bill-wave"></i>Tiền mặt
+        </div>
+        <div class="method-btn" id="method_transfer" onclick="selectMethod('transfer')">
+          <i class="fas fa-qrcode"></i>Chuyển khoản
+        </div>
+        <div class="method-btn" id="method_card" onclick="selectMethod('card')">
+          <i class="fas fa-credit-card"></i>Thẻ ngân hàng
+        </div>
+      </div>
+
+      <!-- Tiền mặt: nhập số tiền nhận -->
+      <div class="cash-input-box show" id="cashInputBox">
+        <label><i class="fas fa-hand-holding-usd me-1"></i> Khách đưa (đồng)</label>
+        <input type="number" id="cashGiven" placeholder="Nhập số tiền khách đưa..."
+               oninput="calcChange()" step="1000">
+        <div class="change-row" id="changeRow" style="display:none;">
+          <span>Tiền thối lại</span>
+          <strong id="changeAmt">0 đ</strong>
+        </div>
+      </div>
+
+      <!-- QR chuyển khoản -->
+      <div class="qr-box" id="qrBox">
+        <div class="qr-placeholder"><i class="fas fa-qrcode" style="font-size:3rem;opacity:.4"></i><br>QR Code</div>
+        <div style="font-size:.85rem;color:#374151;line-height:1.7;">
+          <strong>Bệnh viện Nội Khoa</strong><br>
+          STK: <strong>9988 7766 5544</strong> – Vietcombank<br>
+          Nội dung: <strong id="qrContent" style="color:var(--primary);"></strong>
+        </div>
+      </div>
+
+      <!-- Nút xác nhận -->
+      <div class="d-flex justify-content-between align-items-center mt-2 mb-5" id="actionBar">
+        <button class="btn btn-outline-secondary" style="border-radius:10px;" onclick="resetPanel()">
+          <i class="fas fa-redo me-1"></i> Làm mới
+        </button>
+        <button class="btn-confirm" id="btnConfirm" onclick="confirmPayment()">
+          <i class="fas fa-check-circle"></i> Xác nhận thanh toán
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="api.js"></script>
+<script>
+/* ════════════════════════════
+   DỮ LIỆU MẪU
+════════════════════════════ */
+const REQUESTS = [
+  {
+    id: 1,
+    patient: { name: 'Trần Thị Lan', age: 34, gender: 'Nữ', room: 'Phòng 102', gio: '09:15 – 04/03/2026', msbn: 'BN-00124' },
+    doctor: 'BS. Nguyễn Văn Hải',
+    time: '08:52 hôm nay',
+    priority: 'urgent',
+    status: 'new',
+    note: 'Ưu tiên làm nhanh – bệnh nhân có tiền sử đái tháo đường.',
+    types: ['Công thức máu (CBC)', 'Đường huyết', 'Ure – Creatinine'],
+    services: [
+      { name: 'Công thức máu (CBC)',  type: 'xn',  price: 85000,  qty: 1 },
+      { name: 'Đường huyết đói',      type: 'xn',  price: 35000,  qty: 1 },
+      { name: 'Ure máu',              type: 'xn',  price: 40000,  qty: 1 },
+      { name: 'Creatinine',           type: 'xn',  price: 40000,  qty: 1 },
+    ],
+    discount: 0,
+  },
+  {
+    id: 2,
+    patient: { name: 'Lê Minh Hoàng', age: 52, gender: 'Nam', room: 'Phòng 103', gio: '10:00 – 04/03/2026', msbn: 'BN-00201' },
+    doctor: 'BS. Lê Thị Mai',
+    time: '09:10 hôm nay',
+    priority: 'normal',
+    status: 'new',
+    note: 'Kiểm tra sau điều trị viêm phổi 2 tuần.',
+    types: ['X-quang ngực thẳng', 'Siêu âm bụng'],
+    services: [
+      { name: 'X-quang ngực thẳng',   type: 'cls', price: 120000, qty: 1 },
+      { name: 'Siêu âm bụng tổng quát',type:'cls', price: 200000, qty: 1 },
+    ],
+    discount: 10,
+  },
+  {
+    id: 3,
+    patient: { name: 'Phạm Thị Hương', age: 45, gender: 'Nữ', room: 'Phòng 201', gio: '14:30 – 04/03/2026', msbn: 'BN-00088' },
+    doctor: 'BS. Phạm Minh Quân',
+    time: '13:55 hôm nay',
+    priority: 'normal',
+    status: 'pending',
+    note: 'Theo dõi điều trị rối loạn mỡ máu.',
+    types: ['Chức năng gan', 'Lipid máu'],
+    services: [
+      { name: 'AST (GOT)',             type: 'xn',  price: 35000,  qty: 1 },
+      { name: 'ALT (GPT)',             type: 'xn',  price: 35000,  qty: 1 },
+      { name: 'Cholesterol toàn phần', type: 'xn',  price: 45000,  qty: 1 },
+      { name: 'Triglycerides',         type: 'xn',  price: 45000,  qty: 1 },
+      { name: 'HDL – LDL Cholesterol', type: 'xn',  price: 75000,  qty: 1 },
+    ],
+    discount: 0,
+  },
+];
+
+let currentId     = null;
+let selectedMethod = 'cash';
+let filterMode    = 'all';
+
+/* ════ Helpers ════ */
+function fmt(n) { return n.toLocaleString('vi-VN') + ' đ'; }
+function calcTotal(r) {
+  return r.services.reduce((s, sv) => s + sv.price * sv.qty, 0);
+}
+function calcFinal(r) {
+  const sub = calcTotal(r);
+  return sub - Math.round(sub * r.discount / 100);
+}
+
+/* ════ Sidebar ════ */
+function renderSidebar(mode = 'all') {
+  const list = document.getElementById('reqList');
+  list.innerHTML = '';
+  const filtered = REQUESTS.filter(r => mode === 'all' || r.status === mode);
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="text-center text-muted py-4" style="font-size:.85rem;">
+      <i class="fas fa-inbox d-block mb-2" style="font-size:1.5rem;opacity:.3"></i>Không có yêu cầu</div>`;
+    return;
+  }
+
+  filtered.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'req-card' + (r.id === currentId ? ' active' : '');
+    div.onclick = () => openRequest(r.id);
+
+    const badge = {
+      new:     `<span class="sbadge sbadge-new"><span class="new-dot" style="width:6px;height:6px;margin:0;background:#7c3aed;"></span>Mới</span>`,
+      pending: `<span class="sbadge sbadge-pending"><i class="fas fa-clock" style="font-size:.65rem"></i> Chờ TT</span>`,
+      paid:    `<span class="sbadge sbadge-paid"><i class="fas fa-check" style="font-size:.65rem"></i> Đã TT</span>`,
+    }[r.status];
+
+    const urgent = r.priority === 'urgent'
+      ? `<span style="background:#fee2e2;color:#dc2626;font-size:.68rem;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:5px;">KHẨN</span>` : '';
+
+    div.innerHTML = `
+      <div class="badge-wrap">${badge}</div>
+      <div class="rc-name">${r.patient.name}${urgent}</div>
+      <div class="rc-service"><i class="fas fa-flask me-1" style="font-size:.7rem"></i>${r.types.join(' · ')}</div>
+      <div class="rc-amount">${fmt(calcFinal(r))}</div>
+      <div class="rc-time"><i class="fas fa-user-md me-1"></i>${r.doctor} &nbsp;·&nbsp; ${r.time}</div>`;
+    list.appendChild(div);
+  });
+
+  const newCount = REQUESTS.filter(r => r.status === 'new').length;
+  document.getElementById('newCount').textContent = newCount ? newCount + ' mới' : '';
+  document.getElementById('notifDot').style.display = newCount ? 'block' : 'none';
+}
+
+function filterReq(mode, btn) {
+  filterMode = mode;
+  document.querySelectorAll('.tab-filter button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSidebar(mode);
+}
+
+/* ════ Mở yêu cầu ════ */
+function openRequest(id) {
+  currentId      = id;
+  selectedMethod = 'cash';
+  renderSidebar(filterMode);
+
+  const r = REQUESTS.find(x => x.id === id);
+  document.getElementById('emptyState').style.display    = 'none';
+  document.getElementById('detailContent').style.display = 'block';
+  document.getElementById('successBanner').classList.remove('show');
+  document.getElementById('receiptBox').classList.remove('show');
+  document.getElementById('actionBar').style.display     = r.status === 'paid' ? 'none' : 'flex';
+
+  // Patient card
+  document.getElementById('pcard').innerHTML = `
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <div>
+        <div class="pi-name"><i class="fas fa-user-circle me-2"></i>${r.patient.name}</div>
+        <div class="pi-meta">${r.patient.gender} · ${r.patient.age} tuổi · MS: ${r.patient.msbn}</div>
+      </div>
+      <span style="background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:.8rem;">
+        <i class="fas fa-map-marker-alt me-1"></i>${r.patient.room}
+      </span>
+    </div>
+    <div class="pi-grid mt-3">
+      <div class="pi-item"><div class="lbl">Bác sĩ chỉ định</div><div class="val">${r.doctor}</div></div>
+      <div class="pi-item"><div class="lbl">Giờ khám</div><div class="val">${r.patient.gio}</div></div>
+      <div class="pi-item"><div class="lbl">Số dịch vụ</div><div class="val">${r.services.length} dịch vụ</div></div>
+    </div>`;
+
+  // Doctor req
+  const tags = r.types.map(t => `<span class="req-tag"><i class="fas fa-vial"></i>${t}</span>`).join('');
+  document.getElementById('doctorReq').innerHTML = `
+    <div class="req-label"><i class="fas fa-comment-medical me-1"></i>Chỉ định dịch vụ</div>
+    ${tags}
+    <div class="req-note"><i class="fas fa-sticky-note me-1" style="color:#7c3aed"></i>
+      <strong>Ghi chú BS:</strong> ${r.note}</div>`;
+
+  // Service table
+  const typeLabel = { xn: 'Xét nghiệm', cls: 'CĐHA', kham: 'Khám' };
+  const typeBadge = { xn: 'svc-badge-xn', cls: 'svc-badge-cls', kham: 'svc-badge-kham' };
+  document.getElementById('svcTableBody').innerHTML = r.services.map(sv => `
+    <tr>
+      <td>${sv.name}</td>
+      <td><span class="svc-badge ${typeBadge[sv.type]}">${typeLabel[sv.type]}</span></td>
+      <td class="text-end">${fmt(sv.price)}</td>
+      <td class="text-center">${sv.qty}</td>
+      <td class="text-end svc-price">${fmt(sv.price * sv.qty)}</td>
+    </tr>`).join('');
+
+  const sub = calcTotal(r);
+  document.getElementById('svcTotal').textContent = fmt(sub);
+
+  // Summary
+  const disc = Math.round(sub * r.discount / 100);
+  const final = sub - disc;
+  document.getElementById('summaryBox').innerHTML = `
+    <div class="sum-row"><span>Tổng dịch vụ</span><span>${fmt(sub)}</span></div>
+    ${r.discount > 0
+      ? `<div class="sum-row"><span>Giảm giá (${r.discount}%)</span><span class="sum-discount">– ${fmt(disc)}</span></div>`
+      : ''}
+    <div class="sum-row"><span>Thuế VAT (0%)</span><span>0 đ</span></div>
+    <div class="sum-total"><span>💳 Tổng thanh toán</span><span>${fmt(final)}</span></div>`;
+
+  // Method reset
+  selectMethod('cash');
+  document.getElementById('cashGiven').value = '';
+  document.getElementById('changeRow').style.display = 'none';
+  document.getElementById('qrContent').textContent = `TT-${r.patient.msbn}-${r.id}`;
+
+  // Nếu đã thanh toán → show receipt
+  if (r.status === 'paid') {
+    showPaidState(r);
+  }
+
+  if (r.status === 'new') {
+    r.status = 'pending';
+    renderSidebar(filterMode);
+  }
+}
+
+/* ════ Method ════ */
+function selectMethod(m) {
+  selectedMethod = m;
+  ['cash','transfer','card'].forEach(k => {
+    document.getElementById('method_'+k).classList.toggle('selected', k === m);
+  });
+  document.getElementById('cashInputBox').classList.toggle('show', m === 'cash');
+  document.getElementById('qrBox').classList.toggle('show', m === 'transfer');
+  if (m !== 'cash') {
+    document.getElementById('changeRow').style.display = 'none';
+  }
+}
+
+function calcChange() {
+  const r     = REQUESTS.find(x => x.id === currentId);
+  const final = calcFinal(r);
+  const given = parseInt(document.getElementById('cashGiven').value) || 0;
+  const changeRow = document.getElementById('changeRow');
+  if (given > 0) {
+    changeRow.style.display = 'flex';
+    const change = given - final;
+    document.getElementById('changeAmt').textContent = change >= 0
+      ? fmt(change)
+      : `<span style="color:#dc2626;">Thiếu ${fmt(Math.abs(change))}</span>`;
+  } else {
+    changeRow.style.display = 'none';
+  }
+}
+
+/* ════ Confirm payment ════ */
+function confirmPayment() {
+  const r = REQUESTS.find(x => x.id === currentId);
+
+  if (selectedMethod === 'cash') {
+    const given = parseInt(document.getElementById('cashGiven').value) || 0;
+    if (given < calcFinal(r)) {
+      alert('Số tiền khách đưa chưa đủ!'); return;
+    }
+  }
+
+  r.status = 'paid';
+  renderSidebar(filterMode);
+
+  const now = new Date().toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' });
+  const methodLabel = { cash:'Tiền mặt', transfer:'Chuyển khoản', card:'Thẻ ngân hàng' }[selectedMethod];
+
+  document.getElementById('successMsg').textContent =
+    `${r.patient.name} · ${fmt(calcFinal(r))} · ${methodLabel} · ${now}`;
+  document.getElementById('successBanner').classList.add('show');
+  document.getElementById('actionBar').style.display = 'none';
+  document.getElementById('successBanner').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  buildReceipt(r, now, methodLabel);
+}
+
+function showPaidState(r) {
+  document.getElementById('successBanner').classList.add('show');
+  document.getElementById('successMsg').textContent = 'Hồ sơ này đã được thanh toán trước đó.';
+  document.getElementById('actionBar').style.display = 'none';
+}
+
+/* ════ Receipt ════ */
+function buildReceipt(r, time, method) {
+  document.getElementById('rcpt_time').textContent = time;
+  const rows = r.services.map(sv => `
+    <div class="receipt-row">
+      <span>${sv.name}</span>
+      <span>${fmt(sv.price * sv.qty)}</span>
+    </div>`).join('');
+  const sub  = calcTotal(r);
+  const disc = Math.round(sub * r.discount / 100);
+  const final = sub - disc;
+  document.getElementById('rcpt_body').innerHTML = `
+    <div class="receipt-row" style="font-size:.8rem;color:#6b7280;margin-bottom:4px;">
+      <span>Bệnh nhân: <strong>${r.patient.name}</strong> (${r.patient.msbn})</span>
+      <span>${r.patient.room}</span>
+    </div>
+    ${rows}
+    ${r.discount > 0 ? `<div class="receipt-row sum-discount"><span>Giảm giá ${r.discount}%</span><span>– ${fmt(disc)}</span></div>` : ''}
+    <div class="receipt-row total"><span>TỔNG THANH TOÁN</span><span>${fmt(final)}</span></div>
+    <div class="receipt-row" style="font-size:.8rem;color:#6b7280;margin-top:4px;">
+      <span>Hình thức</span><span>${method}</span>
+    </div>`;
+}
+
+function printReceipt() {
+  document.getElementById('receiptBox').classList.toggle('show');
+  document.getElementById('receiptBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetPanel() {
+  const r = REQUESTS.find(x => x.id === currentId);
+  if (!r) return;
+  selectMethod('cash');
+  document.getElementById('cashGiven').value = '';
+  document.getElementById('changeRow').style.display = 'none';
+  document.getElementById('successBanner').classList.remove('show');
+  document.getElementById('receiptBox').classList.remove('show');
+}
+
+/* ════ Init ════ */
+renderSidebar('all');
+</script>
+</body>
+</html>

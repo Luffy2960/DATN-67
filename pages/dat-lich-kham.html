@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Đặt lịch khám – MediFlow</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+  <!-- CSS chung cho thanh menu (file bạn đã tạo riêng) -->
+  <link rel="stylesheet" href="../assets/css/menu.css" />
+
+  <!-- CSS riêng cho trang đặt lịch -->
+  <style>
+    /* RESET & VARS */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:      #1a2e4a;
+      --blue:      #2980b9;
+      --blue-light:#5dade2;
+      --teal:      #1abc9c;
+      --teal-soft: #a3e4d7;
+      --sky:       #d6eaf8;
+      --white:     #ffffff;
+      --grey:      #f2f6f9;
+      --grey-dark: #e8eff5;
+      --text:      #2c3e50;
+      --text-light:#7f8c8d;
+      --red:       #e74c3c;
+      --shadow:    0 4px 20px rgba(26,46,74,.08);
+      --shadow-lg: 0 8px 32px rgba(26,46,74,.12);
+      --radius:    12px;
+      --radius-lg: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: linear-gradient(160deg, #e8f4f8 0%, #f5f9fc 50%, #fff 100%);
+      overflow-x: hidden;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Padding cho nội dung chính vì navbar fixed */
+    .page-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 100px 40px 100px;
+      position: relative;
+    }
+
+    /* Page Header */
+    .page-header {
+      text-align: center;
+      margin-bottom: 50px;
+      position: relative;
+    }
+
+    .page-header::before {
+      content: '';
+      position: absolute;
+      top: -30px; left: 50%; transform: translateX(-50%);
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+      opacity: .08;
+      border-radius: 50%;
+      filter: blur(30px);
+    }
+
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 12px;
+      letter-spacing: -.5px;
+    }
+
+    .page-subtitle {
+      font-size: 15px;
+      color: var(--text-light);
+      font-weight: 400;
+    }
+
+    /* Booking Container */
+    .booking-container {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Form Card */
+    .form-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 48px 44px;
+      box-shadow: 0 12px 48px rgba(26,46,74,.08);
+      border: 1px solid rgba(26,46,74,.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--blue), var(--teal), var(--blue-light));
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .form-row.full {
+      grid-template-columns: 1fr;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .form-label .required {
+      color: var(--red);
+      font-size: 14px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--grey-dark);
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--white);
+      transition: all .3s;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(26,188,156,.08);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-light);
+      opacity: .6;
+    }
+
+    .form-select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%237f8c8d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .datetime-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: var(--grey);
+      border-radius: 12px;
+      margin-bottom: 28px;
+      cursor: pointer;
+      transition: .3s;
+    }
+
+    .checkbox-group:hover {
+      background: var(--grey-dark);
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: var(--teal);
+    }
+
+    .checkbox-group label {
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px 32px;
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .4s cubic-bezier(.22,1,.36,1);
+      box-shadow: 0 6px 24px rgba(26,188,156,.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 32px rgba(26,188,156,.4);
+    }
+
+    .submit-btn i {
+      margin-left: 8px;
+      transition: .3s;
+    }
+
+    .submit-btn:hover i {
+      transform: translateX(4px);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .info-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(26,46,74,.05);
+    }
+
+    .info-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--grey);
+    }
+
+    .info-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: linear-gradient(135deg, #ebf5fb, #d6eaf8);
+      color: var(--blue);
+    }
+
+    .info-card-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .info-item i {
+      color: var(--teal);
+      font-size: 14px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .support-card {
+      background: linear-gradient(135deg, var(--navy) 0%, #2471a3 100%);
+      border-radius: 20px;
+      padding: 32px 28px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .support-card::before,
+    .support-card::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .support-card::before { top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(255,255,255,.08); }
+    .support-card::after  { bottom: -30px; left: -30px; width: 100px; height: 100px; background: rgba(255,255,255,.06); }
+
+    .support-card > * { position: relative; z-index: 1; }
+
+    .support-icon {
+      width: 64px; height: 64px;
+      background: rgba(255,255,255,.15);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 26px;
+      color: var(--teal-soft);
+    }
+
+    .support-card h4 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .support-card p {
+      font-size: 13px;
+      opacity: .85;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .support-btn {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .3s;
+      box-shadow: 0 4px 16px rgba(0,0,0,.1);
+    }
+
+    .support-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,.15);
+    }
+
+    /* Floating Contacts */
+    .floating-contacts {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 999;
+    }
+
+    .float-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(0,0,0,.15);
+      transition: all .3s cubic-bezier(.22,1,.36,1);
+      color: #fff;
+      font-size: 24px;
+      position: relative;
+    }
+
+    .float-btn:hover {
+      transform: scale(1.1) translateY(-4px);
+      box-shadow: 0 10px 32px rgba(0,0,0,.2);
+    }
+
+    .float-btn.phone {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      animation: phonePulse 2s ease-in-out infinite;
+    }
+
+    .float-btn.zalo {
+      background: linear-gradient(135deg, #0068ff, #0084ff);
+    }
+
+    @keyframes phonePulse {
+      0%, 100% { box-shadow: 0 6px 24px rgba(231,76,60,.4); }
+      50% { box-shadow: 0 6px 24px rgba(231,76,60,.7), 0 0 0 12px rgba(231,76,60,.2); }
+    }
+
+    .float-btn::before {
+      content: attr(data-tooltip);
+      position: absolute;
+      right: 70px;
+      background: var(--navy);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: .3s;
+      box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    }
+
+    .float-btn::after {
+      content: '';
+      position: absolute;
+      right: 62px;
+      border: 6px solid transparent;
+      border-left-color: var(--navy);
+      opacity: 0;
+      pointer-events: none;
+      transition: .3s;
+    }
+
+    .float-btn:hover::before,
+    .float-btn:hover::after {
+      opacity: 1;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header,
+    .form-card,
+    .sidebar > * {
+      animation: fadeInUp .8s cubic-bezier(.22,1,.36,1) backwards;
+    }
+
+    .form-card { animation-delay: .1s; }
+    .sidebar > *:nth-child(1) { animation-delay: .2s; }
+    .sidebar > *:nth-child(2) { animation-delay: .3s; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .booking-container {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .page-wrapper { padding: 90px 20px 80px; }
+      .page-title { font-size: 32px; }
+      .form-card { padding: 32px 24px; }
+      .form-row,
+      .datetime-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .floating-contacts {
+        right: 20px;
+        bottom: 20px;
+        gap: 12px;
+      }
+      .float-btn {
+        width: 52px;
+        height: 52px;
+        font-size: 22px;
+      }
+      .float-btn::before,
+      .float-btn::after { display: none; }
+    }
+
+    /* ----- Auth actions (ẩn/hiện Đăng nhập / Xin chào) ----- */
+    .nav-actions-auth {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar (từ menu.css) -->
+<nav class="navbar">
+  <a href="#" class="nav-logo">
+    <img src="../image/logo1.png" alt="MediFlow Logo" style="height: 40px; width: auto; object-fit: contain;">
+    <span>Medi<em>Flow</em></span>
+  </a>
+
+  <ul class="nav-links">
+    <li class="nav-item">
+      <a href="index.html">Trang chủ</a>
+    </li>
+    <li class="nav-item" id="menu-dichvu">
+      <a href="#" onclick="toggleMenu('menu-dichvu', event)">
+        Dịch vụ <i class="fas fa-chevron-down arrow"></i>
+      </a>
+      <div class="dropdown">
+        <!-- Khám bệnh -->
+        <a class="dd-link" href="services.html?category=kham-benh">
+          <div class="dd-icon blue"><i class="fas fa-stethoscope"></i></div>
+          <div class="dd-text"><strong>Khám bệnh</strong><span>Khám tổng quát và chuyên khoa</span></div>
+        </a>
+        <!-- Xét nghiệm -->
+        <a class="dd-link" href="services.html?category=xet-nghiem">
+          <div class="dd-icon teal"><i class="fas fa-vial"></i></div>
+          <div class="dd-text"><strong>Xét nghiệm</strong><span>Xét nghiệm máu, nước tiểu...</span></div>
+        </a>
+        <!-- Chẩn đoán hình ảnh -->
+        <a class="dd-link" href="services.html?category=chan-doan-hinh-anh">
+          <div class="dd-icon purple"><i class="fas fa-x-ray"></i></div>
+          <div class="dd-text"><strong>Chẩn đoán hình ảnh</strong><span>Siêu âm, X-quang, MRI...</span></div>
+        </a>
+        <!-- Thăm dò chức năng -->
+        <a class="dd-link" href="services.html?category=tham-do-chuc-nang">
+          <div class="dd-icon orange"><i class="fas fa-heartbeat"></i></div>
+          <div class="dd-text"><strong>Thăm dò chức năng</strong><span>ECG, đo chức năng hô hấp...</span></div>
+        </a>
+        <!-- Gói dịch vụ -->
+        <a class="dd-link" href="services.html?category=goi-dich-vu">
+          <div class="dd-icon green"><i class="fas fa-box-open"></i></div>
+          <div class="dd-text"><strong>Gói dịch vụ</strong><span>Gói khám sức khỏe tổng quát</span></div>
+        </a>
+
+        <div class="dd-divider"></div>
+
+        <!-- View All Services Button -->
+        <a class="dd-view-all" href="services.html">
+          <i class="fas fa-th-large"></i> Tất cả dịch vụ
+        </a>
+      </div>
+    </li>
+    <li class="nav-item">
+      <a href="#">Tư vấn ngay</a>
+    </li>
+    <li class="nav-item" id="menu-thongtin">
+      <a href="#" onclick="toggleMenu('menu-thongtin', event)">
+        Thông tin <i class="fas fa-chevron-down arrow"></i>
+      </a>
+      <div class="dropdown">
+        <a class="dd-link" href="#">
+          <div class="dd-icon teal"><i class="fas fa-building-hospital"></i></div>
+          <div class="dd-text"><strong>Về chúng tôi</strong><span>Câu chuyện MediFlow</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon blue"><i class="fas fa-envelope"></i></div>
+          <div class="dd-text"><strong>Liên hệ</strong><span>Gửi tin nhắn cho chúng tôi</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon purple"><i class="fas fa-question-circle"></i></div>
+          <div class="dd-text"><strong>Hỏi & Đáp</strong><span>Câu hỏi thường gặp</span></div>
+        </a>
+        <a class="dd-link" href="#">
+          <div class="dd-icon orange"><i class="fas fa-newspaper"></i></div>
+          <div class="dd-text"><strong>Tin tức sức khỏe</strong><span>Bài viết mới nhất</span></div>
+        </a>
+      </div>
+    </li>
+  </ul>
+
+  <!-- Search toggle + actions -->
+  <div class="nav-actions">
+    <button class="search-toggle" onclick="toggleSearch()" aria-label="Tìm kiếm">
+      <i class="fas fa-search"></i>
+    </button>
+    <div class="nav-actions-auth">
+      <!-- Chưa đăng nhập -->
+      <div id="guestActions">
+        <a href="login.html" class="btn-primary">Đăng nhập</a>
+        <a href="register.html" class="btn-primary" style="background: linear-gradient(135deg, #3498db, #2980b9);">Đăng ký</a>
+      </div>
+      <!-- User Dropdown -->
+      <div id="userDropdown" class="user-dropdown" style="display: none;">
+        <div class="user-dropdown-trigger" onclick="toggleUserDropdown()">
+          <div class="user-avatar-small" id="navUserAvatar">U</div>
+          <span class="user-greeting">Xin chào, <strong id="navUserName">User</strong></span>
+          <i class="fas fa-chevron-down arrow"></i>
+        </div>
+        <div class="user-dropdown-menu">
+          <div class="user-card">
+            <div class="user-card-avatar" id="navUserAvatarLarge">U</div>
+            <div class="user-card-info">
+              <div class="user-card-name" id="navUserFullName">Người dùng</div>
+              <div class="user-card-email" id="navUserEmail">email@example.com</div>
+            </div>
+          </div>
+          <div class="user-dropdown-items">
+            <a href="profile.html" class="user-dropdown-item"><i class="fas fa-user-circle"></i> Thông tin cá nhân</a>
+            <div class="user-dropdown-divider"></div>
+            <button class="user-dropdown-item logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Search Panel -->
+<div class="search-panel" id="searchPanel">
+  <div class="search-inner">
+    <div class="search-input-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Tìm kiếm dịch vụ, bác sĩ, chuyên khoa…" autocomplete="off"/>
+      <button class="search-close" onclick="toggleSearch()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="page-wrapper">
+  <div class="page-header">
+    <h1 class="page-title">ĐẶT LỊCH KHÁM</h1>
+    <p class="page-subtitle">Điền thông tin để đặt lịch khám bệnh nhanh chóng và tiện lợi</p>
+  </div>
+
+  <div class="booking-container">
+    <div class="form-card">
+      <form id="bookingForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Họ tên <span class="required">(*)</span></label>
+            <input type="text" class="form-input" placeholder="Nhập họ và tên của bạn" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Số điện thoại <span class="required">(*)</span></label>
+            <input type="tel" class="form-input" placeholder="Nhập số điện thoại" pattern="[0-9]{10}" required/>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Giới tính</label>
+            <select class="form-select">
+              <option value="">Chọn giới tính</option>
+              <option value="male">Nam</option>
+              <option value="female">Nữ</option>
+              <option value="other">Khác</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tuổi</label>
+            <input type="number" class="form-input" placeholder="Nhập tuổi" min="0" max="150"/>
+          </div>
+        </div>
+
+        <div class="form-row full">
+          <div class="form-group">
+            <label class="form-label">Địa chỉ</label>
+            <input type="text" class="form-input" placeholder="Nhập địa chỉ của bạn"/>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Gói khám <span class="required">(*)</span></label>
+            <select class="form-select" required>
+              <option value="">Chọn gói khám</option>
+              <option value="general">Khám Nội khoa tổng quát</option>
+              <option value="specialist">Khám Nội khoa chuyên sâu</option>
+              <option value="cardio">Khám Tim mạch</option>
+              <option value="neuro">Khám Thần kinh</option>
+              <option value="gastro">Khám Tiêu hóa</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bác sĩ</label>
+            <select class="form-select">
+              <option value="">Chọn bác sĩ</option>
+              <option value="dr1">BS. Nguyễn Văn A</option>
+              <option value="dr2">BS. Trần Thị B</option>
+              <option value="dr3">BS. Lê Văn C</option>
+              <option value="dr4">BS. Phạm Thị D</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="datetime-row">
+          <div class="form-group">
+            <label class="form-label">Ngày khám <span class="required">(*)</span></label>
+            <input type="date" class="form-input" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Giờ khám <span class="required">(*)</span></label>
+            <select class="form-select" required>
+              <option value="">Chọn giờ khám</option>
+              <option value="8">08:00 - 09:00</option>
+              <option value="9">09:00 - 10:00</option>
+              <option value="10">10:00 - 11:00</option>
+              <option value="14">14:00 - 15:00</option>
+              <option value="15">15:00 - 16:00</option>
+              <option value="16">16:00 - 17:00</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row full">
+          <div class="form-group">
+            <label class="form-label">Ghi chú/Lý do khám</label>
+            <textarea class="form-textarea" placeholder="Nhập ghi chú hoặc lý do khám (nếu có)..."></textarea>
+          </div>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="notRemind" />
+          <label for="notRemind">Xác minh là con người</label>
+        </div>
+
+        <button type="submit" class="submit-btn">
+          Xác nhận đặt lịch
+          <i class="fas fa-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+
+    <div class="sidebar">
+      <div class="info-card">
+        <div class="info-card-header">
+          <div class="info-icon"><i class="fas fa-info-circle"></i></div>
+          <h3>Hướng dẫn đặt lịch</h3>
+        </div>
+        <div class="info-list">
+          <div class="info-item"><i class="fas fa-check-circle"></i><span>Điền đầy đủ thông tin vào biểu mẫu bên cạnh</span></div>
+          <div class="info-item"><i class="fas fa-check-circle"></i><span>Chọn gói khám và bác sĩ phù hợp với nhu cầu của bạn</span></div>
+          <div class="info-item"><i class="fas fa-check-circle"></i><span>Chọn ngày giờ khám thuận tiện</span></div>
+          <div class="info-item"><i class="fas fa-check-circle"></i><span>Xác nhận thông tin và nhấn "Xác nhận đặt lịch"</span></div>
+          <div class="info-item"><i class="fas fa-check-circle"></i><span>Bạn sẽ nhận được SMS/Email xác nhận lịch khám</span></div>
+        </div>
+      </div>
+
+      <div class="support-card">
+        <div class="support-icon"><i class="fas fa-headset"></i></div>
+        <h4>Cần hỗ trợ?</h4>
+        <p>Đội ngũ chăm sóc khách hàng của chúng tôi luôn sẵn sàng hỗ trợ bạn 24/7</p>
+        <button class="support-btn"><i class="fas fa-phone"></i> Liên hệ ngay</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Contacts -->
+<div class="floating-contacts">
+  <a href="tel:0938946067" class="float-btn phone" data-tooltip="Gọi điện: 0938946067">
+    <i class="fas fa-phone-alt"></i>
+  </a>
+  <a href="https://zalo.me/" class="float-btn zalo" data-tooltip="Chat qua Zalo">
+    <i class="fab fa-zalo"></i>
+  </a>
+</div>
+
+<!-- JavaScript -->
+<script src="../app/config.js"></script>
+<script src="../app/api.js"></script>
+<script>
+// Dropdown menu
+function toggleMenu(id, e) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.querySelectorAll('.nav-item').forEach(item => {
+    if (item.id !== id) item.classList.remove('open');
+  });
+  document.getElementById(id).classList.toggle('open');
+}
+
+document.addEventListener('click', () => {
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('open'));
+});
+
+// Search panel
+let searchOpen = false;
+function toggleSearch() {
+  searchOpen = !searchOpen;
+  document.getElementById('searchPanel').classList.toggle('open', searchOpen);
+  if (searchOpen) {
+    setTimeout(() => document.getElementById('searchInput').focus(), 200);
+  } else {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchResults').innerHTML = '';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && searchOpen) toggleSearch();
+});
+
+// Form validation & submit - GỌI API THỰC SỰ
+document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  const requiredInputs = this.querySelectorAll('[required]');
+  let isValid = true;
+
+  requiredInputs.forEach(input => {
+    if (!input.value.trim()) {
+      isValid = false;
+      input.style.borderColor = '#e74c3c';
+      setTimeout(() => input.style.borderColor = '', 2000);
+    }
+  });
+
+  if (!isValid) {
+    alert('Vui lòng điền đầy đủ thông tin bắt buộc!');
+    return;
+  }
+
+  // === THU THẬP DỮ LIỆU TỪ FORM ===
+  // Lấy các giá trị từ form - dùng querySelector chính xác hơn
+  const goiKhamSelect = this.querySelector('select.form-select[required]'); // Gói khám (required đầu tiên)
+  const bacSiSelect = this.querySelectorAll('select.form-select')[1]; // Bác sĩ (thứ 2)
+  const ngayKhamInput = this.querySelector('input[type="date"]'); // Ngày khám
+  const gioKhamSelect = this.querySelectorAll('select.form-select[required]')[1]; // Giờ khám (required thứ 2)
+  const ghiChuTextarea = this.querySelector('.form-textarea'); // Ghi chú
+
+  // Format thời gian đúng: "9" -> "09:00:00", "14" -> "14:00:00"
+  const formatTimeSpan = (hour) => {
+    if (!hour) return null;
+    const h = parseInt(hour);
+    return String(h).padStart(2, '0') + ':00:00';
+  };
+
+  // Lấy PatientID và UserID từ user đăng nhập
+  let patientID = null;
+  let userID = null;
+  
+  // Cách 1: Lấy từ Auth.getUser() (nếu backend trả về PatientID/UserID trong response)
+  const currentUser = typeof Auth !== 'undefined' ? Auth.getUser() : null;
+  if (currentUser) {
+    patientID = currentUser.patientID || currentUser.patientId || currentUser.PatientID || currentUser.PatientId || null;
+    userID = currentUser.userID || currentUser.UserID || currentUser.userId || null;
+    console.log('[DEBUG] Current user:', currentUser);
+    console.log('[DEBUG] PatientID from user object:', patientID);
+    console.log('[DEBUG] UserID from user object:', userID);
+  }
+
+  // Cách 2: Nếu không có trong user object, thử decode JWT token
+  if ((!patientID || !userID) && typeof Auth !== 'undefined') {
+    try {
+      const token = Auth.getToken();
+      if (token) {
+        const tokenParts = token.split('.');
+        if (tokenParts.length === 3) {
+          const payload = JSON.parse(atob(tokenParts[1]));
+          patientID = patientID || payload.PatientID || payload.patientID || null;
+          userID = userID || payload.userID || payload.UserID || payload.userId || null;
+          console.log('[DEBUG] PatientID from JWT:', patientID);
+          console.log('[DEBUG] UserID from JWT:', userID);
+        }
+      }
+    } catch (e) {
+      console.warn('[DEBUG] Cannot decode JWT token:', e);
+    }
+  }
+
+  const formData = {
+    patientID: patientID || 0, // Gửi 0 để backend tự auto-map qua UserID
+    userID: userID || null,
+    doctorID: bacSiSelect?.value ? parseInt(bacSiSelect.value) : null,
+    appointmentDate: ngayKhamInput?.value || null, // Format: "2026-03-15"
+    appointmentTime: formatTimeSpan(gioKhamSelect?.value), // Format: "09:00:00"
+    department: goiKhamSelect?.value || null,
+    notes: ghiChuTextarea?.value || null
+  };
+
+  // DEBUG: Log payload trước khi gọi API
+  console.log('[DEBUG] Payload gửi đi:', JSON.stringify(formData, null, 2));
+  console.log('[DEBUG] API Endpoint: POST /api/appointments');
+  console.log('[DEBUG] Token:', Auth?.getToken() ? 'Có token' : 'KHÔNG có token!');
+  console.log('[DEBUG] Form fields:');
+  console.log('  - goiKhamSelect.value:', goiKhamSelect?.value);
+  console.log('  - bacSiSelect.value:', bacSiSelect?.value);
+  console.log('  - ngayKhamInput.value:', ngayKhamInput?.value);
+  console.log('  - gioKhamSelect.value:', gioKhamSelect?.value);
+  console.log('  - ghiChuTextarea.value:', ghiChuTextarea?.value);
+
+  // Kiểm tra đăng nhập trước khi đặt lịch
+  const token = localStorage.getItem('clinic_token');
+  const user = localStorage.getItem('clinic_user');
+  if (!token || !user) {
+    alert('Vui lòng đăng nhập để đặt lịch!');
+    window.location.href = 'login.html';
+    return;
+  }
+
+  // Kiểm tra dữ liệu bắt buộc
+  if (!formData.appointmentDate) {
+    alert('Vui lòng chọn ngày khám!');
+    return;
+  }
+  if (!formData.appointmentTime) {
+    alert('Vui lòng chọn giờ khám!');
+    return;
+  }
+  if (!formData.userID && !formData.patientID) {
+    alert('Vui lòng đăng nhập để đặt lịch!');
+    return;
+  }
+
+  // Disable button tránh double submit
+  const submitBtn = this.querySelector('.submit-btn');
+  const originalBtnText = submitBtn.innerHTML;
+  submitBtn.disabled = true;
+  submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+
+  try {
+    // === GỌI API THỰC SỰ ===
+    const result = await AppointmentAPI.create(formData);
+    
+    console.log('[DEBUG] API Response thành công:', result);
+    
+    // Chỉ hiển thị thành công khi API thực sự trả về OK → chuyển sang trang "Lịch hẹn của tôi" (giao diện chờ xác nhận)
+    this.reset();
+    document.querySelector('input[type="date"]').min = new Date().toISOString().split('T')[0];
+    // Chuyển sang trang theo dõi lịch hẹn (Order Tracking) để xem trạng thái Chờ xác nhận
+    window.location.href = '../app/my-appointments.html?booked=1';
+    return;
+    
+  } catch (error) {
+    // === XỬ LÝ LỖI ===
+    console.error('[DEBUG] Lỗi API:', error);
+    
+    let errorMessage = 'Đã xảy ra lỗi khi đặt lịch. ';
+    if (error.message) {
+      errorMessage += error.message;
+    } else if (error.status) {
+      errorMessage += 'Mã lỗi: ' + error.status;
+    }
+    
+    alert('LỖI: ' + errorMessage);
+  } finally {
+    // Khôi phục button
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalBtnText;
+  }
+});
+
+// Phone number limit
+document.querySelector('input[type="tel"]').addEventListener('input', function(e) {
+  let value = e.target.value.replace(/\D/g, '');
+  e.target.value = value.slice(0, 10);
+});
+
+// Min date = today
+document.querySelector('input[type="date"]').min = new Date().toISOString().split('T')[0];
+</script>
+<script>
+  window.REQUIRE_LOGIN = true;
+</script>
+<script src="../app/auth.js"></script>
+<script>
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof applyNavbarAuth === 'function') applyNavbarAuth();
+    });
+  } else if (typeof applyNavbarAuth === 'function') {
+    applyNavbarAuth();
+  }
+</script>
+
+</body>
+</html>

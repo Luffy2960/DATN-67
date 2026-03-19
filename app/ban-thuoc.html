@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dược Sĩ – Quản Lý Đơn Thuốc</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+
+    :root {
+      --primary: #0e7490;
+      --primary-light: #0891b2;
+      --accent: #06b6d4;
+      --bg: #f0fdff;
+    }
+
+    * { box-sizing: border-box; }
+    body { background: var(--bg); font-family: 'Be Vietnam Pro', sans-serif; min-height: 100vh; }
+
+    /* ── Topbar ── */
+    .topbar {
+      background: linear-gradient(135deg, #164e63, var(--primary));
+      color: white; padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 200;
+      box-shadow: 0 2px 14px rgba(14,116,144,.35);
+    }
+    .topbar .brand { font-size: 1.1rem; font-weight: 700; }
+    .topbar .brand small { font-weight: 400; opacity: .75; font-size: .78rem; display: block; }
+    .notif-bell {
+      position: relative; cursor: pointer;
+      background: rgba(255,255,255,.15); border: none; color: white;
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; transition: background .2s;
+    }
+    .notif-bell:hover { background: rgba(255,255,255,.28); }
+    .notif-dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #f87171; border: 2px solid white;
+    }
+
+    /* ── Layout ── */
+    .main-wrap { display: flex; min-height: calc(100vh - 62px); }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 370px; min-width: 330px;
+      background: white; border-right: 1px solid #e0f2fe;
+      display: flex; flex-direction: column;
+    }
+    .sidebar-head { padding: 14px 16px 10px; border-bottom: 1px solid #e0f2fe; }
+    .sidebar-head h6 {
+      font-weight: 700; color: var(--primary); margin: 0 0 10px;
+      font-size: .88rem; text-transform: uppercase; letter-spacing: .04em;
+    }
+
+    .search-wrap { position: relative; }
+    .search-wrap input {
+      border-radius: 24px; padding: 7px 14px 7px 36px;
+      border: 1.5px solid #e0f2fe; font-family: 'Be Vietnam Pro', sans-serif;
+      font-size: .85rem; width: 100%; transition: border-color .2s;
+    }
+    .search-wrap input:focus { outline: none; border-color: var(--accent); }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: .8rem; }
+
+    .tab-filter { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+    .tab-filter button {
+      font-size: .74rem; padding: 3px 10px; border-radius: 16px;
+      border: 1.5px solid #e0f2fe; background: white;
+      font-family: 'Be Vietnam Pro', sans-serif; cursor: pointer;
+      color: #374151; transition: all .15s; font-weight: 500;
+    }
+    .tab-filter button.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .rx-list { overflow-y: auto; flex: 1; padding: 10px; }
+
+    .rx-card {
+      border: 1.5px solid #e0f2fe; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
+      transition: all .18s; position: relative; background: white;
+    }
+    .rx-card:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(6,182,212,.12); }
+    .rx-card.active { border-color: var(--primary); background: #ecfeff; box-shadow: 0 2px 12px rgba(14,116,144,.18); }
+    .rx-card .rc-id { font-size: .72rem; font-weight: 700; color: var(--primary); letter-spacing: .04em; }
+    .rx-card .rc-name { font-weight: 700; font-size: .92rem; color: #111827; margin-top: 2px; }
+    .rx-card .rc-drugs { font-size: .78rem; color: #6b7280; margin-top: 3px; }
+    .rx-card .rc-doctor { font-size: .75rem; color: #0891b2; font-weight: 600; margin-top: 4px; }
+    .rc-badge-wrap { position: absolute; top: 10px; right: 10px; }
+
+    .sbadge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 12px; font-size: .7rem; font-weight: 600;
+    }
+    .sbadge-new      { background: #cffafe; color: #0e7490; }
+    .sbadge-waiting  { background: #fef9c3; color: #92400e; }
+    .sbadge-dispensed{ background: #dcfce7; color: #15803d; }
+
+    .new-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #0e7490;
+      display: inline-block; margin-right: 3px;
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    /* ── Detail panel ── */
+    .detail-panel { flex: 1; padding: 22px 28px; overflow-y: auto; }
+    .empty-state {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 100%; color: #94a3b8; text-align: center;
+    }
+    .empty-state i { font-size: 3rem; margin-bottom: 14px; opacity: .2; }
+
+    .pcard {
+      background: linear-gradient(135deg, #164e63, var(--primary));
+      color: white; border-radius: 14px; padding: 16px 20px; margin-bottom: 18px;
+    }
+    .pcard .pc-name { font-size: 1.15rem; font-weight: 700; }
+    .pcard .pc-meta { font-size: .82rem; opacity: .8; margin-top: 2px; }
+    .pcard .pc-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 12px; }
+    .pcard .pi-lbl { font-size: .7rem; opacity: .7; }
+    .pcard .pi-val { font-size: .88rem; font-weight: 600; margin-top: 1px; }
+
+    .rx-id-badge {
+      background: rgba(255,255,255,.2); padding: 4px 12px;
+      border-radius: 20px; font-size: .82rem; font-weight: 700; letter-spacing: .05em;
+    }
+
+    .sec-title {
+      font-size: .76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: #64748b; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sec-title::after { content:''; flex:1; height:1px; background:#e0f2fe; }
+
+    .drug-table { background: white; border-radius: 14px; border: 1.5px solid #e0f2fe; overflow: hidden; margin-bottom: 18px; }
+    .drug-table table { margin: 0; }
+    .drug-table th {
+      background: #ecfeff; color: var(--primary); font-weight: 700;
+      font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; padding: 10px 14px;
+    }
+    .drug-table td { padding: 10px 14px; font-size: .88rem; vertical-align: middle; }
+    .drug-table tbody tr:hover { background: #f0fdff; }
+    .drug-name { font-weight: 700; color: #0c4a6e; }
+    .drug-usage { font-size: .78rem; color: #6b7280; margin-top: 2px; }
+    .stock-ok  { color: #16a34a; font-weight: 700; font-size: .85rem; }
+    .stock-low { color: #d97706; font-weight: 700; font-size: .85rem; }
+    .stock-out { color: #dc2626; font-weight: 700; font-size: .85rem; }
+
+    .summary-box {
+      background: linear-gradient(135deg, #164e63, var(--primary));
+      color: white; border-radius: 14px; padding: 16px 20px; margin-bottom: 18px;
+    }
+    .sum-row { display:flex; justify-content:space-between; font-size:.88rem; padding:4px 0; border-bottom:1px solid rgba(255,255,255,.1); }
+    .sum-row:last-of-type { border:none; }
+    .sum-total { display:flex; justify-content:space-between; font-size:1.12rem; font-weight:700; border-top:1.5px solid rgba(255,255,255,.3); margin-top:8px; padding-top:10px; }
+
+    .method-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px; }
+    .method-btn {
+      border:2px solid #e0f2fe; border-radius:12px; padding:10px 8px;
+      cursor:pointer; text-align:center; transition:all .2s;
+      font-size:.84rem; font-weight:600; color:#374151; background:white;
+    }
+    .method-btn:hover { border-color:var(--primary); background:#ecfeff; }
+    .method-btn.selected { border-color:var(--primary); background:#ecfeff; color:var(--primary); }
+    .method-btn i { display:block; font-size:1.4rem; margin-bottom:5px; color:var(--primary); }
+
+    .cash-box {
+      display:none; background:#f0fdff; border-radius:12px;
+      padding:14px 16px; border:1.5px solid #a5f3fc; margin-bottom:14px;
+    }
+    .cash-box.show { display:block; }
+    .cash-box label { font-weight:600; font-size:.84rem; margin-bottom:5px; display:block; }
+    .cash-box input {
+      border:1.5px solid #a5f3fc; border-radius:8px; padding:8px 12px;
+      font-size:1rem; font-family:'Be Vietnam Pro',sans-serif;
+      width:100%; font-weight:700; color:var(--primary);
+    }
+    .cash-box input:focus { outline:none; border-color:var(--primary); }
+    .change-row {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-top:9px; padding:7px 12px; background:white;
+      border-radius:8px; border:1px solid #a5f3fc; font-size:.88rem;
+    }
+
+    .qr-box { display:none; text-align:center; background:#f0fdff; border-radius:12px; padding:16px; border:1.5px dashed #67e8f9; margin-bottom:14px; }
+    .qr-box.show { display:block; }
+    .qr-ph { width:140px; height:140px; margin:0 auto 10px; background:#cffafe; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#0891b2; }
+
+    .btn-dispense {
+      background: linear-gradient(135deg, #164e63, var(--primary));
+      color:white; border:none; border-radius:12px; padding:12px 28px;
+      font-family:'Be Vietnam Pro',sans-serif; font-size:.95rem; font-weight:700;
+      cursor:pointer; transition:opacity .18s;
+      display:flex; align-items:center; gap:8px;
+      box-shadow:0 4px 14px rgba(14,116,144,.3);
+    }
+    .btn-dispense:hover { opacity:.88; }
+
+    .success-banner {
+      display:none; background:#f0fdf4; border:1.5px solid #86efac;
+      border-radius:14px; padding:14px 18px; margin-bottom:18px;
+      align-items:center; gap:12px;
+    }
+    .success-banner.show { display:flex; }
+
+    .receipt-box { display:none; background:white; border:1.5px solid #e0f2fe; border-radius:14px; padding:20px; margin-bottom:18px; }
+    .receipt-box.show { display:block; }
+    .rcpt-header { text-align:center; border-bottom:1.5px dashed #e2e8f0; padding-bottom:10px; margin-bottom:10px; }
+    .rcpt-header h6 { font-weight:700; color:var(--primary); margin:4px 0; }
+    .rcpt-row { display:flex; justify-content:space-between; font-size:.84rem; padding:3px 0; color:#374151; }
+    .rcpt-row.total { font-weight:700; font-size:.92rem; color:var(--primary); border-top:1.5px dashed #e2e8f0; padding-top:8px; margin-top:4px; }
+    .rcpt-footer { text-align:center; margin-top:10px; padding-top:8px; border-top:1.5px dashed #e2e8f0; font-size:.75rem; color:#9ca3af; }
+
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-thumb { background:#a5f3fc; border-radius:4px; }
+
+    @media(max-width:768px){
+      .sidebar{width:100%;min-width:unset;}
+      .main-wrap{flex-direction:column;}
+      .detail-panel{padding:14px;}
+      .method-grid{grid-template-columns:1fr 1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="brand">
+    <span><i class="fas fa-pills me-2"></i> TRANG DƯỢC SĨ</span>
+    <small>Quản lý đơn thuốc – Bệnh viện Nội Khoa</small>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <span style="font-size:.85rem;opacity:.8;"><i class="fas fa-user-nurse me-1"></i> DS. Trần Thị Ánh</span>
+    <button class="notif-bell" title="Thông báo mới">
+      <i class="fas fa-bell"></i>
+      <span class="notif-dot" id="notifDot"></span>
+    </button>
+  </div>
+</div>
+
+<div class="main-wrap">
+
+  <!-- ── Sidebar ── -->
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <h6>
+        <i class="fas fa-inbox me-1"></i> Đơn thuốc từ bác sĩ
+        <span id="sideNewCount" style="background:#cffafe;color:#0e7490;border-radius:12px;padding:1px 8px;font-size:.7rem;margin-left:4px;"></span>
+      </h6>
+      <div class="search-wrap mb-2">
+        <i class="fas fa-search"></i>
+        <input type="text" id="rxSearchInput" placeholder="Nhập mã phiếu hoặc tên BN..."
+               oninput="searchRx(this.value)">
+      </div>
+      <div class="tab-filter">
+        <button class="active" onclick="filterRx('all',this)">Tất cả</button>
+        <button onclick="filterRx('new',this)"><span class="new-dot"></span>Mới</button>
+        <button onclick="filterRx('waiting',this)">Chờ cấp</button>
+        <button onclick="filterRx('dispensed',this)">Đã cấp</button>
+      </div>
+    </div>
+    <div class="rx-list" id="rxList"></div>
+  </div>
+
+  <!-- ── Detail panel ── -->
+  <div class="detail-panel">
+    <div class="empty-state" id="emptyState">
+      <i class="fas fa-prescription-bottle-alt"></i>
+      <p style="font-size:.95rem;font-weight:600;">Chọn đơn thuốc hoặc nhập mã phiếu</p>
+      <p style="font-size:.82rem;">Bệnh nhân cầm phiếu tới → nhập mã phiếu vào ô tìm kiếm bên trái</p>
+    </div>
+
+    <div id="detailContent" style="display:none;">
+
+      <!-- Banner thành công -->
+      <div class="success-banner" id="successBanner">
+        <i class="fas fa-check-circle" style="font-size:2rem;color:#16a34a;"></i>
+        <div>
+          <strong style="color:#15803d;display:block;font-size:.95rem;">Cấp thuốc & thanh toán thành công!</strong>
+          <span id="successMsg" style="font-size:.82rem;color:#6b7280;"></span>
+        </div>
+        <button class="ms-auto btn btn-sm btn-outline-success" onclick="toggleReceipt()">
+          <i class="fas fa-print me-1"></i> Phiếu lĩnh thuốc
+        </button>
+      </div>
+
+      <!-- Phiếu lĩnh thuốc -->
+      <div class="receipt-box" id="receiptBox">
+        <div class="rcpt-header">
+          <div style="font-size:.82rem;color:#6b7280;">BỆNH VIỆN NỘI KHOA</div>
+          <h6>PHIẾU LĨNH THUỐC</h6>
+          <small id="rcptTime"></small>
+        </div>
+        <div id="rcptBody"></div>
+        <div class="rcpt-footer">Lưu phiếu để đối chiếu nếu cần. Cảm ơn quý bệnh nhân!</div>
+      </div>
+
+      <!-- Thông tin bệnh nhân -->
+      <div class="pcard" id="pcardEl"></div>
+
+      <!-- Danh sách thuốc -->
+      <div class="sec-title"><i class="fas fa-pills"></i> Danh sách thuốc trong đơn</div>
+      <div class="drug-table">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Tên thuốc</th>
+              <th class="text-center">Số lượng</th>
+              <th>Tồn kho</th>
+              <th class="text-end">Đơn giá</th>
+              <th class="text-end">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody id="drugTableBody"></tbody>
+          <tfoot>
+            <tr style="background:#ecfeff;">
+              <td colspan="4" class="text-end" style="font-weight:700;font-size:.85rem;color:#374151;">Tổng cộng:</td>
+              <td class="text-end" style="font-weight:700;color:var(--primary);" id="drugTotal"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Tổng thanh toán -->
+      <div class="sec-title"><i class="fas fa-calculator"></i> Tổng thanh toán</div>
+      <div class="summary-box" id="summaryBoxEl"></div>
+
+      <!-- Phương thức -->
+      <div class="sec-title mt-3"><i class="fas fa-wallet"></i> Phương thức thanh toán</div>
+      <div class="method-grid">
+        <div class="method-btn selected" id="method_cash" onclick="selectMethod('cash')">
+          <i class="fas fa-money-bill-wave"></i>Tiền mặt
+        </div>
+        <div class="method-btn" id="method_transfer" onclick="selectMethod('transfer')">
+          <i class="fas fa-qrcode"></i>Chuyển khoản
+        </div>
+        <div class="method-btn" id="method_card" onclick="selectMethod('card')">
+          <i class="fas fa-credit-card"></i>Thẻ ngân hàng
+        </div>
+      </div>
+
+      <!-- Tiền mặt -->
+      <div class="cash-box show" id="cashBox">
+        <label><i class="fas fa-hand-holding-usd me-1"></i> Khách đưa (đồng)</label>
+        <input type="number" id="cashGiven" placeholder="Nhập số tiền..." step="1000" oninput="calcChange()">
+        <div class="change-row" id="changeRow" style="display:none;">
+          <span>Tiền thối lại</span>
+          <strong id="changeAmt" style="color:#16a34a;"></strong>
+        </div>
+      </div>
+
+      <!-- QR -->
+      <div class="qr-box" id="qrBox">
+        <div class="qr-ph"><i class="fas fa-qrcode" style="font-size:2.8rem;opacity:.5"></i></div>
+        <div style="font-size:.85rem;color:#374151;line-height:1.8;">
+          <strong>Bệnh viện Nội Khoa</strong><br>
+          STK: <strong>9988 7766 5544</strong> – Vietcombank<br>
+          Nội dung: <strong id="qrContent" style="color:var(--primary);"></strong>
+        </div>
+      </div>
+
+      <!-- Action -->
+      <div class="d-flex justify-content-between align-items-center mb-5" id="actionBar">
+        <button class="btn btn-outline-secondary" style="border-radius:10px;" onclick="resetPanelForm()">
+          <i class="fas fa-redo me-1"></i> Làm mới
+        </button>
+        <button class="btn-dispense" onclick="confirmDispense()">
+          <i class="fas fa-capsules"></i> Cấp thuốc & Thanh toán
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="api.js"></script>
+<script>
+const INVENTORY = [
+  { id:'D001', name:'Amoxicillin 500mg',     unit:'viên', stock:120, price:2500  },
+  { id:'D002', name:'Paracetamol 500mg',      unit:'viên', stock:340, price:1200  },
+  { id:'D003', name:'Metformin 850mg',        unit:'viên', stock:15,  price:3500  },
+  { id:'D004', name:'Atorvastatin 20mg',      unit:'viên', stock:80,  price:8500  },
+  { id:'D005', name:'Amlodipine 5mg',         unit:'viên', stock:0,   price:4200  },
+  { id:'D006', name:'Omeprazole 20mg',        unit:'viên', stock:200, price:2800  },
+  { id:'D007', name:'Vitamin C 500mg',        unit:'viên', stock:18,  price:1500  },
+  { id:'D008', name:'Cetirizine 10mg',        unit:'viên', stock:95,  price:3200  },
+];
+
+let PRESCRIPTIONS = [
+  {
+    id: 'RX-20260304-001',
+    patient: { name:'Nguyễn Văn A',   age:45, gender:'Nam', room:'Phòng 101', msbn:'BN-00101' },
+    doctor: 'BS. Trần Thị Bích', time: '08:45 hôm nay', status: 'new',
+    diagnosis: 'Viêm họng cấp, đau đầu',
+    drugs: [
+      { drugId:'D001', name:'Amoxicillin 500mg', qty:21, usage:'Uống 3 viên/ngày × 7 ngày, sau ăn' },
+      { drugId:'D002', name:'Paracetamol 500mg', qty:10, usage:'Uống 1–2 viên khi đau, cách 6 giờ'  },
+      { drugId:'D006', name:'Omeprazole 20mg',   qty:14, usage:'Uống 1 viên/ngày, trước ăn 30 phút' },
+    ],
+    discount: 0,
+  },
+  {
+    id: 'RX-20260304-002',
+    patient: { name:'Trần Thị Lan',   age:34, gender:'Nữ', room:'Phòng 102', msbn:'BN-00124' },
+    doctor: 'BS. Nguyễn Văn Hải', time: '09:20 hôm nay', status: 'new',
+    diagnosis: 'Đái tháo đường type 2',
+    drugs: [
+      { drugId:'D003', name:'Metformin 850mg',   qty:60, usage:'Uống 2 viên/ngày × 30 ngày, sau ăn' },
+      { drugId:'D004', name:'Atorvastatin 20mg', qty:30, usage:'Uống 1 viên/ngày, buổi tối'          },
+    ],
+    discount: 5,
+  },
+  {
+    id: 'RX-20260304-003',
+    patient: { name:'Lê Minh Hoàng',  age:52, gender:'Nam', room:'Phòng 103', msbn:'BN-00201' },
+    doctor: 'BS. Lê Thị Mai', time: '10:05 hôm nay', status: 'waiting',
+    diagnosis: 'Tăng huyết áp, dị ứng',
+    drugs: [
+      { drugId:'D005', name:'Amlodipine 5mg',  qty:30, usage:'Uống 1 viên/ngày, buổi sáng' },
+      { drugId:'D008', name:'Cetirizine 10mg', qty:10, usage:'Uống 1 viên/ngày, buổi tối'  },
+    ],
+    discount: 0,
+  },
+];
+
+let currentRxId    = null;
+let selectedMethod = 'cash';
+let rxFilter       = 'all';
+
+/* ── Helpers ── */
+function fmt(n) { return Number(n).toLocaleString('vi-VN') + ' đ'; }
+function calcRxTotal(rx) {
+  return rx.drugs.reduce((s,d) => {
+    const inv = INVENTORY.find(i => i.id === d.drugId);
+    return s + (inv ? inv.price * d.qty : 0);
+  }, 0);
+}
+function calcRxFinal(rx) {
+  const sub = calcRxTotal(rx);
+  return sub - Math.round(sub * rx.discount / 100);
+}
+function stockClass(stock) {
+  if (stock === 0) return 'stock-out';
+  if (stock <= 20) return 'stock-low';
+  return 'stock-ok';
+}
+function stockLabel(stock) {
+  if (stock === 0)  return '<i class="fas fa-times-circle me-1"></i>Hết hàng';
+  if (stock <= 20)  return `<i class="fas fa-exclamation-triangle me-1"></i>${stock} còn lại`;
+  return `<i class="fas fa-check-circle me-1"></i>${stock} còn`;
+}
+function canDispense(rx) {
+  return rx.drugs.every(d => {
+    const inv = INVENTORY.find(i => i.id === d.drugId);
+    return inv && inv.stock >= d.qty;
+  });
+}
+
+/* ── Sidebar ── */
+function renderSidebar(query='', filter='all') {
+  const list = document.getElementById('rxList');
+  list.innerHTML = '';
+
+  const items = PRESCRIPTIONS.filter(r => {
+    const matchFilter = filter === 'all' || r.status === filter;
+    const q = query.trim().toLowerCase();
+    const matchQ = !q || r.id.toLowerCase().includes(q) || r.patient.name.toLowerCase().includes(q);
+    return matchFilter && matchQ;
+  });
+
+  if (!items.length) {
+    list.innerHTML = `<div class="text-center text-muted py-4" style="font-size:.85rem;">
+      <i class="fas fa-search d-block mb-2" style="font-size:1.5rem;opacity:.3"></i>Không tìm thấy đơn thuốc</div>`;
+    return;
+  }
+
+  items.forEach(r => {
+    const div = document.createElement('div');
+    div.className = 'rx-card' + (r.id === currentRxId ? ' active' : '');
+    div.onclick = () => openRx(r.id);
+
+    const badge = {
+      new:       `<span class="sbadge sbadge-new"><span class="new-dot"></span>Mới</span>`,
+      waiting:   `<span class="sbadge sbadge-waiting"><i class="fas fa-clock" style="font-size:.6rem"></i> Chờ cấp</span>`,
+      dispensed: `<span class="sbadge sbadge-dispensed"><i class="fas fa-check" style="font-size:.6rem"></i> Đã cấp</span>`,
+    }[r.status];
+
+    const hasOutOfStock = r.drugs.some(d => {
+      const inv = INVENTORY.find(i => i.id === d.drugId);
+      return !inv || inv.stock < d.qty;
+    });
+    const warnTag = hasOutOfStock && r.status !== 'dispensed'
+      ? `<span style="background:#fee2e2;color:#dc2626;font-size:.67rem;font-weight:700;padding:1px 5px;border-radius:6px;margin-left:4px;">Thiếu thuốc</span>` : '';
+
+    div.innerHTML = `
+      <div class="rc-badge-wrap">${badge}</div>
+      <div class="rc-id"><i class="fas fa-barcode me-1"></i>${r.id}</div>
+      <div class="rc-name">${r.patient.name}${warnTag}</div>
+      <div class="rc-drugs"><i class="fas fa-pills me-1" style="font-size:.68rem"></i>${r.drugs.map(d=>d.name).join(', ')}</div>
+      <div class="rc-doctor"><i class="fas fa-user-md me-1"></i>${r.doctor} · ${r.time}</div>`;
+    list.appendChild(div);
+  });
+
+  const newCount = PRESCRIPTIONS.filter(r => r.status === 'new').length;
+  document.getElementById('sideNewCount').textContent = newCount ? newCount + ' mới' : '';
+  document.getElementById('notifDot').style.display   = newCount ? 'block' : 'none';
+}
+
+function filterRx(mode, btn) {
+  rxFilter = mode;
+  document.querySelectorAll('.tab-filter button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSidebar(document.getElementById('rxSearchInput').value, mode);
+}
+
+function searchRx(val) {
+  renderSidebar(val, rxFilter);
+  const exact = PRESCRIPTIONS.find(r => r.id.toLowerCase() === val.trim().toLowerCase());
+  if (exact) openRx(exact.id);
+}
+
+/* ── Mở đơn thuốc ── */
+function openRx(id) {
+  currentRxId    = id;
+  selectedMethod = 'cash';
+  renderSidebar(document.getElementById('rxSearchInput').value, rxFilter);
+
+  const rx = PRESCRIPTIONS.find(x => x.id === id);
+  document.getElementById('emptyState').style.display    = 'none';
+  document.getElementById('detailContent').style.display = 'block';
+  document.getElementById('successBanner').classList.remove('show');
+  document.getElementById('receiptBox').classList.remove('show');
+  document.getElementById('actionBar').style.display = rx.status === 'dispensed' ? 'none' : 'flex';
+
+  document.getElementById('pcardEl').innerHTML = `
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <div>
+        <div class="pc-name"><i class="fas fa-user-circle me-2"></i>${rx.patient.name}</div>
+        <div class="pc-meta">${rx.patient.gender} · ${rx.patient.age} tuổi · MS: ${rx.patient.msbn}</div>
+      </div>
+      <span class="rx-id-badge"><i class="fas fa-barcode me-1"></i>${rx.id}</span>
+    </div>
+    <div class="pc-grid">
+      <div><div class="pi-lbl">Bác sĩ kê đơn</div><div class="pi-val">${rx.doctor}</div></div>
+      <div><div class="pi-lbl">Phòng khám</div><div class="pi-val">${rx.patient.room}</div></div>
+      <div><div class="pi-lbl">Chẩn đoán</div><div class="pi-val">${rx.diagnosis}</div></div>
+    </div>`;
+
+  document.getElementById('drugTableBody').innerHTML = rx.drugs.map(d => {
+    const inv   = INVENTORY.find(i => i.id === d.drugId);
+    const price = inv ? inv.price : 0;
+    const stock = inv ? inv.stock : 0;
+    const enough = stock >= d.qty;
+    return `<tr>
+      <td>
+        <div class="drug-name">${d.name}</div>
+        <div class="drug-usage"><i class="fas fa-info-circle me-1" style="font-size:.68rem"></i>${d.usage}</div>
+      </td>
+      <td class="text-center" style="font-weight:700;">${d.qty}</td>
+      <td>
+        <span class="${stockClass(stock)}">${stockLabel(stock)}</span>
+        ${!enough ? `<div style="font-size:.72rem;color:#dc2626;margin-top:2px;">⚠ Thiếu ${d.qty - stock}</div>` : ''}
+      </td>
+      <td class="text-end">${fmt(price)}</td>
+      <td class="text-end" style="font-weight:700;color:var(--primary);">${fmt(price * d.qty)}</td>
+    </tr>`;
+  }).join('');
+
+  const sub  = calcRxTotal(rx);
+  const disc = Math.round(sub * rx.discount / 100);
+  const final = sub - disc;
+  document.getElementById('drugTotal').textContent = fmt(sub);
+  document.getElementById('summaryBoxEl').innerHTML = `
+    <div class="sum-row"><span>Tổng tiền thuốc</span><span>${fmt(sub)}</span></div>
+    ${rx.discount > 0 ? `<div class="sum-row"><span>Giảm giá BHYT (${rx.discount}%)</span><span style="color:#86efac;">– ${fmt(disc)}</span></div>` : ''}
+    <div class="sum-row"><span>Thuế VAT (0%)</span><span>0 đ</span></div>
+    <div class="sum-total"><span>💊 Tổng thanh toán</span><span>${fmt(final)}</span></div>`;
+
+  selectMethod('cash');
+  document.getElementById('cashGiven').value = '';
+  document.getElementById('changeRow').style.display = 'none';
+  document.getElementById('qrContent').textContent = `THUOC-${rx.patient.msbn}-${rx.id.slice(-3)}`;
+
+  if (rx.status === 'dispensed') {
+    document.getElementById('successBanner').classList.add('show');
+    document.getElementById('successMsg').textContent = 'Đơn thuốc này đã được cấp phát và thanh toán trước đó.';
+  }
+  if (rx.status === 'new') {
+    rx.status = 'waiting';
+    renderSidebar(document.getElementById('rxSearchInput').value, rxFilter);
+  }
+}
+
+/* ── Payment method ── */
+function selectMethod(m) {
+  selectedMethod = m;
+  ['cash','transfer','card'].forEach(k => {
+    document.getElementById('method_'+k).classList.toggle('selected', k === m);
+  });
+  document.getElementById('cashBox').classList.toggle('show', m === 'cash');
+  document.getElementById('qrBox').classList.toggle('show', m === 'transfer');
+  if (m !== 'cash') document.getElementById('changeRow').style.display = 'none';
+}
+
+function calcChange() {
+  const rx    = PRESCRIPTIONS.find(x => x.id === currentRxId);
+  const final = calcRxFinal(rx);
+  const given = parseInt(document.getElementById('cashGiven').value) || 0;
+  const row   = document.getElementById('changeRow');
+  if (given > 0) {
+    row.style.display = 'flex';
+    const change = given - final;
+    document.getElementById('changeAmt').innerHTML = change >= 0
+      ? fmt(change)
+      : `<span style="color:#dc2626;">Thiếu ${fmt(Math.abs(change))}</span>`;
+  } else {
+    row.style.display = 'none';
+  }
+}
+
+/* ── Xác nhận cấp thuốc ── */
+function confirmDispense() {
+  const rx = PRESCRIPTIONS.find(x => x.id === currentRxId);
+  if (!canDispense(rx)) { alert('Một số thuốc trong đơn không đủ tồn kho!'); return; }
+  if (selectedMethod === 'cash') {
+    const given = parseInt(document.getElementById('cashGiven').value) || 0;
+    if (given < calcRxFinal(rx)) { alert('Số tiền khách đưa chưa đủ!'); return; }
+  }
+
+  rx.drugs.forEach(d => {
+    const inv = INVENTORY.find(i => i.id === d.drugId);
+    if (inv) inv.stock -= d.qty;
+  });
+
+  rx.status = 'dispensed';
+  renderSidebar(document.getElementById('rxSearchInput').value, rxFilter);
+
+  const now = new Date().toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' });
+  const methodLabel = { cash:'Tiền mặt', transfer:'Chuyển khoản', card:'Thẻ ngân hàng' }[selectedMethod];
+
+  document.getElementById('successMsg').textContent =
+    `${rx.patient.name} · ${fmt(calcRxFinal(rx))} · ${methodLabel} · ${now}`;
+  document.getElementById('successBanner').classList.add('show');
+  document.getElementById('actionBar').style.display = 'none';
+  document.getElementById('successBanner').scrollIntoView({ behavior:'smooth', block:'start' });
+  buildReceipt(rx, now, methodLabel);
+}
+
+function buildReceipt(rx, time, method) {
+  document.getElementById('rcptTime').textContent = time;
+  const rows = rx.drugs.map(d => {
+    const inv = INVENTORY.find(i => i.id === d.drugId);
+    return `<div class="rcpt-row"><span>${d.name} × ${d.qty}</span><span>${fmt((inv?.price||0)*d.qty)}</span></div>`;
+  }).join('');
+  const sub   = calcRxTotal(rx);
+  const disc  = Math.round(sub * rx.discount / 100);
+  const final = sub - disc;
+  document.getElementById('rcptBody').innerHTML = `
+    <div class="rcpt-row" style="font-size:.78rem;color:#6b7280;margin-bottom:6px;">
+      <span>BN: <strong>${rx.patient.name}</strong> (${rx.patient.msbn})</span>
+      <span>${rx.id}</span>
+    </div>
+    <div class="rcpt-row" style="font-size:.78rem;color:#6b7280;margin-bottom:6px;">
+      <span>Chẩn đoán: ${rx.diagnosis}</span>
+    </div>
+    ${rows}
+    ${rx.discount > 0 ? `<div class="rcpt-row" style="color:#16a34a;"><span>Giảm giá ${rx.discount}%</span><span>– ${fmt(disc)}</span></div>` : ''}
+    <div class="rcpt-row total"><span>TỔNG THANH TOÁN</span><span>${fmt(final)}</span></div>
+    <div class="rcpt-row" style="font-size:.78rem;color:#6b7280;"><span>Hình thức</span><span>${method}</span></div>`;
+}
+
+function toggleReceipt() {
+  const box = document.getElementById('receiptBox');
+  box.classList.toggle('show');
+  if (box.classList.contains('show')) box.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function resetPanelForm() {
+  selectMethod('cash');
+  document.getElementById('cashGiven').value = '';
+  document.getElementById('changeRow').style.display = 'none';
+  document.getElementById('successBanner').classList.remove('show');
+  document.getElementById('receiptBox').classList.remove('show');
+}
+
+renderSidebar('', 'all');
+</script>
+</body>
+</html>

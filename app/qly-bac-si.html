@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Bác sĩ - Nội Khoa</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root { --primary: #455A64; }
+    body { background: #f8fafc; font-family: 'Segoe UI', sans-serif; }
+
+    .header-page {
+      background: linear-gradient(135deg, var(--primary), #1b554e);
+      color: white;
+      padding: 15px 25px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+    }
+
+    .table th { background: #ecfdf5; color: var(--primary); font-weight: 600; }
+    .table td { vertical-align: middle; }
+
+    .btn-teal { background: var(--primary); color: white; border: none; }
+    .btn-teal:hover { background: #0f766e; color: white; }
+
+    .modal-header { background: var(--primary); color: white; }
+    .form-label { font-weight: 500; }
+    .action-btn { font-size: 0.9rem; }
+
+    .filter-bar { background: white; border-radius: 10px; padding: 15px 20px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+
+    .badge-chuyenkhoa { background: #d1fae5; color: #065f46; font-weight: 600; border-radius: 20px; padding: 4px 10px; font-size: 0.78rem; }
+    .badge-trangthai-active { background: #dcfce7; color: #166534; font-weight: 600; border-radius: 20px; padding: 4px 10px; font-size: 0.78rem; }
+    .badge-trangthai-nghi { background: #fee2e2; color: #991b1b; font-weight: 600; border-radius: 20px; padding: 4px 10px; font-size: 0.78rem; }
+
+    .avatar-bs {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #1b554e);
+      color: white; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.95rem; margin-right: 10px;
+    }
+
+    .stat-card {
+      background: white; border-radius: 12px; padding: 18px 22px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.07); border-left: 4px solid var(--primary);
+      margin-bottom: 20px;
+    }
+    .stat-card .number { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+    .stat-card .label { color: #6b7280; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="header-page d-flex justify-content-between align-items-center">
+    <div>
+      <h4 class="mb-0"><i class="fas fa-user-md me-2"></i> QUẢN LÝ BÁC SĨ</h4>
+      <small>Nội Khoa - Hệ thống Quản lý Bệnh viện</small>
+    </div>
+    <button onclick="showModalAdd()" class="btn btn-light btn-lg shadow-sm">
+      <i class="fas fa-plus me-2"></i> Thêm bác sĩ
+    </button>
+  </div>
+
+  <!-- Thống kê nhanh -->
+  <div class="row g-3 mb-2">
+    <div class="col-6 col-md-3">
+      <div class="stat-card">
+        <div class="number" id="statTong">0</div>
+        <div class="label"><i class="fas fa-users me-1"></i> Tổng bác sĩ</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-left-color:#16a34a">
+        <div class="number" id="statDangLam" style="color:#16a34a">0</div>
+        <div class="label"><i class="fas fa-circle-check me-1"></i> Đang làm việc</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-left-color:#2563eb">
+        <div class="number" id="statCK" style="color:#2563eb">0</div>
+        <div class="label"><i class="fas fa-stethoscope me-1"></i> Chuyên khoa</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card" style="border-left-color:#dc2626">
+        <div class="number" id="statNghi" style="color:#dc2626">0</div>
+        <div class="label"><i class="fas fa-circle-pause me-1"></i> Nghỉ / Tạm vắng</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh lọc + tìm kiếm -->
+  <div class="filter-bar d-flex flex-wrap gap-2 align-items-center">
+    <div class="flex-grow-1">
+      <input type="text" id="searchInput" class="form-control" placeholder="🔍  Tìm theo tên, mã bác sĩ, SĐT..." oninput="renderTable()">
+    </div>
+    <select class="form-select" style="width:180px" id="filterCK" onchange="renderTable()">
+      <option value="">Tất cả chuyên khoa</option>
+      <option value="Nội tổng quát">Nội tổng quát</option>
+      <option value="Tim mạch">Tim mạch</option>
+      <option value="Tiêu hóa">Tiêu hóa</option>
+      <option value="Hô hấp">Hô hấp</option>
+      <option value="Thận - Tiết niệu">Thận - Tiết niệu</option>
+      <option value="Nội tiết">Nội tiết</option>
+      <option value="Thần kinh">Thần kinh</option>
+    </select>
+    <select class="form-select" style="width:160px" id="filterTT" onchange="renderTable()">
+      <option value="">Tất cả trạng thái</option>
+      <option value="Đang làm việc">Đang làm việc</option>
+      <option value="Nghỉ phép">Nghỉ phép</option>
+      <option value="Tạm vắng">Tạm vắng</option>
+    </select>
+  </div>
+
+  <!-- Bảng danh sách -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0" id="tableBacSi">
+        <thead>
+          <tr>
+            <th width="5%">STT</th>
+            <th width="10%">Mã BS</th>
+            <th>Họ tên bác sĩ</th>
+            <th>Chuyên khoa</th>
+            <th width="12%">Học hàm/vị</th>
+            <th width="13%">SĐT</th>
+            <th width="13%">Phòng làm việc</th>
+            <th width="13%">Trạng thái</th>
+            <th width="10%" class="text-center">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyBacSi"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal Thêm / Sửa bác sĩ -->
+<div class="modal fade" id="modalBacSi" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Thêm bác sĩ mới</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formBacSi">
+          <input type="hidden" id="editIndex">
+
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">Mã bác sĩ <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="maBacSi" placeholder="VD: BS001" required>
+            </div>
+            <div class="col-md-8 mb-3">
+              <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="tenBacSi" placeholder="Nguyễn Văn A" required>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Chuyên khoa <span class="text-danger">*</span></label>
+              <select class="form-select" id="chuyenKhoa" required>
+                <option value="">Chọn chuyên khoa</option>
+                <option value="Nội tổng quát">Nội tổng quát</option>
+                <option value="Tim mạch">Tim mạch</option>
+                <option value="Tiêu hóa">Tiêu hóa</option>
+                <option value="Hô hấp">Hô hấp</option>
+                <option value="Thận - Tiết niệu">Thận - Tiết niệu</option>
+                <option value="Nội tiết">Nội tiết</option>
+                <option value="Thần kinh">Thần kinh</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Học hàm / Học vị</label>
+              <select class="form-select" id="hocHam">
+                <option value="BS.">BS.</option>
+                <option value="ThS. BS.">ThS. BS.</option>
+                <option value="TS. BS.">TS. BS.</option>
+                <option value="PGS. TS.">PGS. TS.</option>
+                <option value="GS. TS.">GS. TS.</option>
+                <option value="BSCK I">BSCK I</option>
+                <option value="BSCK II">BSCK II</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Số điện thoại <span class="text-danger">*</span></label>
+              <input type="tel" class="form-control" id="sdt" placeholder="0901234567" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" id="email" placeholder="bacsi@benhvien.vn">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Phòng làm việc</label>
+              <select class="form-select" id="phongLamViec">
+                <option value="">Chọn phòng</option>
+                <option value="Phòng 101">Phòng 101</option>
+                <option value="Phòng 102">Phòng 102</option>
+                <option value="Phòng 103">Phòng 103</option>
+                <option value="Phòng 201">Phòng 201</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Ca làm việc</label>
+              <select class="form-select" id="caLam">
+                <option value="Sáng (7:00 - 11:30)">Sáng (7:00 - 11:30)</option>
+                <option value="Chiều (13:00 - 17:00)">Chiều (13:00 - 17:00)</option>
+                <option value="Cả ngày">Cả ngày</option>
+                <option value="Theo lịch">Theo lịch</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Ngày vào làm</label>
+              <input type="date" class="form-control" id="ngayVaoLam">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Trạng thái</label>
+              <select class="form-select" id="trangThai">
+                <option value="Đang làm việc">Đang làm việc</option>
+                <option value="Nghỉ phép">Nghỉ phép</option>
+                <option value="Tạm vắng">Tạm vắng</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Ghi chú</label>
+            <textarea class="form-control" id="ghiChu" rows="2" placeholder="Thông tin bổ sung..."></textarea>
+          </div>
+
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" onclick="saveBacSi()" class="btn btn-teal">
+          <i class="fas fa-save me-1"></i> Lưu thông tin
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal xem chi tiết -->
+<div class="modal fade" id="modalChiTiet" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-id-card me-2"></i>Thông tin bác sĩ</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="chiTietBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="api.js"></script>
+<script>
+
+// Dữ liệu từ API
+let danhSachBS = [];
+let currentEditingId = null;
+
+// Load dữ liệu từ API
+async function loadDoctors() {
+  try {
+    Utils.showLoading();
+    danhSachBS = await API.Doctor.getAll();
+    renderTable();
+  } catch (error) {
+    console.error('Lỗi load bác sĩ:', error);
+    Utils.showAlert('Lỗi tải dữ liệu bác sĩ', 'danger');
+  } finally {
+    Utils.hideLoading();
+  }
+}
+  { id:1, ma:"BS001", ten:"Trần Thị Bích", hocHam:"BSCK II", chuyenKhoa:"Tim mạch", sdt:"0901234567", email:"bich.tran@bv.vn", phong:"Phòng 101", caLam:"Sáng (7:00 - 11:30)", ngayVaoLam:"2018-05-10", trangThai:"Đang làm việc", ghiChu:"Trưởng khoa Tim mạch" },
+  { id:2, ma:"BS002", ten:"Nguyễn Văn Hải", hocHam:"TS. BS.", chuyenKhoa:"Tiêu hóa", sdt:"0912345678", email:"hai.nguyen@bv.vn", phong:"Phòng 102", caLam:"Cả ngày", ngayVaoLam:"2015-03-01", trangThai:"Đang làm việc", ghiChu:"" },
+  { id:3, ma:"BS003", ten:"Lê Thị Mai", hocHam:"ThS. BS.", chuyenKhoa:"Hô hấp", sdt:"0923456789", email:"mai.le@bv.vn", phong:"Phòng 103", caLam:"Chiều (13:00 - 17:00)", ngayVaoLam:"2020-08-15", trangThai:"Đang làm việc", ghiChu:"" },
+  { id:4, ma:"BS004", ten:"Phạm Minh Quân", hocHam:"BSCK I", chuyenKhoa:"Nội tiết", sdt:"0934567890", email:"quan.pham@bv.vn", phong:"Phòng 201", caLam:"Sáng (7:00 - 11:30)", ngayVaoLam:"2019-11-20", trangThai:"Nghỉ phép", ghiChu:"Nghỉ phép đến 15/03/2026" },
+  { id:5, ma:"BS005", ten:"Hoàng Anh Tú", hocHam:"PGS. TS.", chuyenKhoa:"Thần kinh", sdt:"0945678901", email:"tu.hoang@bv.vn", phong:"Phòng 102", caLam:"Theo lịch", ngayVaoLam:"2012-06-01", trangThai:"Đang làm việc", ghiChu:"Phó trưởng khoa" },
+];
+
+function getInitials(name) {
+  const parts = name.trim().split(' ');
+  return parts.length >= 2 ? (parts[parts.length-2][0] + parts[parts.length-1][0]).toUpperCase() : parts[0][0].toUpperCase();
+}
+
+function badgeTT(tt) {
+  if(tt === 'Đang làm việc') return `<span class="badge-trangthai-active"><i class="fas fa-circle me-1" style="font-size:.6rem"></i>${tt}</span>`;
+  return `<span class="badge-trangthai-nghi"><i class="fas fa-circle me-1" style="font-size:.6rem"></i>${tt}</span>`;
+}
+
+function renderTable() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const filterCK = document.getElementById('filterCK').value;
+  const filterTT = document.getElementById('filterTT').value;
+
+  let filtered = danhSachBS.filter(bs => {
+    const matchSearch = !search || bs.ma.toLowerCase().includes(search) || bs.ten.toLowerCase().includes(search) || bs.sdt.includes(search);
+    const matchCK = !filterCK || bs.chuyenKhoa === filterCK;
+    const matchTT = !filterTT || bs.trangThai === filterTT;
+    return matchSearch && matchCK && matchTT;
+  });
+
+  const tbody = document.getElementById('tbodyBacSi');
+  tbody.innerHTML = '';
+
+  filtered.forEach((bs, index) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td><code style="background:#ecfdf5;color:#065f46;padding:2px 7px;border-radius:6px;font-size:.85rem">${bs.ma}</code></td>
+      <td>
+        <div class="d-flex align-items-center">
+          <div class="avatar-bs">${getInitials(bs.ten)}</div>
+          <div>
+            <strong>${bs.hocHam} ${bs.ten}</strong><br>
+            <small class="text-muted">${bs.email || ''}</small>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge-chuyenkhoa">${bs.chuyenKhoa}</span></td>
+      <td><small>${bs.hocHam}</small></td>
+      <td><i class="fas fa-phone me-1 text-muted" style="font-size:.8rem"></i>${bs.sdt}</td>
+      <td><span class="badge bg-info">${bs.phong || '—'}</span> <small class="text-muted d-block">${bs.caLam}</small></td>
+      <td>${badgeTT(bs.trangThai)}</td>
+      <td class="text-center">
+        <button onclick="viewChiTiet(${danhSachBS.indexOf(bs)})" class="btn btn-info btn-sm action-btn me-1" title="Xem chi tiết">
+          <i class="fas fa-eye"></i>
+        </button>
+        <button onclick="editBS(${danhSachBS.indexOf(bs)})" class="btn btn-warning btn-sm action-btn me-1" title="Sửa">
+          <i class="fas fa-edit"></i>
+        </button>
+        <button onclick="xoaBS(${danhSachBS.indexOf(bs)})" class="btn btn-danger btn-sm action-btn" title="Xóa">
+          <i class="fas fa-trash"></i>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('statTong').textContent = danhSachBS.length;
+  document.getElementById('statDangLam').textContent = danhSachBS.filter(b => b.trangThai === 'Đang làm việc').length;
+  document.getElementById('statNghi').textContent = danhSachBS.filter(b => b.trangThai !== 'Đang làm việc').length;
+  const cks = new Set(danhSachBS.map(b => b.chuyenKhoa));
+  document.getElementById('statCK').textContent = cks.size;
+}
+
+function showModalAdd() {
+  document.getElementById('modalTitle').textContent = 'Thêm bác sĩ mới';
+  document.getElementById('formBacSi').reset();
+  document.getElementById('editIndex').value = '';
+  new bootstrap.Modal(document.getElementById('modalBacSi')).show();
+}
+
+function saveBacSi() {
+  const index = document.getElementById('editIndex').value;
+  const ma = document.getElementById('maBacSi').value.trim();
+  const ten = document.getElementById('tenBacSi').value.trim();
+  const hocHam = document.getElementById('hocHam').value;
+  const chuyenKhoa = document.getElementById('chuyenKhoa').value;
+  const sdt = document.getElementById('sdt').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phong = document.getElementById('phongLamViec').value;
+  const caLam = document.getElementById('caLam').value;
+  const ngayVaoLam = document.getElementById('ngayVaoLam').value;
+  const trangThai = document.getElementById('trangThai').value;
+  const ghiChu = document.getElementById('ghiChu').value.trim();
+
+  if (!ma || !ten || !chuyenKhoa || !sdt) {
+    alert('Vui lòng điền đầy đủ thông tin bắt buộc (*)!');
+    return;
+  }
+
+  // Kiểm tra trùng mã khi thêm mới
+  if (index === '') {
+    const trung = danhSachBS.find(b => b.ma.toLowerCase() === ma.toLowerCase());
+    if (trung) { alert('Mã bác sĩ đã tồn tại!'); return; }
+  }
+
+  const record = { id: Date.now(), ma, ten, hocHam, chuyenKhoa, sdt, email, phong, caLam, ngayVaoLam, trangThai, ghiChu };
+
+  if (index === '') {
+    danhSachBS.push(record);
+  } else {
+    danhSachBS[parseInt(index)] = { ...danhSachBS[parseInt(index)], ...record };
+  }
+
+  renderTable();
+  bootstrap.Modal.getInstance(document.getElementById('modalBacSi')).hide();
+}
+
+function editBS(index) {
+  const bs = danhSachBS[index];
+  document.getElementById('modalTitle').textContent = 'Sửa thông tin bác sĩ';
+  document.getElementById('editIndex').value = index;
+  document.getElementById('maBacSi').value = bs.ma;
+  document.getElementById('tenBacSi').value = bs.ten;
+  document.getElementById('hocHam').value = bs.hocHam;
+  document.getElementById('chuyenKhoa').value = bs.chuyenKhoa;
+  document.getElementById('sdt').value = bs.sdt;
+  document.getElementById('email').value = bs.email || '';
+  document.getElementById('phongLamViec').value = bs.phong || '';
+  document.getElementById('caLam').value = bs.caLam;
+  document.getElementById('ngayVaoLam').value = bs.ngayVaoLam || '';
+  document.getElementById('trangThai').value = bs.trangThai;
+  document.getElementById('ghiChu').value = bs.ghiChu || '';
+  new bootstrap.Modal(document.getElementById('modalBacSi')).show();
+}
+
+function xoaBS(index) {
+  if (confirm(`Bạn có chắc muốn xóa bác sĩ "${danhSachBS[index].hocHam} ${danhSachBS[index].ten}" không?`)) {
+    danhSachBS.splice(index, 1);
+    renderTable();
+  }
+}
+
+function viewChiTiet(index) {
+  const bs = danhSachBS[index];
+  document.getElementById('chiTietBody').innerHTML = `
+    <div class="text-center mb-3">
+      <div class="avatar-bs mx-auto mb-2" style="width:60px;height:60px;font-size:1.4rem">${getInitials(bs.ten)}</div>
+      <h5 class="mb-0">${bs.hocHam} ${bs.ten}</h5>
+      <span class="badge-chuyenkhoa">${bs.chuyenKhoa}</span>
+    </div>
+    <hr>
+    <div class="row g-2">
+      <div class="col-6"><small class="text-muted">Mã bác sĩ</small><div><code style="background:#ecfdf5;color:#065f46;padding:2px 7px;border-radius:6px">${bs.ma}</code></div></div>
+      <div class="col-6"><small class="text-muted">Trạng thái</small><div>${badgeTT(bs.trangThai)}</div></div>
+      <div class="col-6 mt-2"><small class="text-muted">Số điện thoại</small><div><strong>${bs.sdt}</strong></div></div>
+      <div class="col-6 mt-2"><small class="text-muted">Email</small><div>${bs.email || '—'}</div></div>
+      <div class="col-6 mt-2"><small class="text-muted">Phòng làm việc</small><div>${bs.phong || '—'}</div></div>
+      <div class="col-6 mt-2"><small class="text-muted">Ca làm việc</small><div>${bs.caLam}</div></div>
+      <div class="col-6 mt-2"><small class="text-muted">Ngày vào làm</small><div>${bs.ngayVaoLam ? new Date(bs.ngayVaoLam).toLocaleDateString('vi-VN') : '—'}</div></div>
+      <div class="col-6 mt-2"><small class="text-muted">Học hàm / Học vị</small><div>${bs.hocHam}</div></div>
+      ${bs.ghiChu ? `<div class="col-12 mt-2"><small class="text-muted">Ghi chú</small><div class="text-muted fst-italic">${bs.ghiChu}</div></div>` : ''}
+    </div>
+  `;
+  new bootstrap.Modal(document.getElementById('modalChiTiet')).show();
+}
+
+window.onload = () => renderTable();
+</script>
+</body>
+</html>

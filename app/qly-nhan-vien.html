@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý nhân viên - MediFlow Admin</title>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
+  
+  <!-- Design System -->
+  <link rel="stylesheet" href="../assets/css/design-system.css">
+  
+  <style>
+    /* ===== LAYOUT ===== */
+    .app-container { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; margin-left: 260px; padding: 24px; padding-top: 94px; background: var(--neutral-grey); min-height: 100vh; }
+
+    /* ===== HEADER ===== */
+    .header { position: fixed; top: 0; left: 260px; right: 0; height: 70px; background: linear-gradient(135deg, var(--primary-navy) 0%, #243d5f 100%); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,.15); }
+    .header-title { color: white; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
+    .header-right { display: flex; align-items: center; gap: 20px; }
+    .header-btn { width: 42px; height: 42px; border-radius: var(--radius-md); background: rgba(255,255,255,.1); border: none; color: rgba(255,255,255,.8); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all var(--transition-base); }
+    .header-btn:hover { background: rgba(255,255,255,.2); color: white; }
+    .user-dropdown { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 6px; background: rgba(255,255,255,.1); border-radius: var(--radius-full); cursor: pointer; }
+    .user-dropdown .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-teal), var(--primary-teal-dark)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px; }
+    .user-dropdown .user-info { color: white; }
+    .user-dropdown .user-name { font-weight: 600; font-size: 14px; }
+    .user-dropdown .user-role { font-size: 11px; opacity: 0.7; }
+
+    /* ===== PAGE HEADER ===== */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; animation: fadeInUp 0.5s ease; }
+    .page-header h1 { font-size: 1.75rem; margin-bottom: 4px; }
+    .page-header .subtitle { color: var(--neutral-text-light); font-size: 14px; }
+    .page-actions { display: flex; gap: 12px; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar { width: 260px; height: 100vh; background: white; box-shadow: 3px 0 20px rgba(26,46,74,.08); position: fixed; left: 0; top: 0; z-index: var(--z-fixed); overflow-y: auto; }
+    .sidebar-header { padding: 20px 24px; border-bottom: 1px solid var(--neutral-grey-dark); }
+    .sidebar-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .sidebar-brand img { height: 36px; }
+    .sidebar-brand span { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--primary-navy); }
+    .sidebar-brand em { font-style: normal; color: var(--primary-teal); }
+    .sidebar-nav { padding: 16px 12px; }
+    .sidebar-section-title { padding: 8px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--neutral-text-light); }
+    .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--neutral-text); border-radius: var(--radius-md); transition: all var(--transition-fast); font-weight: 500; font-size: 14px; cursor: pointer; text-decoration: none; }
+    .sidebar-link:hover { background: var(--neutral-grey); color: var(--primary-teal); }
+    .sidebar-link.active { background: linear-gradient(135deg, var(--primary-teal), var(--primary-teal-dark)); color: white; box-shadow: 0 4px 14px rgba(26,188,156,.35); }
+    .sidebar-link i { width: 20px; text-align: center; }
+
+    /* ===== CARDS ===== */
+    .card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .card-header { padding: 20px 24px; border-bottom: 1px solid var(--neutral-grey-dark); display: flex; align-items: center; justify-content: space-between; }
+    .card-header h3 { font-size: 1.1rem; font-family: var(--font-display); }
+    .card-body { padding: 20px 24px; }
+
+    /* ===== SEARCH BAR ===== */
+    .search-bar { display: flex; gap: 12px; margin-bottom: 20px; }
+    .search-input { flex: 1; padding: 12px 16px; padding-left: 44px; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md); font-size: 14px; background: #f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E") no-repeat 16px center; transition: all 0.2s; }
+    .search-input:focus { outline: none; border-color: var(--primary-teal); box-shadow: 0 0 0 3px rgba(26,188,156,.1); }
+    .filter-select { padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md); font-size: 14px; min-width: 160px; cursor: pointer; }
+
+    /* ===== TABLE ===== */
+    .table-container { overflow-x: auto; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th { background: var(--neutral-grey); color: var(--primary-navy); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; padding: 14px 16px; text-align: left; white-space: nowrap; }
+    .table td { padding: 14px 16px; border-bottom: 1px solid var(--neutral-grey-dark); font-size: 14px; vertical-align: middle; }
+    .table tbody tr { transition: background var(--transition-fast); }
+    .table tbody tr:hover { background: rgba(26,188,156,.04); }
+
+    /* ===== STAFF AVATAR ===== */
+    .staff-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; color: white; flex-shrink: 0; }
+    .staff-cell { display: flex; align-items: center; gap: 12px; }
+    .staff-info .name { font-weight: 600; color: var(--primary-navy); }
+    .staff-info .email { font-size: 12px; color: var(--neutral-text-light); }
+
+    /* ===== ROLE BADGES ===== */
+    .role-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--radius-full); font-size: 12px; font-weight: 600; }
+    .role-badge.doctor { background: rgba(39,174,96,.1); color: var(--status-success); }
+    .role-badge.nurse { background: rgba(52,152,219,.1); color: var(--primary-blue); }
+    .role-badge.receptionist { background: rgba(155,89,182,.1); color: var(--status-purple); }
+    .role-badge.admin { background: rgba(231,76,60,.1); color: var(--status-danger); }
+    .role-badge.pharmacist { background: rgba(243,156,18,.1); color: #d68910; }
+
+    /* ===== STATUS BADGES ===== */
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--radius-full); font-size: 12px; font-weight: 600; }
+    .status-badge.active { background: rgba(39,174,96,.1); color: var(--status-success); }
+    .status-badge.inactive { background: rgba(149,165,166,.1); color: var(--neutral-text-light); }
+
+    /* ===== ACTION BUTTONS ===== */
+    .action-btns { display: flex; gap: 8px; }
+    .btn-icon { width: 34px; height: 34px; border-radius: var(--radius-md); border: none; background: var(--neutral-grey); color: var(--neutral-text-light); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition-fast); }
+    .btn-icon:hover { background: var(--primary-teal); color: white; }
+    .btn-icon.edit:hover { background: var(--primary-blue); }
+    .btn-icon.delete:hover { background: var(--status-danger); }
+
+    /* ===== BUTTONS ===== */
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; cursor: pointer; transition: all var(--transition-base); border: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary-teal), var(--primary-teal-dark)); color: white; box-shadow: 0 4px 12px rgba(26,188,156,.3); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(26,188,156,.4); }
+
+    /* ===== MODAL ===== */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 9999; display: none; align-items: center; justify-content: center; animation: fadeIn 0.2s; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: white; border-radius: var(--radius-lg); width: 90%; max-width: 520px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+    .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--neutral-grey-dark); display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-family: var(--font-display); font-size: 1.25rem; }
+    .modal-close { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--neutral-grey); color: var(--neutral-text-light); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .modal-body { padding: 24px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--neutral-grey-dark); display: flex; justify-content: flex-end; gap: 12px; }
+
+    /* ===== FORM ===== */
+    .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-weight: 600; color: var(--primary-navy); margin-bottom: 8px; font-size: 14px; }
+    .form-input { width: 100%; padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md); font-size: 14px; transition: all 0.2s; }
+    .form-input:focus { outline: none; border-color: var(--primary-teal); box-shadow: 0 0 0 3px rgba(26,188,156,.1); }
+    .form-select { width: 100%; padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md); font-size: 14px; cursor: pointer; appearance: none; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b7280' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") no-repeat right 16px center; }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state { text-align: center; padding: 60px 20px; }
+    .empty-state i { font-size: 48px; color: var(--neutral-text-light); margin-bottom: 16px; }
+    .empty-state h4 { color: var(--primary-navy); margin-bottom: 8px; }
+    .empty-state p { color: var(--neutral-text-light); font-size: 14px; }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 992px) { .sidebar { transform: translateX(-100%); } .main-content, .header { margin-left: 0; left: 0; } }
+    @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } .page-header { flex-direction: column; align-items: flex-start; gap: 16px; } }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="admin-dashboard.html" class="sidebar-brand">
+        <img src="../image/logo1.png" alt="MediFlow">
+        <span>Medi<em>Flow</em></span>
+      </a>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Tổng quan</div>
+      <a href="admin-dashboard.html" class="sidebar-link">
+        <i class="fas fa-th-large"></i><span>Dashboard</span>
+      </a>
+      
+      <div class="sidebar-section-title">Quản lý</div>
+        <i class="fas fa-users"></i><span>Bệnh nhân</span>
+      </a>
+      <a href="qly-bac-si.html" class="sidebar-link">
+        <i class="fas fa-user-md"></i><span>Bác sĩ</span>
+      </a>
+      <a href="qly-nhan-vien.html" class="sidebar-link active">
+        <i class="fas fa-user-tie"></i><span>Nhân viên</span>
+      </a>
+      <a href="qly-phong-kham.html" class="sidebar-link">
+        <i class="fas fa-clinic-medical"></i><span>Phòng khám</span>
+      </a>
+      
+      <div class="sidebar-section-title">Hệ thống</div>
+      <a href="qly-phan-quyen.html" class="sidebar-link">
+        <i class="fas fa-shield-alt"></i><span>Phân quyền</span>
+      </a>
+      <a href="admin-dashboard.html" class="sidebar-link">
+        <i class="fas fa-cog"></i><span>Cài đặt</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Header -->
+    <header class="header">
+      <h5 class="header-title">Quản lý nhân viên</h5>
+      <div class="header-right">
+        <button class="header-btn" title="Tìm kiếm"><i class="fas fa-search"></i></button>
+        <button class="header-btn" title="Thông báo"><i class="fas fa-bell"></i></button>
+        <div class="user-dropdown">
+          <div class="user-avatar">AD</div>
+          <div class="user-info">
+            <div class="user-name">Admin</div>
+            <div class="user-role">Quản trị viên</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1>Quản lý nhân viên</h1>
+        <p class="subtitle">Danh sách và quản lý tài khoản nhân viên</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-primary" onclick="openModal('add')">
+          <i class="fas fa-plus"></i> Thêm nhân viên
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="card" style="margin-bottom: 24px;">
+      <div class="card-body">
+        <div class="search-bar">
+          <input type="text" class="search-input" id="searchStaff" placeholder="Tìm kiếm theo tên, email, số điện thoại..." onkeyup="filterStaff()">
+          <select class="filter-select" id="filterRole" onchange="filterStaff()">
+            <option value="">Tất cả chức vụ</option>
+            <option value="doctor">Bác sĩ</option>
+            <option value="nurse">Y tá</option>
+            <option value="receptionist">Lễ tân</option>
+            <option value="pharmacist">Dược sĩ</option>
+            <option value="admin">Quản trị</option>
+          </select>
+          <select class="filter-select" id="filterStatus" onchange="filterStaff()">
+            <option value="">Tất cả trạng thái</option>
+            <option value="active">Hoạt động</option>
+            <option value="inactive">Ngừng hoạt động</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff Table -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Danh sách nhân viên (<span id="staffCount">5</span>)</h3>
+      </div>
+      <div class="card-body" style="padding: 0;">
+        <div class="table-container">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Nhân viên</th>
+                <th>Chức vụ</th>
+                <th>Phòng ban</th>
+                <th>Liên hệ</th>
+                <th>Ngày vào làm</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="staffTableBody">
+              <!-- Staff data will be rendered here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal: Add/Edit Staff -->
+<div class="modal-overlay" id="staffModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Thêm nhân viên mới</h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="staffForm">
+        <input type="hidden" id="staffId">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Họ và tên <span style="color: red;">*</span></label>
+            <input type="text" class="form-input" id="staffName" required placeholder="Nhập họ và tên">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Giới tính</label>
+            <select class="form-select" id="staffGender">
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Email <span style="color: red;">*</span></label>
+            <input type="email" class="form-input" id="staffEmail" required placeholder="email@mediflow.vn">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Số điện thoại <span style="color: red;">*</span></label>
+            <input type="tel" class="form-input" id="staffPhone" required placeholder="0912 345 678">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Chức vụ <span style="color: red;">*</span></label>
+            <select class="form-select" id="staffRole" required onchange="updateDepartmentOptions()">
+              <option value="">-- Chọn chức vụ --</option>
+              <option value="doctor">Bác sĩ</option>
+              <option value="nurse">Y tá</option>
+              <option value="receptionist">Lễ tân</option>
+              <option value="pharmacist">Dược sĩ</option>
+              <option value="admin">Quản trị viên</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phòng ban</label>
+            <select class="form-select" id="staffDepartment">
+              <option value="">-- Chọn phòng ban --</option>
+              <option value="noidung">Nội khoa</option>
+              <option value="ngoaikhoa">Ngoại khoa</option>
+              <option value="capcuu">Cấp cứu</option>
+              <option value="xetnghiem">Xét nghiệm</option>
+              <option value="duoc">Dược</option>
+              <option value="letan">Lễ tân</option>
+              <option value="quantri">Quản trị</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Ngày vào làm</label>
+            <input type="date" class="form-input" id="staffHireDate">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Trạng thái</label>
+            <select class="form-select" id="staffStatus">
+              <option value="active">Hoạt động</option>
+              <option value="inactive">Ngừng hoạt động</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Địa chỉ</label>
+          <input type="text" class="form-input" id="staffAddress" placeholder="Địa chỉ liên hệ">
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background: var(--neutral-grey);" onclick="closeModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="saveStaff()">
+        <i class="fas fa-save"></i> Lưu
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: View Details -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Chi tiết nhân viên</h3>
+      <button class="modal-close" onclick="closeViewModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="viewModalContent">
+      <!-- Content will be rendered here -->
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * MOCK DATA - Staff List
+ * Thay thế bằng API call khi backend sẵn sàng
+ */
+const mockStaffData = [
+  {
+    id: 1,
+    name: "Nguyễn Hoàng Nam",
+    email: "nam.nguyen@mediflow.vn",
+    phone: "0912 345 678",
+    role: "doctor",
+    roleLabel: "Bác sĩ",
+    department: "noidung",
+    departmentLabel: "Nội khoa",
+    gender: "Nam",
+    hireDate: "2022-03-15",
+    status: "active",
+    address: "123 Nguyễn Huệ, TP. Biên Hòa, Đồng Nai",
+    avatar: "#27ae60",
+    initials: "NHN"
+  },
+  {
+    id: 2,
+    name: "Trần Thị Lan",
+    email: "lan.tran@mediflow.vn",
+    phone: "0934 567 890",
+    role: "nurse",
+    roleLabel: "Y tá",
+    department: "noidung",
+    departmentLabel: "Nội khoa",
+    gender: "Nữ",
+    hireDate: "2023-01-10",
+    status: "active",
+    address: "456 Lê Lợi, TP. Biên Hòa, Đồng Nai",
+    avatar: "#3498db",
+    initials: "TTL"
+  },
+  {
+    id: 3,
+    name: "Lê Văn Minh",
+    email: "minh.le@mediflow.vn",
+    phone: "0978 123 456",
+    role: "receptionist",
+    roleLabel: "Lễ tân",
+    department: "letan",
+    departmentLabel: "Lễ tân",
+    gender: "Nam",
+    hireDate: "2023-06-01",
+    status: "active",
+    address: "789 Phan Đình Phùng, TP. Biên Hòa",
+    avatar: "#9b59b6",
+    initials: "LVM"
+  },
+  {
+    id: 4,
+    name: "Phạm Thị Hương",
+    email: "huong.pham@mediflow.vn",
+    phone: "0901 234 567",
+    role: "pharmacist",
+    roleLabel: "Dược sĩ",
+    department: "duoc",
+    departmentLabel: "Dược",
+    gender: "Nữ",
+    hireDate: "2022-09-20",
+    status: "active",
+    address: "321 Đường 30/4, TP. Biên Hòa",
+    avatar: "#e67e22",
+    initials: "PTH"
+  },
+  {
+    id: 5,
+    name: "Vũ Đình Trung",
+    email: "trung.vu@mediflow.vn",
+    phone: "0945 678 901",
+    role: "admin",
+    roleLabel: "Quản trị viên",
+    department: "quantri",
+    departmentLabel: "Quản trị",
+    gender: "Nam",
+    hireDate: "2021-01-05",
+    status: "inactive",
+    address: "654 Quốc lộ 1K, TP. Biên Hòa",
+    avatar: "#e74c3c",
+    initials: "VDT"
+  }
+];
+
+// Current staff list (sẽ được cập nhật khi filter)
+let currentStaffList = [...mockStaffData];
+
+/**
+ * Render staff table
+ * Gọi API: GET /api/staff
+ */
+function renderStaffTable(data) {
+  const tbody = document.getElementById('staffTableBody');
+  document.getElementById('staffCount').textContent = data.length;
+  
+  if (data.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7">
+          <div class="empty-state">
+            <i class="fas fa-user-slash"></i>
+            <h4>Không tìm thấy nhân viên</h4>
+            <p>Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm</p>
+          </div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = data.map(staff => `
+    <tr>
+      <td>
+        <div class="staff-cell">
+          <div class="staff-avatar" style="background: linear-gradient(135deg, ${staff.avatar}, ${staff.avatar}dd);">
+            ${staff.initials}
+          </div>
+          <div class="staff-info">
+            <div class="name">${staff.name}</div>
+            <div class="email">${staff.email}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="role-badge ${staff.role}">${staff.roleLabel}</span></td>
+      <td>${staff.departmentLabel}</td>
+      <td>${staff.phone}</td>
+      <td>${formatDate(staff.hireDate)}</td>
+      <td><span class="status-badge ${staff.status}">${staff.status === 'active' ? 'Hoạt động' : 'Ngừng hoạt động'}</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-icon" title="Xem chi tiết" onclick="viewStaff(${staff.id})">
+            <i class="fas fa-eye"></i>
+          </button>
+          <button class="btn-icon edit" title="Chỉnh sửa" onclick="editStaff(${staff.id})">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn-icon delete" title="Xóa" onclick="deleteStaff(${staff.id})">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/**
+ * Filter staff by search, role, status
+ * Gọi API: GET /api/staff?search=&role=&status=
+ */
+function filterStaff() {
+  const search = document.getElementById('searchStaff').value.toLowerCase();
+  const role = document.getElementById('filterRole').value;
+  const status = document.getElementById('filterStatus').value;
+
+  currentStaffList = mockStaffData.filter(staff => {
+    const matchSearch = staff.name.toLowerCase().includes(search) || 
+                        staff.email.toLowerCase().includes(search) || 
+                        staff.phone.includes(search);
+    const matchRole = !role || staff.role === role;
+    const matchStatus = !status || staff.status === status;
+    return matchSearch && matchRole && matchStatus;
+  });
+
+  renderStaffTable(currentStaffList);
+}
+
+/**
+ * Format date
+ */
+function formatDate(dateStr) {
+  if (!dateStr) return '-';
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('vi-VN');
+}
+
+/**
+ * Open modal for add/edit
+ */
+function openModal(mode, staff = null) {
+  const modal = document.getElementById('staffModal');
+  const title = document.getElementById('modalTitle');
+  const form = document.getElementById('staffForm');
+
+  form.reset();
+  document.getElementById('staffId').value = '';
+
+  if (mode === 'edit' && staff) {
+    title.textContent = 'Chỉnh sửa nhân viên';
+    document.getElementById('staffId').value = staff.id;
+    document.getElementById('staffName').value = staff.name;
+    document.getElementById('staffGender').value = staff.gender;
+    document.getElementById('staffEmail').value = staff.email;
+    document.getElementById('staffPhone').value = staff.phone;
+    document.getElementById('staffRole').value = staff.role;
+    document.getElementById('staffDepartment').value = staff.department;
+    document.getElementById('staffHireDate').value = staff.hireDate;
+    document.getElementById('staffStatus').value = staff.status;
+    document.getElementById('staffAddress').value = staff.address || '';
+  } else {
+    title.textContent = 'Thêm nhân viên mới';
+    document.getElementById('staffHireDate').value = new Date().toISOString().split('T')[0];
+  }
+
+  modal.classList.add('show');
+}
+
+/**
+ * Close modal
+ */
+function closeModal() {
+  document.getElementById('staffModal').classList.remove('show');
+}
+
+/**
+ * Save staff (add or edit)
+ * Gọi API: POST /api/staff hoặc PUT /api/staff/{id}
+ */
+function saveStaff() {
+  const id = document.getElementById('staffId').value;
+  const staffData = {
+    name: document.getElementById('staffName').value,
+    gender: document.getElementById('staffGender').value,
+    email: document.getElementById('staffEmail').value,
+    phone: document.getElementById('staffPhone').value,
+    role: document.getElementById('staffRole').value,
+    department: document.getElementById('staffDepartment').value,
+    hireDate: document.getElementById('staffHireDate').value,
+    status: document.getElementById('staffStatus').value,
+    address: document.getElementById('staffAddress').value
+  };
+
+  // Validation
+  if (!staffData.name || !staffData.email || !staffData.phone || !staffData.role) {
+    alert('Vui lòng điền đầy đủ thông tin bắt buộc!');
+    return;
+  }
+
+  // Simulate API call
+  if (id) {
+    // Update existing
+    const index = mockStaffData.findIndex(s => s.id === parseInt(id));
+    if (index !== -1) {
+      const roleLabels = { doctor: 'Bác sĩ', nurse: 'Y tá', receptionist: 'Lễ tân', pharmacist: 'Dược sĩ', admin: 'Quản trị viên' };
+      const deptLabels = { noidung: 'Nội khoa', ngoaikhoa: 'Ngoại khoa', capcuu: 'Cấp cứu', xetnghiem: 'Xét nghiệm', duoc: 'Dược', letan: 'Lễ tân', quantri: 'Quản trị' };
+      const colors = { doctor: '#27ae60', nurse: '#3498db', receptionist: '#9b59b6', pharmacist: '#e67e22', admin: '#e74c3c' };
+      
+      mockStaffData[index] = {
+        ...mockStaffData[index],
+        ...staffData,
+        roleLabel: roleLabels[staffData.role] || staffData.role,
+        departmentLabel: deptLabels[staffData.department] || staffData.department,
+        avatar: colors[staffData.role] || '#666',
+        initials: staffData.name.split(' ').map(n => n[0]).join('').substring(0, 3).toUpperCase()
+      };
+    }
+  } else {
+    // Add new
+    const roleLabels = { doctor: 'Bác sĩ', nurse: 'Y tá', receptionist: 'Lễ tân', pharmacist: 'Dược sĩ', admin: 'Quản trị viên' };
+    const deptLabels = { noidung: 'Nội khoa', ngoaikhoa: 'Ngoại khoa', capcuu: 'Cấp cứu', xetnghiem: 'Xét nghiệm', duoc: 'Dược', letan: 'Lễ tân', quantri: 'Quản trị' };
+    const colors = { doctor: '#27ae60', nurse: '#3498db', receptionist: '#9b59b6', pharmacist: '#e67e22', admin: '#e74c3c' };
+    
+    const newId = Math.max(...mockStaffData.map(s => s.id)) + 1;
+    mockStaffData.push({
+      id: newId,
+      ...staffData,
+      roleLabel: roleLabels[staffData.role] || staffData.role,
+      departmentLabel: deptLabels[staffData.department] || staffData.department,
+      avatar: colors[staffData.role] || '#666',
+      initials: staffData.name.split(' ').map(n => n[0]).join('').substring(0, 3).toUpperCase()
+    });
+  }
+
+  filterStaff();
+  closeModal();
+  alert(id ? 'Cập nhật nhân viên thành công!' : 'Thêm nhân viên mới thành công!');
+}
+
+/**
+ * Edit staff
+ */
+function editStaff(id) {
+  const staff = mockStaffData.find(s => s.id === id);
+  if (staff) {
+    openModal('edit', staff);
+  }
+}
+
+/**
+ * View staff details
+ */
+function viewStaff(id) {
+  const staff = mockStaffData.find(s => s.id === id);
+  if (!staff) return;
+
+  const modal = document.getElementById('viewModal');
+  const content = document.getElementById('viewModalContent');
+
+  content.innerHTML = `
+    <div style="text-align: center; margin-bottom: 24px;">
+      <div class="staff-avatar" style="width: 80px; height: 80px; font-size: 28px; margin: 0 auto 16px; background: linear-gradient(135deg, ${staff.avatar}, ${staff.avatar}dd);">
+        ${staff.initials}
+      </div>
+      <h3 style="margin-bottom: 4px;">${staff.name}</h3>
+      <span class="role-badge ${staff.role}">${staff.roleLabel}</span>
+    </div>
+    
+    <div style="display: grid; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; padding: 12px; background: var(--neutral-grey); border-radius: 8px;">
+        <span style="color: var(--neutral-text-light);">Email</span>
+        <span style="font-weight: 600;">${staff.email}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 12px; background: var(--neutral-grey); border-radius: 8px;">
+        <span style="color: var(--neutral-text-light);">Số điện thoại</span>
+        <span style="font-weight: 600;">${staff.phone}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 12px; background: var(--neutral-grey); border-radius: 8px;">
+        <span style="color: var(--neutral-text-light);">Giới tính</span>
+        <span style="font-weight: 600;">${staff.gender}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 12px; background: var(--neutral-grey); border-radius: 8px;">
+        <span style="color: var(--neutral-text-light);">Phòng ban</span>
+        <span style="font-weight: 600;">${staff.departmentLabel}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 12px; background: var(--neutral-grey); border-radius: 8px;">
+        <span style="color: var(--neutral-text-light);">Ngày vào làm</span>
+        <span style="font-weight: 600;">${formatDate(staff.hireDate)}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding: 12px; background: var(--neutral-grey); border-radius: 8px;">
+        <span style="color: var(--neutral-text-light);">Trạng thái</span>
+        <span class="status-badge ${staff.status}">${staff.status === 'active' ? 'Hoạt động' : 'Ngừng hoạt động'}</span>
+      </div>
+      <div style="padding: 12px; background: var(--neutral-grey); border-radius: 8px;">
+        <span style="color: var(--neutral-text-light); display: block; margin-bottom: 4px;">Địa chỉ</span>
+        <span style="font-weight: 600;">${staff.address || '-'}</span>
+      </div>
+    </div>
+  `;
+
+  modal.classList.add('show');
+}
+
+function closeViewModal() {
+  document.getElementById('viewModal').classList.remove('show');
+}
+
+/**
+ * Delete staff
+ * Gọi API: DELETE /api/staff/{id}
+ */
+function deleteStaff(id) {
+  const staff = mockStaffData.find(s => s.id === id);
+  if (!staff) return;
+
+  if (confirm(`Bạn có chắc chắn muốn xóa nhân viên "${staff.name}"?`)) {
+    const index = mockStaffData.findIndex(s => s.id === id);
+    if (index !== -1) {
+      mockStaffData.splice(index, 1);
+      filterStaff();
+      alert('Xóa nhân viên thành công!');
+    }
+  }
+}
+
+/**
+ * Update department options based on role
+ */
+function updateDepartmentOptions() {
+  const role = document.getElementById('staffRole').value;
+  const deptSelect = document.getElementById('staffDepartment');
+  
+  // Có thể thêm logic để lọc phòng ban theo chức vụ
+}
+
+// Initial render
+renderStaffTable(mockStaffData);
+
+</script>
+</body>
+</html>

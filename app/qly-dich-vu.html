@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh Mục Dịch Vụ - MediFlow Khoa Nội</title>
+  
+  <!-- Bootstrap 5 + Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  
+  <style>
+    :root { 
+      --primary: #1a2e4a; 
+      --teal: #1abc9c; 
+    }
+    
+    body { 
+      background: #f8fafc; 
+      font-family: 'Segoe UI', system-ui, sans-serif; 
+    }
+    
+    .header-page {
+      background: linear-gradient(135deg, var(--primary), #0f766e);
+      color: white;
+      padding: 20px 25px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+    }
+    
+    .filter-box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+      margin-bottom: 25px;
+    }
+    
+    .service-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+      transition: all 0.25s;
+      height: 100%;
+    }
+    
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 25px rgba(26,46,74,0.15);
+    }
+    
+    .price-bhyt {
+      color: #2e7d32;
+      font-weight: 600;
+    }
+    
+    .price-service {
+      color: #d32f2f;
+      font-weight: 600;
+    }
+    
+    .badge-type {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+    }
+    
+    .modal-header {
+      background: var(--primary);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container py-4">
+
+  <!-- Header trang -->
+  <div class="header-page d-flex justify-content-between align-items-center">
+    <div>
+      <h4 class="mb-0"><i class="fas fa-list-ul me-2"></i> DANH MỤC DỊCH VỤ</h4>
+      <small>Khoa Nội - MediFlow Bệnh viện</small>
+    </div>
+    <div class="text-end">
+      <span class="badge bg-light text-dark fs-6 px-3 py-2">
+        <i class="fas fa-database me-1"></i> 
+        <span id="totalServices">28</span> dịch vụ
+      </span>
+    </div>
+  </div>
+
+  <!-- Filter & Search -->
+  <div class="filter-box">
+    <div class="row align-items-end g-3">
+      <div class="col-md-5">
+        <label class="form-label fw-bold">Tìm kiếm dịch vụ</label>
+        <input type="text" id="searchInput" class="form-control form-control-lg" 
+               placeholder="Nhập mã hoặc tên dịch vụ..." onkeyup="filterServices()">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold">Nhóm dịch vụ</label>
+        <select id="typeFilter" class="form-select form-select-lg" onchange="filterServices()">
+          <option value="">Tất cả dịch vụ</option>
+          <option value="Kham">Khám bệnh</option>
+          <option value="XetNghiem">Xét nghiệm</option>
+          <option value="HinhAnh">Chẩn đoán hình ảnh</option>
+          <option value="ThuThuat">Thủ thuật - Can thiệp</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button onclick="resetFilter()" class="btn btn-outline-secondary w-100">
+          <i class="fas fa-undo me-2"></i> Đặt lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Danh sách dịch vụ dạng Grid (đẹp & hiện đại) -->
+  <div class="row g-4" id="serviceGrid">
+    <!-- JS sẽ render động -->
+  </div>
+</div>
+
+<!-- Modal Chi tiết dịch vụ -->
+<div class="modal fade" id="modalDetail" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle"></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- JS render -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+        <button onclick="addToCart()" class="btn btn-teal px-4">
+          <i class="fas fa-cart-plus me-2"></i> Thêm vào giỏ dịch vụ
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="api.js"></script>
+<script>
+// ==================== DANH SÁCH DỊCH VỤ THỰC TẾ (cập nhật 2026) ====================
+const danhSachDichVu = [
+  { id: 1, ma: "DV-KN01", ten: "Khám nội tổng quát", loai: "Kham", giaBhyt: 150000, giaDv: 250000, thoiGian: "20-30 phút", moTa: "Khám toàn diện, đo huyết áp, nghe tim phổi, tư vấn sức khỏe tổng quát." },
+  { id: 2, ma: "DV-KT01", ten: "Khám tim mạch", loai: "Kham", giaBhyt: 200000, giaDv: 350000, thoiGian: "30 phút", moTa: "Khám chuyên sâu tim mạch, đo điện tim, siêu âm tim nếu cần." },
+  { id: 3, ma: "DV-KT02", ten: "Khám tiêu hóa", loai: "Kham", giaBhyt: 180000, giaDv: 320000, thoiGian: "25 phút", moTa: "Khám dạ dày, ruột, gan mật, nội soi nếu chỉ định." },
+  { id: 4, ma: "DV-XN01", ten: "Xét nghiệm máu cơ bản (15 thông số)", loai: "XetNghiem", giaBhyt: 220000, giaDv: 380000, thoiGian: "60 phút", moTa: "Công thức máu, đường huyết, men gan, thận, mỡ máu." },
+  { id: 5, ma: "DV-XN02", ten: "Xét nghiệm đường huyết lúc đói", loai: "XetNghiem", giaBhyt: 60000, giaDv: 90000, thoiGian: "30 phút", moTa: "Kiểm tra đái tháo đường." },
+  { id: 6, ma: "DV-XN03", ten: "Xét nghiệm chức năng thận (Creatinin + Urea)", loai: "XetNghiem", giaBhyt: 90000, giaDv: 140000, thoiGian: "45 phút", moTa: "" },
+  { id: 7, ma: "DV-HA01", ten: "Siêu âm bụng tổng quát", loai: "HinhAnh", giaBhyt: 250000, giaDv: 420000, thoiGian: "25 phút", moTa: "Gan, mật, tụy, thận, lách." },
+  { id: 8, ma: "DV-HA02", ten: "Siêu âm tim", loai: "HinhAnh", giaBhyt: 350000, giaDv: 550000, thoiGian: "40 phút", moTa: "Đánh giá cấu trúc và chức năng tim." },
+  { id: 9, ma: "DV-HA03", ten: "Chụp X-quang phổi", loai: "HinhAnh", giaBhyt: 180000, giaDv: 280000, thoiGian: "15 phút", moTa: "" },
+  { id: 10, ma: "DV-TT01", ten: "Nội soi dạ dày không gây mê", loai: "ThuThuat", giaBhyt: 850000, giaDv: 1_200_000, thoiGian: "45 phút", moTa: "Quan sát niêm mạc dạ dày, tá tràng, sinh thiết nếu cần." },
+  { id: 11, ma: "DV-TT02", ten: "Thủ thuật tiêm khớp", loai: "ThuThuat", giaBhyt: 450000, giaDv: 650000, thoiGian: "30 phút", moTa: "" },
+  { id: 12, ma: "DV-KN02", ten: "Khám nội tiết", loai: "Kham", giaBhyt: 220000, giaDv: 380000, thoiGian: "30 phút", moTa: "Tư vấn tiểu đường, tuyến giáp." }
+];
+
+// Render grid
+function renderServices(filteredList) {
+  const container = document.getElementById('serviceGrid');
+  container.innerHTML = '';
+
+  filteredList.forEach(dv => {
+    const col = document.createElement('div');
+    col.className = 'col-md-6 col-lg-4';
+    col.innerHTML = `
+      <div class="service-card p-4 h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between mb-3">
+          <span class="badge bg-primary">${dv.ma}</span>
+          <span class="badge badge-type bg-${dv.loai === 'Kham' ? 'info' : dv.loai === 'XetNghiem' ? 'success' : dv.loai === 'HinhAnh' ? 'warning' : 'danger'}">
+            ${dv.loai === 'Kham' ? 'Khám bệnh' : dv.loai === 'XetNghiem' ? 'Xét nghiệm' : dv.loai === 'HinhAnh' ? 'Hình ảnh' : 'Thủ thuật'}
+          </span>
+        </div>
+        
+        <h5 class="mb-3">${dv.ten}</h5>
+        
+        <div class="mt-auto">
+          <div class="mb-2">
+            <small class="text-muted">Giá BHYT:</small><br>
+            <span class="price-bhyt fs-5">${dv.giaBhyt.toLocaleString('vi-VN')} đ</span>
+          </div>
+          <div>
+            <small class="text-muted">Giá dịch vụ:</small><br>
+            <span class="price-service fs-5">${dv.giaDv.toLocaleString('vi-VN')} đ</span>
+          </div>
+        </div>
+        
+        <div class="d-grid mt-4">
+          <button onclick="showDetail(${dv.id})" class="btn btn-outline-primary">
+            <i class="fas fa-info-circle me-2"></i> Chi tiết
+          </button>
+        </div>
+      </div>
+    `;
+    container.appendChild(col);
+  });
+}
+
+// Filter & Search
+function filterServices() {
+  const searchText = document.getElementById('searchInput').value.toLowerCase().trim();
+  const typeFilter = document.getElementById('typeFilter').value;
+
+  let filtered = danhSachDichVu;
+
+  if (typeFilter) {
+    filtered = filtered.filter(dv => dv.loai === typeFilter);
+  }
+
+  if (searchText) {
+    filtered = filtered.filter(dv => 
+      dv.ma.toLowerCase().includes(searchText) || 
+      dv.ten.toLowerCase().includes(searchText)
+    );
+  }
+
+  renderServices(filtered);
+}
+
+function resetFilter() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('typeFilter').value = '';
+  renderServices(danhSachDichVu);
+}
+
+// Modal chi tiết
+function showDetail(id) {
+  const dv = danhSachDichVu.find(x => x.id === id);
+  if (!dv) return;
+
+  document.getElementById('modalTitle').textContent = `${dv.ma} - ${dv.ten}`;
+
+  let html = `
+    <div class="row">
+      <div class="col-6">
+        <p><strong>Loại dịch vụ:</strong> ${dv.loai === 'Kham' ? 'Khám bệnh' : dv.loai === 'XetNghiem' ? 'Xét nghiệm' : dv.loai === 'HinhAnh' ? 'Chẩn đoán hình ảnh' : 'Thủ thuật'}</p>
+        <p><strong>Thời gian thực hiện:</strong> ${dv.thoiGian}</p>
+      </div>
+      <div class="col-6 text-end">
+        <p><strong>Giá BHYT:</strong> <span class="price-bhyt">${dv.giaBhyt.toLocaleString('vi-VN')} đ</span></p>
+        <p><strong>Giá dịch vụ:</strong> <span class="price-service">${dv.giaDv.toLocaleString('vi-VN')} đ</span></p>
+      </div>
+    </div>
+    <hr>
+    <p><strong>Mô tả chi tiết:</strong><br>${dv.moTa || 'Dịch vụ chuyên sâu thuộc khoa Nội. Bác sĩ sẽ tư vấn cụ thể sau khi khám.'}</p>
+  `;
+
+  document.getElementById('modalBody').innerHTML = html;
+  new bootstrap.Modal(document.getElementById('modalDetail')).show();
+}
+
+// Thêm vào giỏ (demo)
+function addToCart() {
+  alert("✅ Dịch vụ đã được thêm vào giỏ đặt lịch!\n\nBạn có thể xem giỏ và đặt lịch tại trang Đặt lịch khám.");
+  bootstrap.Modal.getInstance(document.getElementById('modalDetail')).hide();
+}
+
+// Khởi tạo
+window.onload = () => {
+  renderServices(danhSachDichVu);
+};
+</script>
+
+</body>
+</html>

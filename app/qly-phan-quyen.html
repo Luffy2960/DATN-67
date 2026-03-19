@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý phân quyền - MediFlow Admin</title>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
+  
+  <!-- Design System -->
+  <link rel="stylesheet" href="../assets/css/design-system.css">
+  
+  <style>
+    /* ===== LAYOUT ===== */
+    .app-container { display: flex; min-height: 100vh; }
+    .main-content { flex: 1; margin-left: 260px; padding: 24px; padding-top: 94px; background: var(--neutral-grey); min-height: 100vh; }
+
+    /* ===== HEADER ===== */
+    .header { position: fixed; top: 0; left: 260px; right: 0; height: 70px; background: linear-gradient(135deg, var(--primary-navy) 0%, #243d5f 100%); display: flex; align-items: center; justify-content: space-between; padding: 0 32px; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,.15); }
+    .header-title { color: white; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
+    .header-right { display: flex; align-items: center; gap: 20px; }
+    .header-btn { width: 42px; height: 42px; border-radius: var(--radius-md); background: rgba(255,255,255,.1); border: none; color: rgba(255,255,255,.8); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: all var(--transition-base); }
+    .header-btn:hover { background: rgba(255,255,255,.2); color: white; }
+    .user-dropdown { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 6px; background: rgba(255,255,255,.1); border-radius: var(--radius-full); cursor: pointer; }
+    .user-dropdown .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-teal), var(--primary-teal-dark)); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px; }
+    .user-dropdown .user-info { color: white; }
+    .user-dropdown .user-name { font-weight: 600; font-size: 14px; }
+    .user-dropdown .user-role { font-size: 11px; opacity: 0.7; }
+
+    /* ===== PAGE HEADER ===== */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; animation: fadeInUp 0.5s ease; }
+    .page-header h1 { font-size: 1.75rem; margin-bottom: 4px; }
+    .page-header .subtitle { color: var(--neutral-text-light); font-size: 14px; }
+    .page-actions { display: flex; gap: 12px; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar { width: 260px; height: 100vh; background: white; box-shadow: 3px 0 20px rgba(26,46,74,.08); position: fixed; left: 0; top: 0; z-index: var(--z-fixed); overflow-y: auto; }
+    .sidebar-header { padding: 20px 24px; border-bottom: 1px solid var(--neutral-grey-dark); }
+    .sidebar-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .sidebar-brand img { height: 36px; }
+    .sidebar-brand span { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--primary-navy); }
+    .sidebar-brand em { font-style: normal; color: var(--primary-teal); }
+    .sidebar-nav { padding: 16px 12px; }
+    .sidebar-section-title { padding: 8px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--neutral-text-light); }
+    .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--neutral-text); border-radius: var(--radius-md); transition: all var(--transition-fast); font-weight: 500; font-size: 14px; cursor: pointer; text-decoration: none; }
+    .sidebar-link:hover { background: var(--neutral-grey); color: var(--primary-teal); }
+    .sidebar-link.active { background: linear-gradient(135deg, var(--primary-teal), var(--primary-teal-dark)); color: white; box-shadow: 0 4px 14px rgba(26,188,156,.35); }
+    .sidebar-link i { width: 20px; text-align: center; }
+
+    /* ===== CARDS ===== */
+    .card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .card-header { padding: 20px 24px; border-bottom: 1px solid var(--neutral-grey-dark); display: flex; align-items: center; justify-content: space-between; }
+    .card-header h3 { font-size: 1.1rem; font-family: var(--font-display); }
+    .card-body { padding: 20px 24px; }
+
+    /* ===== TABS ===== */
+    .tabs { display: flex; gap: 4px; background: var(--neutral-grey); padding: 4px; border-radius: var(--radius-md); margin-bottom: 24px; }
+    .tab-btn { flex: 1; padding: 12px 20px; border: none; background: transparent; color: var(--neutral-text-light); font-weight: 600; font-size: 14px; border-radius: var(--radius-sm); cursor: pointer; transition: all var(--transition-fast); }
+    .tab-btn.active { background: white; color: var(--primary-teal); box-shadow: var(--shadow-sm); }
+    .tab-btn:hover:not(.active) { color: var(--primary-navy); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ===== SEARCH BAR ===== */
+    .search-bar { display: flex; gap: 12px; margin-bottom: 20px; }
+    .search-input { flex: 1; padding: 12px 16px; padding-left: 44px; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md); font-size: 14px; background: #f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E") no-repeat 16px center; transition: all 0.2s; }
+    .search-input:focus { outline: none; border-color: var(--primary-teal); box-shadow: 0 0 0 3px rgba(26,188,156,.1); }
+
+    /* ===== TABLE ===== */
+    .table-container { overflow-x: auto; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th { background: var(--neutral-grey); color: var(--primary-navy); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; padding: 14px 16px; text-align: left; white-space: nowrap; }
+    .table td { padding: 14px 16px; border-bottom: 1px solid var(--neutral-grey-dark); font-size: 14px; vertical-align: middle; }
+    .table tbody tr { transition: background var(--transition-fast); }
+    .table tbody tr:hover { background: rgba(26,188,156,.04); }
+
+    /* ===== USER AVATAR ===== */
+    .user-avatar-small { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; color: white; flex-shrink: 0; }
+    .user-cell { display: flex; align-items: center; gap: 12px; }
+    .user-info .name { font-weight: 600; color: var(--primary-navy); }
+    .user-info .email { font-size: 12px; color: var(--neutral-text-light); }
+
+    /* ===== ROLE BADGES ===== */
+    .role-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--radius-full); font-size: 12px; font-weight: 600; }
+    .role-badge.admin { background: rgba(231,76,60,.1); color: var(--status-danger); }
+    .role-badge.doctor { background: rgba(39,174,96,.1); color: var(--status-success); }
+    .role-badge.nurse { background: rgba(52,152,219,.1); color: var(--primary-blue); }
+    .role-badge.patient { background: rgba(155,89,182,.1); color: var(--status-purple); }
+    .role-badge.staff { background: rgba(243,156,18,.1); color: #d68910; }
+
+    /* ===== PERMISSION MATRIX ===== */
+    .permission-matrix { overflow-x: auto; }
+    .permission-table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    .permission-table th { background: var(--neutral-grey); color: var(--primary-navy); font-weight: 600; font-size: 12px; text-transform: uppercase; padding: 12px 16px; text-align: center; border-bottom: 2px solid var(--neutral-grey-dark); }
+    .permission-table th:first-child { text-align: left; }
+    .permission-table td { padding: 12px 16px; border-bottom: 1px solid var(--neutral-grey-dark); text-align: center; }
+    .permission-table td:first-child { text-align: left; font-weight: 500; }
+    .permission-table tbody tr:hover { background: rgba(26,188,156,.02); }
+    
+    /* ===== CHECKBOX TOGGLE ===== */
+    .toggle-checkbox { display: none; }
+    .toggle-label { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 24px; background: #e2e8f0; border-radius: 12px; cursor: pointer; position: relative; transition: all var(--transition-fast); }
+    .toggle-label::after { content: ''; position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; left: 3px; transition: all var(--transition-fast); box-shadow: 0 2px 4px rgba(0,0,0,.2); }
+    .toggle-checkbox:checked + .toggle-label { background: var(--primary-teal); }
+    .toggle-checkbox:checked + .toggle-label::after { left: 23px; }
+
+    /* ===== ACTION BUTTONS ===== */
+    .action-btns { display: flex; gap: 8px; }
+    .btn-icon { width: 34px; height: 34px; border-radius: var(--radius-md); border: none; background: var(--neutral-grey); color: var(--neutral-text-light); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--transition-fast); }
+    .btn-icon:hover { background: var(--primary-teal); color: white; }
+    .btn-icon.edit:hover { background: var(--primary-blue); }
+
+    /* ===== BUTTONS ===== */
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; cursor: pointer; transition: all var(--transition-base); border: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary-teal), var(--primary-teal-dark)); color: white; box-shadow: 0 4px 12px rgba(26,188,156,.3); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(26,188,156,.4); }
+    .btn-outline { background: transparent; border: 2px solid var(--primary-teal); color: var(--primary-teal); }
+    .btn-outline:hover { background: var(--primary-teal); color: white; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 9999; display: none; align-items: center; justify-content: center; animation: fadeIn 0.2s; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: white; border-radius: var(--radius-lg); width: 90%; max-width: 480px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease; }
+    .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--neutral-grey-dark); display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-family: var(--font-display); font-size: 1.25rem; }
+    .modal-close { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--neutral-grey); color: var(--neutral-text-light); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .modal-body { padding: 24px; }
+    .modal-footer { padding: 16px 24px; border-top: 1px solid var(--neutral-grey-dark); display: flex; justify-content: flex-end; gap: 12px; }
+
+    /* ===== FORM ===== */
+    .form-group { margin-bottom: 20px; }
+    .form-label { display: block; font-weight: 600; color: var(--primary-navy); margin-bottom: 8px; font-size: 14px; }
+    .form-select { width: 100%; padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md); font-size: 14px; cursor: pointer; appearance: none; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b7280' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E") no-repeat right 16px center; }
+    .role-option { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; margin-bottom: 8px; }
+    .role-option:hover { border-color: var(--primary-teal); background: rgba(26,188,156,.02); }
+    .role-option.selected { border-color: var(--primary-teal); background: rgba(26,188,156,.08); }
+    .role-option input { display: none; }
+    .role-radio { width: 20px; height: 20px; border: 2px solid #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .role-option.selected .role-radio { border-color: var(--primary-teal); background: var(--primary-teal); }
+    .role-option.selected .role-radio::after { content: '✓'; color: white; font-size: 12px; }
+    .role-option-info h4 { font-size: 14px; font-weight: 600; color: var(--primary-navy); margin-bottom: 2px; }
+    .role-option-info p { font-size: 12px; color: var(--neutral-text-light); }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state { text-align: center; padding: 60px 20px; }
+    .empty-state i { font-size: 48px; color: var(--neutral-text-light); margin-bottom: 16px; }
+    .empty-state h4 { color: var(--primary-navy); margin-bottom: 8px; }
+    .empty-state p { color: var(--neutral-text-light); font-size: 14px; }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 992px) { .sidebar { transform: translateX(-100%); } .main-content, .header { margin-left: 0; left: 0; } }
+    @media (max-width: 768px) { .page-header { flex-direction: column; align-items: flex-start; gap: 16px; } .tabs { flex-direction: column; } }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="admin-dashboard.html" class="sidebar-brand">
+        <img src="../image/logo1.png" alt="MediFlow">
+        <span>Medi<em>Flow</em></span>
+      </a>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-title">Tổng quan</div>
+      <a href="admin-dashboard.html" class="sidebar-link">
+        <i class="fas fa-th-large"></i><span>Dashboard</span>
+      </a>
+      
+      <div class="sidebar-section-title">Quản lý</div>
+        <i class="fas fa-users"></i><span>Bệnh nhân</span>
+      </a>
+      <a href="qly-bac-si.html" class="sidebar-link">
+        <i class="fas fa-user-md"></i><span>Bác sĩ</span>
+      </a>
+      <a href="qly-nhan-vien.html" class="sidebar-link">
+        <i class="fas fa-user-tie"></i><span>Nhân viên</span>
+      </a>
+      <a href="qly-phong-kham.html" class="sidebar-link">
+        <i class="fas fa-clinic-medical"></i><span>Phòng khám</span>
+      </a>
+      
+      <div class="sidebar-section-title">Hệ thống</div>
+      <a href="qly-phan-quyen.html" class="sidebar-link active">
+        <i class="fas fa-shield-alt"></i><span>Phân quyền</span>
+      </a>
+      <a href="admin-dashboard.html" class="sidebar-link">
+        <i class="fas fa-cog"></i><span>Cài đặt</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Header -->
+    <header class="header">
+      <h5 class="header-title">Quản lý phân quyền</h5>
+      <div class="header-right">
+        <button class="header-btn" title="Tìm kiếm"><i class="fas fa-search"></i></button>
+        <button class="header-btn" title="Thông báo"><i class="fas fa-bell"></i></button>
+        <div class="user-dropdown">
+          <div class="user-avatar">AD</div>
+          <div class="user-info">
+            <div class="user-name">Admin</div>
+            <div class="user-role">Quản trị viên</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1>Quản lý phân quyền</h1>
+        <p class="subtitle">Quản lý quyền truy cập và vai trò người dùng</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-primary" onclick="openAssignRoleModal()">
+          <i class="fas fa-user-plus"></i> Gán quyền
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="accounts" onclick="switchTab('accounts')">
+        <i class="fas fa-users"></i> Tài khoản & Vai trò
+      </button>
+      <button class="tab-btn" data-tab="permissions" onclick="switchTab('permissions')">
+        <i class="fas fa-shield-alt"></i> Ma trận quyền
+      </button>
+    </div>
+
+    <!-- Tab: Accounts & Roles -->
+    <div class="tab-content active" id="tab-accounts">
+      <div class="card">
+        <div class="card-body">
+          <div class="search-bar">
+            <input type="text" class="search-input" id="searchAccount" placeholder="Tìm kiếm theo tên, email..." onkeyup="filterAccounts()">
+          </div>
+          
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Người dùng</th>
+                  <th>Email</th>
+                  <th>Vai trò hiện tại</th>
+                  <th>Ngày tạo</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="accountsTableBody">
+                <!-- Data rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Permission Matrix -->
+    <div class="tab-content" id="tab-permissions">
+      <div class="card">
+        <div class="card-header">
+          <h3>Ma trận quyền hệ thống</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <div class="permission-matrix">
+            <table class="permission-table">
+              <thead>
+                <tr>
+                  <th>Chức năng</th>
+                  <th>Admin</th>
+                  <th>Bác sĩ</th>
+                  <th>Y tá</th>
+                  <th>Lễ tân</th>
+                  <th>Bệnh nhân</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Quản lý người dùng</td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p1" checked disabled><label class="toggle-label" for="p1"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p2"><label class="toggle-label" for="p2"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p3"><label class="toggle-label" for="p3"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p4"><label class="toggle-label" for="p4"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p5"><label class="toggle-label" for="p5"></label></td>
+                </tr>
+                <tr>
+                  <td>Quản lý bệnh nhân</td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p6" checked disabled><label class="toggle-label" for="p6"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p7" checked><label class="toggle-label" for="p7"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p8" checked><label class="toggle-label" for="p8"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p9"><label class="toggle-label" for="p9"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p10"><label class="toggle-label" for="p10"></label></td>
+                </tr>
+                <tr>
+                  <td>Khám bệnh & Kê đơn</td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p11"><label class="toggle-label" for="p11"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p12" checked><label class="toggle-label" for="p12"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p13"><label class="toggle-label" for="p13"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p14"><label class="toggle-label" for="p14"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p15"><label class="toggle-label" for="p15"></label></td>
+                </tr>
+                <tr>
+                  <td>Xem kết quả xét nghiệm</td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p16" checked><label class="toggle-label" for="p16"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p17" checked><label class="toggle-label" for="p17"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p18" checked><label class="toggle-label" for="p18"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p19"><label class="toggle-label" for="p19"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p20" checked><label class="toggle-label" for="p20"></label></td>
+                </tr>
+                <tr>
+                  <td>Đặt lịch hẹn</td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p21" checked><label class="toggle-label" for="p21"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p22"><label class="toggle-label" for="p22"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p23" checked><label class="toggle-label" for="p23"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p24" checked><label class="toggle-label" for="p24"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p25" checked><label class="toggle-label" for="p25"></label></td>
+                </tr>
+                <tr>
+                  <td>Quản lý thuốc</td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p26" checked disabled><label class="toggle-label" for="p26"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p27" checked><label class="toggle-label" for="p27"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p28"><label class="toggle-label" for="p28"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p29" checked><label class="toggle-label" for="p29"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p30"><label class="toggle-label" for="p30"></label></td>
+                </tr>
+                <tr>
+                  <td>Báo cáo & Thống kê</td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p31" checked disabled><label class="toggle-label" for="p31"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p32" checked><label class="toggle-label" for="p32"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p33"><label class="toggle-label" for="p33"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p34"><label class="toggle-label" for="p34"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p35"><label class="toggle-label" for="p35"></label></td>
+                </tr>
+                <tr>
+                  <td>Cài đặt hệ thống</td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p36" checked disabled><label class="toggle-label" for="p36"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p37"><label class="toggle-label" for="p37"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p38"><label class="toggle-label" for="p38"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p39"><label class="toggle-label" for="p39"></label></td>
+                  <td><input type="checkbox" class="toggle-checkbox" id="p40"><label class="toggle-label" for="p40"></label></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal: Assign Role -->
+<div class="modal-overlay" id="assignRoleModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Gán vai trò cho tài khoản</h3>
+      <button class="modal-close" onclick="closeAssignRoleModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="assignRoleForm">
+        <div class="form-group">
+          <label class="form-label">Chọn tài khoản <span style="color: red;">*</span></label>
+          <select class="form-select" id="selectAccount" required onchange="updateSelectedAccountInfo()">
+            <option value="">-- Chọn tài khoản --</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Chọn vai trò <span style="color: red;">*</span></label>
+          
+          <label class="role-option" onclick="selectRole('admin')">
+            <input type="radio" name="role" value="admin">
+            <span class="role-radio"></span>
+            <div class="role-option-info">
+              <h4><i class="fas fa-crown" style="color: #e74c3c;"></i> Quản trị viên</h4>
+              <p>Toàn quyền quản lý hệ thống</p>
+            </div>
+          </label>
+          
+          <label class="role-option" onclick="selectRole('doctor')">
+            <input type="radio" name="role" value="doctor">
+            <span class="role-radio"></span>
+            <div class="role-option-info">
+              <h4><i class="fas fa-user-md" style="color: #27ae60;"></i> Bác sĩ</h4>
+              <p>Khám bệnh, kê đơn, xem kết quả</p>
+            </div>
+          </label>
+          
+          <label class="role-option" onclick="selectRole('nurse')">
+            <input type="radio" name="role" value="nurse">
+            <span class="role-radio"></span>
+            <div class="role-option-info">
+              <h4><i class="fas fa-user-nurse" style="color: #3498db;"></i> Y tá</h4>
+              <p>Hỗ trợ bác sĩ, quản lý bệnh nhân</p>
+            </div>
+          </label>
+          
+          <label class="role-option" onclick="selectRole('staff')">
+            <input type="radio" name="role" value="staff">
+            <span class="role-radio"></span>
+            <div class="role-option-info">
+              <h4><i class="fas fa-user-tie" style="color: #e67e22;"></i> Nhân viên</h4>
+              <p>Lễ tân, thu ngân, quản lý lịch hẹn</p>
+            </div>
+          </label>
+          
+          <label class="role-option" onclick="selectRole('patient')">
+            <input type="radio" name="role" value="patient">
+            <span class="role-radio"></span>
+            <div class="role-option-info">
+              <h4><i class="fas fa-user-injured" style="color: #9b59b6;"></i> Bệnh nhân</h4>
+              <p>Đặt lịch, xem kết quả, thanh toán</p>
+            </div>
+          </label>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" style="background: var(--neutral-grey);" onclick="closeAssignRoleModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="saveRoleAssignment()">
+        <i class="fas fa-save"></i> Lưu
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * MOCK DATA - Accounts
+ */
+const mockAccounts = [
+  { id: 1, name: "Nguyễn Văn Admin", email: "admin@mediflow.vn", role: "admin", roleLabel: "Quản trị viên", createdAt: "2024-01-15", status: "active", avatar: "#e74c3c", initials: "NVA" },
+  { id: 2, name: "BS. Nguyễn Hoàng", email: "hoang.nguyen@mediflow.vn", role: "doctor", roleLabel: "Bác sĩ", createdAt: "2024-02-01", status: "active", avatar: "#27ae60", initials: "BSH" },
+  { id: 3, name: "Trần Thị Lan", email: "lan.tran@mediflow.vn", role: "nurse", roleLabel: "Y tá", createdAt: "2024-03-10", status: "active", avatar: "#3498db", initials: "TTL" },
+  { id: 4, name: "Lê Văn Minh", email: "minh.le@mediflow.vn", role: "staff", roleLabel: "Lễ tân", createdAt: "2024-04-05", status: "active", avatar: "#e67e22", initials: "LVM" },
+  { id: 5, name: "Phạm Thị Hương", email: "huong.pham@mediflow.vn", role: "patient", roleLabel: "Bệnh nhân", createdAt: "2024-05-20", status: "active", avatar: "#9b59b6", initials: "PTH" },
+  { id: 6, name: "Vũ Đình Trung", email: "trung.vu@mediflow.vn", role: "doctor", roleLabel: "Bác sĩ", createdAt: "2024-06-01", status: "active", avatar: "#27ae60", initials: "VDT" },
+  { id: 7, name: "Nguyễn Thị Mai", email: "mai.nguyen@email.com", role: "patient", roleLabel: "Bệnh nhân", createdAt: "2024-07-15", status: "inactive", avatar: "#9b59b6", initials: "NTM" }
+];
+
+let currentAccounts = [...mockAccounts];
+let selectedRole = null;
+
+/**
+ * Render accounts table
+ */
+function renderAccountsTable(data) {
+  const tbody = document.getElementById('accountsTableBody');
+  
+  if (data.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6">
+          <div class="empty-state">
+            <i class="fas fa-user-slash"></i>
+            <h4>Không tìm thấy tài khoản</h4>
+            <p>Thử thay đổi từ khóa tìm kiếm</p>
+          </div>
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = data.map(account => `
+    <tr>
+      <td>
+        <div class="user-cell">
+          <div class="user-avatar-small" style="background: linear-gradient(135deg, ${account.avatar}, ${account.avatar}dd);">
+            ${account.initials}
+          </div>
+          <div class="user-info">
+            <div class="name">${account.name}</div>
+          </div>
+        </div>
+      </td>
+      <td>${account.email}</td>
+      <td><span class="role-badge ${account.role}">${account.roleLabel}</span></td>
+      <td>${formatDate(account.createdAt)}</td>
+      <td><span class="status-badge ${account.status}">${account.status === 'active' ? 'Hoạt động' : 'Ngừng hoạt động'}</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-icon edit" title="Thay đổi vai trò" onclick="editRole(${account.id})">
+            <i class="fas fa-edit"></i>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/**
+ * Filter accounts
+ */
+function filterAccounts() {
+  const search = document.getElementById('searchAccount').value.toLowerCase();
+  currentAccounts = mockAccounts.filter(account => 
+    account.name.toLowerCase().includes(search) || 
+    account.email.toLowerCase().includes(search)
+  );
+  renderAccountsTable(currentAccounts);
+}
+
+/**
+ * Format date
+ */
+function formatDate(dateStr) {
+  if (!dateStr) return '-';
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('vi-VN');
+}
+
+/**
+ * Tab switching
+ */
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+  
+  document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+  document.getElementById(`tab-${tabId}`).classList.add('active');
+}
+
+/**
+ * Open assign role modal
+ */
+function openAssignRoleModal(accountId = null) {
+  const modal = document.getElementById('assignRoleModal');
+  const select = document.getElementById('selectAccount');
+  
+  // Reset form
+  document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('selected'));
+  document.querySelectorAll('input[name="role"]').forEach(r => r.checked = false);
+  selectedRole = null;
+  
+  // Populate account dropdown
+  select.innerHTML = '<option value="">-- Chọn tài khoản --</option>';
+  mockAccounts.forEach(account => {
+    const option = document.createElement('option');
+    option.value = account.id;
+    option.textContent = `${account.name} (${account.email})`;
+    select.appendChild(option);
+  });
+  
+  if (accountId) {
+    select.value = accountId;
+    const account = mockAccounts.find(a => a.id === accountId);
+    if (account) {
+      selectRole(account.role);
+    }
+  }
+  
+  modal.classList.add('show');
+}
+
+/**
+ * Close assign role modal
+ */
+function closeAssignRoleModal() {
+  document.getElementById('assignRoleModal').classList.remove('show');
+}
+
+/**
+ * Select role option
+ */
+function selectRole(role) {
+  selectedRole = role;
+  document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('selected'));
+  document.querySelector(`.role-option input[value="${role}"]`).closest('.role-option').classList.add('selected');
+  document.querySelector(`.role-option input[value="${role}"]`).checked = true;
+}
+
+/**
+ * Update selected account info
+ */
+function updateSelectedAccountInfo() {
+  const accountId = document.getElementById('selectAccount').value;
+  if (accountId) {
+    const account = mockAccounts.find(a => a.id === parseInt(accountId));
+    if (account) {
+      selectRole(account.role);
+    }
+  }
+}
+
+/**
+ * Edit role
+ */
+function editRole(accountId) {
+  openAssignRoleModal(accountId);
+}
+
+/**
+ * Save role assignment
+ */
+function saveRoleAssignment() {
+  const accountId = document.getElementById('selectAccount').value;
+  
+  if (!accountId || !selectedRole) {
+    alert('Vui lòng chọn tài khoản và vai trò!');
+    return;
+  }
+  
+  const roleLabels = {
+    admin: 'Quản trị viên',
+    doctor: 'Bác sĩ',
+    nurse: 'Y tá',
+    staff: 'Nhân viên',
+    patient: 'Bệnh nhân'
+  };
+  
+  const accountIndex = mockAccounts.findIndex(a => a.id === parseInt(accountId));
+  if (accountIndex !== -1) {
+    mockAccounts[accountIndex].role = selectedRole;
+    mockAccounts[accountIndex].roleLabel = roleLabels[selectedRole];
+  }
+  
+  filterAccounts();
+  closeAssignRoleModal();
+  alert('Gán vai trò thành công!');
+}
+
+// Status badge style
+const statusBadgeStyle = `
+  .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--radius-full); font-size: 12px; font-weight: 600; }
+  .status-badge.active { background: rgba(39,174,96,.1); color: var(--status-success); }
+  .status-badge.inactive { background: rgba(149,165,166,.1); color: var(--neutral-text-light); }
+`;
+const styleEl = document.createElement('style');
+styleEl.textContent = statusBadgeStyle;
+document.head.appendChild(styleEl);
+
+// Initial render
+renderAccountsTable(mockAccounts);
+</script>
+</body>
+</html>

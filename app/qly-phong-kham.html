@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Phòng Khám - Nội Khoa</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    :root { --primary: #455A64; }
+    body { background: #f8fafc; font-family: 'Segoe UI', sans-serif; }
+
+    .header-page {
+      background: linear-gradient(135deg, var(--primary), #1b554e);
+      color: white;
+      padding: 15px 25px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+    }
+
+    .btn-teal { background: var(--primary); color: white; border: none; }
+    .btn-teal:hover { background: #0f766e; color: white; }
+    .modal-header { background: var(--primary); color: white; }
+    .form-label { font-weight: 500; }
+
+    .room-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 6px rgba(0,0,0,.08);
+      border-top: 4px solid var(--primary);
+      transition: transform .15s, box-shadow .15s;
+      height: 100%;
+    }
+    .room-card:hover { transform: translateY(-3px); box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+
+    .room-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #1b554e);
+      color: white; display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 12px;
+    }
+
+    .room-name { font-size: 1.1rem; font-weight: 700; color: #1f2937; }
+    .room-meta { font-size: 0.82rem; color: #6b7280; }
+
+    .badge-active { background: #dcfce7; color: #166534; border-radius: 20px; padding: 3px 10px; font-size: .78rem; font-weight: 600; }
+    .badge-inactive { background: #fee2e2; color: #991b1b; border-radius: 20px; padding: 3px 10px; font-size: .78rem; font-weight: 600; }
+
+    .add-card {
+      background: white;
+      border-radius: 12px;
+      border: 2px dashed #cbd5e1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 160px; cursor: pointer;
+      transition: border-color .2s, background .2s;
+      color: #94a3b8;
+    }
+    .add-card:hover { border-color: var(--primary); background: #f0fdf4; color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="header-page d-flex justify-content-between align-items-center">
+    <div>
+      <h4 class="mb-0"><i class="fas fa-door-open me-2"></i> QUẢN LÝ PHÒNG KHÁM</h4>
+      <small>Nội Khoa - Hệ thống Quản lý Bệnh viện</small>
+    </div>
+
+  </div>
+
+  <!-- Danh sách phòng -->
+  <div class="row g-3" id="roomGrid">
+    <!-- JS render -->
+  </div>
+
+</div>
+
+<!-- Modal Thêm / Sửa -->
+<div class="modal fade" id="modalPhong" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Thêm phòng khám</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editIndex">
+        <div class="mb-3">
+          <label class="form-label">Tên phòng <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="tenPhong" placeholder="VD: Phòng Nội 1">
+        </div>
+        <div class="row">
+          <div class="col-6 mb-3">
+            <label class="form-label">Số phòng</label>
+            <input type="text" class="form-control" id="soPhong" placeholder="VD: 101">
+          </div>
+          <div class="col-6 mb-3">
+            <label class="form-label">Tầng</label>
+            <select class="form-select" id="tang">
+              <option value="Tầng 1">Tầng 1</option>
+              <option value="Tầng 2">Tầng 2</option>
+              <option value="Tầng 3">Tầng 3</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Trạng thái</label>
+          <select class="form-select" id="trangThai">
+            <option value="Hoạt động">Hoạt động</option>
+            <option value="Ngừng hoạt động">Ngừng hoạt động</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button onclick="savePhong()" class="btn btn-teal"><i class="fas fa-save me-1"></i> Lưu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="api.js"></script>
+<script>
+let danhSachPhong = [
+  { id:1, ten:"Phòng Nội 1", so:"101", tang:"Tầng 1", trangThai:"Hoạt động" },
+  { id:2, ten:"Phòng Nội 2", so:"102", tang:"Tầng 1", trangThai:"Hoạt động" },
+  { id:3, ten:"Phòng Nội 3", so:"103", tang:"Tầng 1", trangThai:"Hoạt động" },
+  { id:4, ten:"Phòng Nội 4", so:"201", tang:"Tầng 2", trangThai:"Ngừng hoạt động" },
+];
+
+function renderGrid() {
+  const grid = document.getElementById('roomGrid');
+  grid.innerHTML = '';
+
+  danhSachPhong.forEach((p, i) => {
+    const col = document.createElement('div');
+    col.className = 'col-6 col-md-3';
+    col.innerHTML = `
+      <div class="room-card">
+        <div class="room-icon"><i class="fas fa-door-open"></i></div>
+        <div class="room-name">${p.ten}</div>
+        <div class="room-meta mb-2"><i class="fas fa-location-dot me-1"></i>${p.tang} &nbsp;·&nbsp; Phòng ${p.so}</div>
+        <div class="mb-3">
+          ${p.trangThai === 'Hoạt động'
+            ? `<span class="badge-active"><i class="fas fa-circle me-1" style="font-size:.6rem"></i>Hoạt động</span>`
+            : `<span class="badge-inactive"><i class="fas fa-circle me-1" style="font-size:.6rem"></i>Ngừng hoạt động</span>`}
+        </div>
+        <div class="d-flex gap-2">
+          <button onclick="editPhong(${i})" class="btn btn-warning btn-sm flex-fill"><i class="fas fa-edit"></i></button>
+          <button onclick="xoaPhong(${i})" class="btn btn-danger btn-sm flex-fill"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>`;
+    grid.appendChild(col);
+  });
+
+  // Ô thêm mới
+  const addCol = document.createElement('div');
+  addCol.className = 'col-6 col-md-3';
+  addCol.innerHTML = `
+    <div class="add-card" onclick="showModalAdd()">
+      <i class="fas fa-plus fa-2x mb-2"></i>
+      <span style="font-size:.9rem;font-weight:600">Thêm phòng</span>
+    </div>`;
+  grid.appendChild(addCol);
+}
+
+function showModalAdd() {
+  document.getElementById('modalTitle').textContent = 'Thêm phòng khám';
+  document.getElementById('editIndex').value = '';
+  document.getElementById('tenPhong').value = '';
+  document.getElementById('soPhong').value = '';
+  document.getElementById('tang').value = 'Tầng 1';
+  document.getElementById('trangThai').value = 'Hoạt động';
+  new bootstrap.Modal(document.getElementById('modalPhong')).show();
+}
+
+function savePhong() {
+  const index = document.getElementById('editIndex').value;
+  const ten = document.getElementById('tenPhong').value.trim();
+  const so = document.getElementById('soPhong').value.trim();
+  const tang = document.getElementById('tang').value;
+  const trangThai = document.getElementById('trangThai').value;
+
+  if (!ten) { alert('Vui lòng nhập tên phòng!'); return; }
+
+  if (index === '') {
+    danhSachPhong.push({ id: Date.now(), ten, so, tang, trangThai });
+  } else {
+    danhSachPhong[parseInt(index)] = { ...danhSachPhong[parseInt(index)], ten, so, tang, trangThai };
+  }
+
+  renderGrid();
+  bootstrap.Modal.getInstance(document.getElementById('modalPhong')).hide();
+}
+
+function editPhong(i) {
+  const p = danhSachPhong[i];
+  document.getElementById('modalTitle').textContent = 'Sửa phòng khám';
+  document.getElementById('editIndex').value = i;
+  document.getElementById('tenPhong').value = p.ten;
+  document.getElementById('soPhong').value = p.so;
+  document.getElementById('tang').value = p.tang;
+  document.getElementById('trangThai').value = p.trangThai;
+  new bootstrap.Modal(document.getElementById('modalPhong')).show();
+}
+
+function xoaPhong(i) {
+  if (confirm(`Xóa "${danhSachPhong[i].ten}"?`)) {
+    danhSachPhong.splice(i, 1);
+    renderGrid();
+  }
+}
+
+window.onload = renderGrid;
+</script>
+</body>
+</html>

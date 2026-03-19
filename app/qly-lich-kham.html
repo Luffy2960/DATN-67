@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Lịch Khám - MediFlow</title>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
+  
+  <!-- Design System -->
+  <link rel="stylesheet" href="../assets/css/design-system.css">
+  
+  <style>
+    /* ===== LAYOUT ===== */
+    .page-container {
+      padding: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    /* ===== PAGE HEADER ===== */
+    .page-header {
+      background: linear-gradient(135deg, var(--primary-navy), #243d5f);
+      border-radius: var(--radius-lg);
+      padding: 24px 32px;
+      color: white;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeInUp 0.5s ease;
+    }
+    
+    .page-header .title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .page-header .title i {
+      color: var(--secondary-teal-soft);
+    }
+    
+    .page-header .subtitle {
+      font-size: 14px;
+      opacity: 0.85;
+    }
+    
+    .btn-add {
+      background: linear-gradient(135deg, var(--primary-teal), var(--primary-teal-dark));
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all var(--transition-base);
+      box-shadow: 0 4px 14px rgba(26,188,156,.35);
+    }
+    
+    .btn-add:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26,188,156,.45);
+    }
+    
+    /* ===== FILTERS ===== */
+    .filters-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      animation: fadeInUp 0.5s ease backwards;
+      animation-delay: 0.1s;
+    }
+    
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .filter-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--neutral-text-light);
+    }
+    
+    .filter-select {
+      padding: 10px 36px 10px 14px;
+      border: 1.5px solid var(--neutral-border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-family: var(--font-body);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%232980b9' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--primary-teal);
+    }
+    
+    .search-input-wrap {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+    
+    .search-input-wrap i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--neutral-text-light);
+    }
+    
+    .search-input-wrap input {
+      width: 100%;
+      padding: 10px 16px 10px 44px;
+      border: 1.5px solid var(--neutral-border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      transition: all var(--transition-fast);
+    }
+    
+    .search-input-wrap input:focus {
+      outline: none;
+      border-color: var(--primary-teal);
+      box-shadow: 0 0 0 3px rgba(26,188,156,.15);
+    }
+    
+    /* ===== TABLE CARD ===== */
+    .table-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      animation: fadeInUp 0.5s ease backwards;
+      animation-delay: 0.15s;
+    }
+    
+    .table-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--neutral-grey-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .table-header h3 {
+      font-size: 1.1rem;
+      font-family: var(--font-display);
+    }
+    
+    /* ===== TABLE ===== */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .data-table thead th {
+      background: var(--neutral-grey);
+      color: var(--primary-navy);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 14px 16px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    
+    .data-table tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--neutral-grey-dark);
+      font-size: 14px;
+    }
+    
+    .data-table tbody tr {
+      transition: background var(--transition-fast);
+    }
+    
+    .data-table tbody tr:hover {
+      background: rgba(26,188,156,.04);
+    }
+    
+    .data-table tbody tr.highlight {
+      background: #fefce8;
+      box-shadow: inset 3px 0 0 #f59e0b;
+    }
+    
+    /* ===== APPOINTMENT INFO ===== */
+    .appointment-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .appointment-time {
+      text-align: center;
+      min-width: 60px;
+    }
+    
+    .appointment-time .time {
+      font-weight: 700;
+      color: var(--primary-navy);
+      font-size: 15px;
+    }
+    
+    .appointment-time .date {
+      font-size: 12px;
+      color: var(--neutral-text-light);
+    }
+    
+    .patient-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .patient-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 12px;
+      color: white;
+    }
+    
+    .patient-info .name {
+      font-weight: 600;
+      color: var(--primary-navy);
+    }
+    
+    .patient-info .phone {
+      font-size: 12px;
+      color: var(--neutral-text-light);
+    }
+    
+    /* ===== STATUS BADGES ===== */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .status-badge.confirmed {
+      background: rgba(39,174,96,.1);
+      color: var(--status-success);
+    }
+    
+    .status-badge.pending {
+      background: rgba(243,156,18,.1);
+      color: #d68910;
+    }
+    
+    .status-badge.cancelled {
+      background: rgba(231,76,60,.1);
+      color: var(--status-danger);
+    }
+    
+    .status-badge.completed {
+      background: rgba(52,152,219,.1);
+      color: var(--status-info);
+    }
+    
+    .status-badge.waiting {
+      background: rgba(142,68,173,.1);
+      color: var(--status-purple);
+    }
+    
+    /* ===== BADGES ===== */
+    .badge-room {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(26,188,156,.1);
+      color: var(--primary-teal-dark);
+    }
+    
+    .badge-service {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(41,128,185,.1);
+      color: var(--primary-blue);
+    }
+    
+    /* ===== ACTION BUTTONS ===== */
+    .action-buttons {
+      display: flex;
+      gap: 6px;
+    }
+    
+    .btn-action {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      transition: all var(--transition-fast);
+    }
+    
+    .btn-action.confirm {
+      background: rgba(39,174,96,.1);
+      color: var(--status-success);
+    }
+    
+    .btn-action.confirm:hover {
+      background: var(--status-success);
+      color: white;
+    }
+    
+    .btn-action.cancel {
+      background: rgba(231,76,60,.1);
+      color: var(--status-danger);
+    }
+    
+    .btn-action.cancel:hover {
+      background: var(--status-danger);
+      color: white;
+    }
+    
+    .btn-action.view {
+      background: rgba(52,152,219,.1);
+      color: var(--primary-blue);
+    }
+    
+    .btn-action.view:hover {
+      background: var(--primary-blue);
+      color: white;
+    }
+    
+    /* ===== PAGINATION ===== */
+    .table-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--neutral-grey-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .table-info {
+      font-size: 14px;
+      color: var(--neutral-text-light);
+    }
+    
+    .pagination {
+      display: flex;
+      gap: 4px;
+    }
+    
+    .page-btn {
+      min-width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--neutral-text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+    }
+    
+    .page-btn:hover {
+      background: var(--neutral-grey);
+    }
+    
+    .page-btn.active {
+      background: linear-gradient(135deg, var(--primary-teal), var(--primary-teal-dark));
+      color: white;
+    }
+    
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 992px) {
+      .filters-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .filter-group {
+        width: 100%;
+      }
+      
+      .filter-select {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="title">
+        <i class="fas fa-calendar-check"></i>
+        Quản lý Lịch Khám
+      </h1>
+      <p class="subtitle">Nội Khoa - Hệ thống Quản lý Bệnh viện</p>
+    </div>
+    <button class="btn-add">
+      <i class="fas fa-plus"></i>
+      Tạo lịch hẹn
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-card">
+    <div class="filter-group">
+      <span class="filter-label">Ngày:</span>
+      <input type="date" class="filter-select" value="2026-03-06" style="padding: 10px 14px;">
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Trạng thái:</span>
+      <select class="filter-select">
+        <option>Tất cả</option>
+        <option>Chờ xác nhận</option>
+        <option>Đã xác nhận</option>
+        <option>Đã hoàn thành</option>
+        <option>Đã hủy</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Bác sĩ:</span>
+      <select class="filter-select">
+        <option>Tất cả</option>
+        <option>BS. Nguyễn Hoàng</option>
+        <option>BS. Trần Nam</option>
+        <option>BS. Lê Thị Hương</option>
+      </select>
+    </div>
+    <div class="search-input-wrap">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Tìm theo tên bệnh nhân, số điện thoại...">
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-header">
+      <h3>Danh sách lịch hẹn</h3>
+      <span style="font-size: 14px; color: var(--neutral-text-light);">Hôm nay, 06/03/2026</span>
+    </div>
+    
+    <div style="overflow-x: auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Giờ</th>
+            <th>Bệnh nhân</th>
+            <th>Dịch vụ</th>
+            <th>Bác sĩ</th>
+            <th>Phòng</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Row 1 - Highlight -->
+          <tr class="highlight">
+            <td>
+              <div class="appointment-cell">
+                <div class="appointment-time">
+                  <div class="time">08:30</div>
+                  <div class="date">06/03</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="patient-info">
+                <div class="patient-avatar" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">NTM</div>
+                <div>
+                  <div class="name">Nguyễn Thị Mai</div>
+                  <div class="phone">0912 345 678</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge-service"><i class="fas fa-stethoscope"></i> Khám tổng quát</span></td>
+            <td>BS. Nguyễn Hoàng</td>
+            <td><span class="badge-room">Phòng 204</span></td>
+            <td><span class="status-badge confirmed"><i class="fas fa-check-circle"></i> Đã xác nhận</span></td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+                <button class="btn-action cancel" title="Hủy"><i class="fas fa-times"></i></button>
+              </div>
+            </td>
+          </tr>
+          <!-- Row 2 -->
+          <tr>
+            <td>
+              <div class="appointment-cell">
+                <div class="appointment-time">
+                  <div class="time">09:00</div>
+                  <div class="date">06/03</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="patient-info">
+                <div class="patient-avatar" style="background: linear-gradient(135deg, #3498db, #2980b9);">TVD</div>
+                <div>
+                  <div class="name">Trần Văn Đức</div>
+                  <div class="phone">0934 567 890</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge-service"><i class="fas fa-heart"></i> Khám tim mạch</span></td>
+            <td>BS. Trần Nam</td>
+            <td><span class="badge-room">Phòng 305</span></td>
+            <td><span class="status-badge pending"><i class="fas fa-clock"></i> Chờ xác nhận</span></td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action confirm" title="Xác nhận"><i class="fas fa-check"></i></button>
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+              </div>
+            </td>
+          </tr>
+          <!-- Row 3 -->
+          <tr>
+            <td>
+              <div class="appointment-cell">
+                <div class="appointment-time">
+                  <div class="time">09:30</div>
+                  <div class="date">06/03</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="patient-info">
+                <div class="patient-avatar" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);">LTH</div>
+                <div>
+                  <div class="name">Lê Thị Hương</div>
+                  <div class="phone">0978 123 456</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge-service"><i class="fas fa-lungs"></i> Khám hô hấp</span></td>
+            <td>BS. Nguyễn Hoàng</td>
+            <td><span class="badge-room">Phòng 204</span></td>
+            <td><span class="status-badge waiting"><i class="fas fa-user-clock"></i> Chờ khám</span></td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+                <button class="btn-action cancel" title="Hủy"><i class="fas fa-times"></i></button>
+              </div>
+            </td>
+          </tr>
+          <!-- Row 4 -->
+          <tr>
+            <td>
+              <div class="appointment-cell">
+                <div class="appointment-time">
+                  <div class="time">10:00</div>
+                  <div class="date">06/03</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="patient-info">
+                <div class="patient-avatar" style="background: linear-gradient(135deg, #e67e22, #d35400);">PVH</div>
+                <div>
+                  <div class="name">Phạm Văn Hùng</div>
+                  <div class="phone">0901 234 567</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge-service"><i class="fas fa-vial"></i> Xét nghiệm</span></td>
+            <td>BS. Lê Thị Mai</td>
+            <td><span class="badge-room">Phòng 102</span></td>
+            <td><span class="status-badge completed"><i class="fas fa-check"></i> Hoàn thành</span></td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+              </div>
+            </td>
+          </tr>
+          <!-- Row 5 -->
+          <tr>
+            <td>
+              <div class="appointment-cell">
+                <div class="appointment-time">
+                  <div class="time">10:30</div>
+                  <div class="date">06/03</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="patient-info">
+                <div class="patient-avatar" style="background: linear-gradient(135deg, #1abc9c, #16a085);">HTL</div>
+                <div>
+                  <div class="name">Hoàng Thị Lan</div>
+                  <div class="phone">0932 456 789</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge-service"><i class="fas fa-stethoscope"></i> Tái khám</span></td>
+            <td>BS. Nguyễn Hoàng</td>
+            <td><span class="badge-room">Phòng 204</span></td>
+            <td><span class="status-badge pending"><i class="fas fa-clock"></i> Chờ xác nhận</span></td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action confirm" title="Xác nhận"><i class="fas fa-check"></i></button>
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+              </div>
+            </td>
+          </tr>
+          <!-- Row 6 -->
+          <tr>
+            <td>
+              <div class="appointment-cell">
+                <div class="appointment-time">
+                  <div class="time">11:00</div>
+                  <div class="date">06/03</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="patient-info">
+                <div class="patient-avatar" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">NTH</div>
+                <div>
+                  <div class="name">Nguyễn Trung Hòa</div>
+                  <div class="phone">0919 876 543</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge-service"><i class="fas fa-user-md"></i> Khám da liễu</span></td>
+            <td>BS. Phạm Thị Hồng</td>
+            <td><span class="badge-room">Phòng 401</span></td>
+            <td><span class="status-badge cancelled"><i class="fas fa-times-circle"></i> Đã hủy</span></td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-action view" title="Xem"><i class="fas fa-eye"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="table-footer">
+      <div class="table-info">
+        Hiển thị 1-6 của 86 lịch hẹn
+      </div>
+      <div class="pagination">
+        <button class="page-btn"><i class="fas fa-chevron-left"></i></button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">...</button>
+        <button class="page-btn">15</button>
+        <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Liên hệ - MediFlow</title>
+  
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="../assets/css/menu.css"/>
+  
+  <style>
+    /* ============ RESET & VARS ============ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:      #1a2e4a;
+      --blue:      #2980b9;
+      --blue-light:#5dade2;
+      --teal:      #1abc9c;
+      --teal-soft: #a3e4d7;
+      --sky:       #d6eaf8;
+      --white:     #ffffff;
+      --grey:      #f2f6f9;
+      --text:      #2c3e50;
+      --text-light:#7f8c8d;
+      --shadow:    0 8px 32px rgba(26,46,74,.12);
+      --radius:    16px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: var(--grey);
+      line-height: 1.6;
+    }
+
+    /* ============ HERO BANNER ============ */
+    .page-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #2c3e50 100%);
+      padding: 140px 40px 60px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+    }
+
+    .page-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      opacity: 0.5;
+    }
+
+    .page-hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .page-hero p {
+      font-size: 18px;
+      opacity: 0.85;
+      position: relative;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .breadcrumb a {
+      color: var(--teal-soft);
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .breadcrumb a:hover { color: #fff; }
+    .breadcrumb span { color: rgba(255,255,255,0.6); }
+
+    /* ============ MAIN CONTENT ============ */
+    .page-content {
+      padding: 50px 40px 80px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .content-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 48px;
+      border: 1px solid rgba(26,46,74,0.05);
+    }
+
+    .content-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: var(--navy);
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--teal-soft);
+    }
+
+    /* Contact Grid */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .contact-item {
+      text-align: center;
+      padding: 24px;
+      background: #f8fafc;
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+
+    .contact-item:hover {
+      background: #f1f5f9;
+      transform: translateY(-2px);
+    }
+
+    .contact-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+
+    .contact-icon i {
+      font-size: 24px;
+      color: #fff;
+    }
+
+    .contact-label {
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .contact-value {
+      font-size: 14px;
+      color: var(--text-light);
+    }
+
+    /* Contact Form */
+    .contact-form {
+      margin-top: 32px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .form-group { margin-bottom: 20px; }
+    .form-group.full-width { grid-column: 1 / -1; }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid #d1dbe4;
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fdfefe;
+      transition: all 0.25s ease;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(26,188,156,0.15);
+    }
+
+    textarea.form-input {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, var(--teal), #16a085);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26,188,156,0.35);
+    }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 768px) {
+      .page-hero { padding: 120px 20px 40px; }
+      .page-hero h1 { font-size: 32px; }
+      .page-content { padding: 30px 20px 60px; }
+      .content-card { padding: 28px; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <img src="../image/logo1.png" alt="MediFlow Logo" style="height: 40px; width: auto; object-fit: contain;">
+    <span>Medi<em>Flow</em></span>
+  </a>
+
+  <ul class="nav-links">
+    <li class="nav-item"><a href="index.html">Trang chủ</a></li>
+    <li class="nav-item"><a href="dat-lich-kham.html">Đặt lịch khám</a></li>
+    <li class="nav-item" id="menu-dichvu">
+      <a href="#" onclick="toggleMenu('menu-dichvu', event)">
+        Dịch vụ <i class="fas fa-chevron-down arrow"></i>
+      </a>
+      <div class="dropdown">
+        <a class="dd-link" href="services.html?category=kham-benh">
+          <div class="dd-icon blue"><i class="fas fa-stethoscope"></i></div>
+          <div class="dd-text"><strong>Khám bệnh</strong><span>Khám tổng quát và chuyên khoa</span></div>
+        </a>
+        <a class="dd-link" href="services.html?category=xet-nghiem">
+          <div class="dd-icon teal"><i class="fas fa-vial"></i></div>
+          <div class="dd-text"><strong>Xét nghiệm</strong><span>Xét nghiệm máu, nước tiểu...</span></div>
+        </a>
+        <a class="dd-link" href="services.html?category=chan-doan-hinh-anh">
+          <div class="dd-icon purple"><i class="fas fa-x-ray"></i></div>
+          <div class="dd-text"><strong>Chẩn đoán hình ảnh</strong><span>Siêu âm, X-quang, MRI...</span></div>
+        </a>
+        <a class="dd-link" href="services.html?category=tham-do-chuc-nang">
+          <div class="dd-icon orange"><i class="fas fa-heartbeat"></i></div>
+          <div class="dd-text"><strong>Thăm dò chức năng</strong><span>ECG, đo chức năng hô hấp...</span></div>
+        </a>
+        <a class="dd-link" href="services.html?category=goi-dich-vu">
+          <div class="dd-icon green"><i class="fas fa-box-open"></i></div>
+          <div class="dd-text"><strong>Gói dịch vụ</strong><span>Gói khám sức khỏe tổng quát</span></div>
+        </a>
+        <div class="dd-divider"></div>
+        <a class="dd-view-all" href="services.html"><i class="fas fa-th-large"></i> Tất cả dịch vụ</a>
+      </div>
+    </li>
+    <li class="nav-item"><a href="#">Tư vấn ngay</a></li>
+    <li class="nav-item" id="menu-thongtin">
+      <a href="#" onclick="toggleMenu('menu-thongtin', event)">
+        Thông tin <i class="fas fa-chevron-down arrow"></i>
+      </a>
+      <div class="dropdown">
+        <a class="dd-link" href="ve-chung-toi.html">
+          <div class="dd-icon teal"><i class="fas fa-building-hospital"></i></div>
+          <div class="dd-text"><strong>Về chúng tôi</strong><span>Câu chuyện MediFlow</span></div>
+        </a>
+        <a class="dd-link" href="lien-he.html">
+          <div class="dd-icon blue"><i class="fas fa-envelope"></i></div>
+          <div class="dd-text"><strong>Liên hệ</strong><span>Gửi tin nhắn cho chúng tôi</span></div>
+        </a>
+        <a class="dd-link" href="hoi-dap.html">
+          <div class="dd-icon purple"><i class="fas fa-question-circle"></i></div>
+          <div class="dd-text"><strong>Hỏi & Đáp</strong><span>Câu hỏi thường gặp</span></div>
+        </a>
+        <a class="dd-link" href="tin-tuc.html">
+          <div class="dd-icon orange"><i class="fas fa-newspaper"></i></div>
+          <div class="dd-text"><strong>Tin tức sức khỏe</strong><span>Bài viết mới nhất</span></div>
+        </a>
+      </div>
+    </li>
+  </ul>
+
+  <div class="nav-actions">
+    <div class="nav-actions-auth">
+      <div id="guestActions">
+        <a href="login.html" class="btn-primary">Đăng nhập</a>
+        <a href="register.html" class="btn-primary" style="background: linear-gradient(135deg, #3498db, #2980b9);">Đăng ký</a>
+      </div>
+      <!-- User Dropdown -->
+      <div id="userDropdown" class="user-dropdown" style="display: none;">
+        <div class="user-dropdown-trigger" onclick="toggleUserDropdown()">
+          <div class="user-avatar-small" id="navUserAvatar">U</div>
+          <span class="user-greeting">Xin chào, <strong id="navUserName">User</strong></span>
+          <i class="fas fa-chevron-down arrow"></i>
+        </div>
+        <div class="user-dropdown-menu">
+          <div class="user-card">
+            <div class="user-card-avatar" id="navUserAvatarLarge">U</div>
+            <div class="user-card-info">
+              <div class="user-card-name" id="navUserFullName">Người dùng</div>
+              <div class="user-card-email" id="navUserEmail">email@example.com</div>
+            </div>
+          </div>
+          <div class="user-dropdown-items">
+            <a href="profile.html" class="user-dropdown-item"><i class="fas fa-user-circle"></i> Thông tin cá nhân</a>
+            <div class="user-dropdown-divider"></div>
+            <button class="user-dropdown-item logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== PAGE HERO ===== -->
+<header class="page-hero">
+  <h1>Liên hệ</h1>
+  <p>Hãy liên hệ với chúng tôi nếu bạn cần hỗ trợ</p>
+  <div class="breadcrumb">
+    <a href="index.html">Trang chủ</a>
+    <span>/</span>
+    <span>Liên hệ</span>
+  </div>
+</header>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="page-content">
+  <div class="content-card">
+    <h2>Gửi tin nhắn cho chúng tôi</h2>
+    
+    <!-- Contact Info -->
+    <div class="contact-grid">
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+        <div class="contact-label">Địa chỉ</div>
+        <div class="contact-value">123 Đường ABC, Quận 1<br>TP. Hồ Chí Minh</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+        <div class="contact-label">Điện thoại</div>
+        <div class="contact-value">1900 xxxx<br>Hotline 24/7</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+        <div class="contact-label">Email</div>
+        <div class="contact-value">contact@mediflow.vn<br>support@mediflow.vn</div>
+      </div>
+    </div>
+
+    <!-- Contact Form -->
+    <form class="contact-form" onsubmit="event.preventDefault(); alert('Cảm ơn bạn! Chúng tôi sẽ liên hệ lại sớm.');">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Họ và tên</label>
+          <input type="text" class="form-input" placeholder="Nhập họ và tên" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Số điện thoại</label>
+          <input type="tel" class="form-input" placeholder="Nhập số điện thoại" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="Nhập địa chỉ email" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tiêu đề</label>
+        <input type="text" class="form-input" placeholder="Nhập tiêu đề" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nội dung</label>
+        <textarea class="form-input" placeholder="Nhập nội dung tin nhắn..." required></textarea>
+      </div>
+      <button type="submit" class="btn-primary">
+        <i class="fas fa-paper-plane"></i> Gửi tin nhắn
+      </button>
+    </form>
+  </div>
+</main>
+
+<script>
+  function toggleMenu(id, e) {
+    e.preventDefault();
+    e.stopPropagation();
+    document.querySelectorAll('.nav-item').forEach(item => {
+      if (item.id !== id) item.classList.remove('open');
+    });
+    document.getElementById(id).classList.toggle('open');
+  }
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('open'));
+  });
+</script>
+<script src="../app/config.js"></script>
+<script src="../app/auth.js"></script>
+<script>
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof applyNavbarAuth === 'function') applyNavbarAuth();
+    });
+  } else if (typeof applyNavbarAuth === 'function') {
+    applyNavbarAuth();
+  }
+</script>
+</body>
+</html>
